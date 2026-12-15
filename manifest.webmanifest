@@ -1,6 +1,6 @@
 {
-  "name": "별보기 플래너",
-  "short_name": "별보기",
+  "name": "Astrophile",
+  "short_name": "Astrophile",
   "description": "날짜·장소별 천체 관측 가능 여부, 박명 시간, 구름 예보, 추천 천체, 관측 기록",
   "lang": "ko",
   "start_url": "./",
