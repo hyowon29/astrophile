@@ -1,5 +1,5 @@
 // 별보기 플래너 서비스 워커: 앱 화면은 오프라인에서도 열리고, 예보는 네트워크 우선.
-const CACHE = 'starplanner-v3';
+const CACHE = 'starplanner-v4';
 const CORE = ['./', './index.html', './manifest.webmanifest', './icon-192.png', './icon-512.png', './apple-touch-icon.png'];
 
 self.addEventListener('install', e => {
