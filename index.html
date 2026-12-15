@@ -1678,7 +1678,7 @@ const REGIONS=[
 ['대전',[['대전',36.350,127.385,3]]],
 ['울산',[['울산',35.539,129.311,3]]],
 ['세종',[['세종',36.480,127.289,1.8]]],
-['경기',[['수원',37.263,127.029,3],['성남',37.420,127.127,3],['고양',37.658,126.832,3],['용인',37.241,127.178,3],['부천',37.503,126.766,3],['안산',37.322,126.831,3],['화성',37.200,126.831,1.8],['평택',36.992,127.113,1.8],['파주',37.760,126.780,1.8],['안성',37.008,127.280,1.8],['이천',37.272,127.435,1.8],['여주',37.298,127.637,1.8],['포천',37.895,127.200,1.8],['양평',37.492,127.488,.8],['가평',37.831,127.510,.8],['연천',38.096,127.075,.8]]],
+['경기',[['수원',37.263,127.029,3],['안양',37.394,126.957,3],['의정부',37.738,127.034,3],['남양주',37.636,127.216,1.8],['구리',37.594,127.130,3],['하남',37.539,127.215,3],['광명',37.479,126.865,3],['시흥',37.380,126.803,3],['군포',37.362,126.935,3],['의왕',37.345,126.968,3],['과천',37.429,126.988,3],['오산',37.150,127.077,3],['김포',37.615,126.716,1.8],['광주',37.429,127.255,1.8],['양주',37.785,127.046,1.8],['동두천',37.904,127.061,1.8],['성남',37.420,127.127,3],['고양',37.658,126.832,3],['용인',37.241,127.178,3],['부천',37.503,126.766,3],['안산',37.322,126.831,3],['화성',37.200,126.831,1.8],['평택',36.992,127.113,1.8],['파주',37.760,126.780,1.8],['안성',37.008,127.280,1.8],['이천',37.272,127.435,1.8],['여주',37.298,127.637,1.8],['포천',37.895,127.200,1.8],['양평',37.492,127.488,.8],['가평',37.831,127.510,.8],['연천',38.096,127.075,.8]]],
 ['강원',[['춘천',37.881,127.730,1.8],['원주',37.342,127.920,1.8],['강릉',37.752,128.876,1.8],['속초',38.207,128.592,1.8],['동해',37.525,129.114,1.8],['삼척',37.450,129.165,1.8],['태백',37.164,128.986,.8],['홍천',37.697,127.889,.8],['횡성',37.492,127.985,.8],['영월',37.184,128.462,.8],['평창',37.371,128.390,.8],['정선',37.381,128.661,.8],['철원',38.147,127.313,.8],['화천',38.106,127.708,.8],['양구',38.110,127.990,.8],['인제',38.070,128.170,.8],['고성',38.381,128.468,.8],['양양',38.075,128.619,.8]]],
 ['충북',[['청주',36.642,127.489,3],['충주',36.991,127.926,1.8],['제천',37.132,128.191,1.8],['보은',36.489,127.729,.8],['옥천',36.306,127.571,.8],['영동',36.175,127.783,.8],['증평',36.785,127.581,.8],['진천',36.855,127.436,.8],['괴산',36.815,127.787,.8],['음성',36.940,127.690,.8],['단양',36.985,128.365,.8]]],
 ['충남',[['천안',36.815,127.114,3],['아산',36.790,127.002,1.8],['공주',36.446,127.119,1.8],['보령',36.333,126.613,1.8],['서산',36.785,126.450,1.8],['논산',36.187,127.099,1.8],['당진',36.890,126.646,1.8],['계룡',36.274,127.249,1.8],['금산',36.109,127.488,.8],['부여',36.276,126.910,.8],['서천',36.080,126.692,.8],['청양',36.459,126.802,.8],['홍성',36.601,126.661,.8],['예산',36.683,126.845,.8],['태안',36.746,126.298,.8]]],
@@ -1695,22 +1695,22 @@ const LK='astro-planner-settings-v1',LOGK='astro-planner-log-v1';
 let S0={};try{S0=JSON.parse(localStorage.getItem(LK)||'{}')}catch(e){}
 const pad=n=>String(n).padStart(2,'0');
 const today=()=>{const d=new Date();return`${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`};
-const GPSR='현재 위치';let gpsOn=false;
+const GPSR='현재 위치';let gpsOn=false,locName='';
 function fillRegion(){$('#region').innerHTML=`<option value="${GPSR}">현재 위치 (자동)</option>`+REGIONS.map(([r])=>`<option value="${esc(r)}">${esc(r)}</option>`).join('')}
 function fillCity(){const g=REGIONS.find(x=>x[0]===$('#region').value);$('#cityr').classList.toggle('hide',!g||g[1].length<2);$('#city').innerHTML=g?g[1].map(c=>`<option value="${esc(c[0])}">${esc(c[0])}</option>`).join(''):''}
 function applyCity(){const c=CITIES.find(x=>x.r===$('#region').value&&x.n===$('#city').value);if(!c)return;$('#lat').value=c.lat;$('#lon').value=c.lon;$('#tz').value=9;$('#skyq').value=String(c.sky)}
 const skyLabel=()=>SKYN[+$('#skyq').value]||'';
 $('#date').value=today();
-{let reg=S0.region,city=S0.city;gpsOn=reg===GPSR||!S0.loc2;
+{let reg=S0.region,city=S0.city;gpsOn=reg===GPSR||!S0.loc2;if(reg===GPSR)locName=S0.locName||'';
  if(!reg){const old=['서울','부산','대구','대전','광주','제주시','강릉','영양 밤하늘보호공원','보현산천문대','소백산천문대','화천 광덕산','한라산 중산간'][+S0.place];const c=CITIES.find(x=>x.n===old);if(c){reg=c.r;city=c.n}else if(S0.lat!=null&&+S0.place===12){gpsOn=true;reg=GPSR}}
  fillRegion();if(!gpsOn&&!REGIONS.some(x=>x[0]===reg))reg='서울';$('#region').value=reg;fillCity();if(city&&[...$('#city').options].some(o=>o.value===city))$('#city').value=city;
  if(gpsOn){$('#region').value=GPSR;fillCity();if(S0.region===GPSR&&S0.lat!=null){$('#lat').value=S0.lat;$('#lon').value=S0.lon;$('#tz').value=S0.tz??9;$('#skyq').value=S0.skyq??'1.8'}else{if(S0.region!==GPSR&&!CITIES.some(x=>x.n===city))city='서울';const c=CITIES.find(x=>x.n===city)||CITIES[0];$('#lat').value=c.lat;$('#lon').value=c.lon;$('#tz').value=9;$('#skyq').value=String(c.sky)}}else applyCity();}
 $('#eq').value=S0.eq??'9.5';
 let cur=S0.obj&&BYID[S0.obj]?S0.obj:'M42',sv='home',scat='pl',sback='home',filt='all',unseen=false,lfilt='all',cloud=-1,NT=null,EV={},logData={},wx={st:'loading'};
 try{logData=JSON.parse(localStorage.getItem(LOGK)||'{}')}catch(e){}
-const saveSet=()=>{try{localStorage.setItem(LK,JSON.stringify({loc2:1,region:$('#region').value,city:$('#city').value,lat:$('#lat').value,lon:$('#lon').value,tz:$('#tz').value,skyq:$('#skyq').value,eq:$('#eq').value,obj:cur}))}catch(e){}};
+const saveSet=()=>{try{localStorage.setItem(LK,JSON.stringify({loc2:1,locName:gpsOn?locName:'',region:$('#region').value,city:$('#city').value,lat:$('#lat').value,lon:$('#lon').value,tz:$('#tz').value,skyq:$('#skyq').value,eq:$('#eq').value,obj:cur}))}catch(e){}};
 const P=()=>({date:$('#date').value||today(),lat:+$('#lat').value||0,lon:+$('#lon').value||0,tz:+$('#tz').value||0,sky:+$('#skyq').value,eq:+$('#eq').value,cloud});
-const placeName=()=>{if($('#region').value!==GPSR)return $('#city').value||$('#region').value;const n=nearest(+$('#lat').value,+$('#lon').value);return n.c&&n.d<25?n.c.n:GPSR};
+const placeName=()=>{if($('#region').value!==GPSR)return $('#city').value||$('#region').value;if(locName)return locName;const n=nearest(+$('#lat').value,+$('#lon').value);return n.c&&n.d<25?n.c.n:GPSR};
 const fmt=ms=>{if(ms==null)return'—';const d=new Date(ms+NT.tz*36e5);return`${pad(d.getUTCHours())}:${pad(d.getUTCMinutes())}`};
 const tAt=f=>f==null?null:NT.t0+f*NT.dt;
 const hrs=m=>{const h=m/60;return h>=10||h===Math.round(h)?`${Math.round(h)}시간`:`${h.toFixed(1)}시간`};
@@ -2069,16 +2069,33 @@ $('#prevd').addEventListener('click',()=>shift(-1));$('#nextd').addEventListener
 
 /* ---------- 기기 기능 ---------- */
 let locAt=0,locBusy=false;
+function applyFix(la,lo,manual,first){
+ const moved=Math.hypot((la-+$('#lat').value)*111,(lo-+$('#lon').value)*88)>1;
+ $('#lat').value=la.toFixed(4);$('#lon').value=lo.toFixed(4);
+ const dev=-new Date().getTimezoneOffset()/60,geo=Math.round(lo/15);$('#tz').value=String(Math.abs(dev-geo)<=2?dev:geo);
+ const n=nearest(la,lo);$('#skyq').value=String(n.d>12?Math.min(n.c.sky,.8):n.c.sky);$('#skyv').textContent=skyLabel();
+ if(moved){locName='';revGeo(la,lo)}
+ if(moved||manual&&first)changed();else saveSet();
+}
+function revGeo(la,lo){return revGeo.p=revGeo1(la,lo)}
+async function revGeo1(la,lo){const my=la+','+lo;revGeo.k=my;
+ try{const r=await fetch(`https://api.bigdatacloud.net/data/reverse-geocode-client?latitude=${la.toFixed(4)}&longitude=${lo.toFixed(4)}&localityLanguage=ko`);if(!r.ok)throw 0;const j=await r.json();if(revGeo.k!==my)return;
+  const adm=(j.localityInfo?.administrative||[]).filter(x=>/[가-힣]/.test(x.name||'')).sort((a,b)=>a.adminLevel-b.adminLevel);
+  const prov=(adm.find(x=>x.adminLevel===4)||{}).name||j.principalSubdivision||'',sub=adm.filter(x=>x.adminLevel>4&&/(시|군|구)$/.test(x.name)).map(x=>x.name);
+  let nm;if(/(특별|광역)시$/.test(prov)){const gu=sub.find(x=>/구$/.test(x))||sub.find(x=>/군$/.test(x));nm=prov.replace(/(특별|광역)시$/,'')+(gu?' '+gu:'')}
+  else if(/특별자치시$/.test(prov))nm=prov.replace(/특별자치시$/,'');
+  else nm=sub.find(x=>/(시|군)$/.test(x))||(/(시|군)$/.test(j.city||'')?j.city:'')||'';
+  if(!nm)throw 0;
+  locName=String(nm).slice(0,24);saveSet();renderTonight()}catch(e){}}
 function locate(manual){
  if(!gpsOn||locBusy)return;if(!navigator.geolocation){if(manual)toast('위치를 쓸 수 없는 기기예요');return}
  locBusy=true;if(manual)toast('위치 찾는 중…');
- navigator.geolocation.getCurrentPosition(pos=>{locBusy=false;locAt=Date.now();if(!gpsOn)return;
-  const la=pos.coords.latitude,lo=pos.coords.longitude,moved=Math.hypot((la-+$('#lat').value)*111,(lo-+$('#lon').value)*88)>1;
-  $('#lat').value=la.toFixed(4);$('#lon').value=lo.toFixed(4);
-  const dev=-new Date().getTimezoneOffset()/60,geo=Math.round(lo/15);$('#tz').value=String(Math.abs(dev-geo)<=2?dev:geo);
-  const n=nearest(la,lo);$('#skyq').value=String(n.d>12?Math.min(n.c.sky,.8):n.c.sky);$('#skyv').textContent=skyLabel();
-  if(moved||manual)changed();else saveSet();if(manual)toast(`현재 위치: ${placeName()}`);
- },err=>{locBusy=false;if(manual||!S0.lat)toast(err.code===1?'위치 권한을 허용하면 자동으로 맞춰져요':'위치를 찾지 못했어요')},{timeout:15000,maximumAge:600000,enableHighAccuracy:false})}
+ let best=null,first=true,id=null;const done=()=>{if(id!=null)navigator.geolocation.clearWatch(id);id=null;locBusy=false;if(best){locAt=Date.now();if(manual)Promise.race([revGeo.p,new Promise(r=>setTimeout(r,4000))]).then(()=>toast(`현재 위치: ${placeName()}`))}};
+ const tm=setTimeout(done,12000);
+ id=navigator.geolocation.watchPosition(pos=>{if(!gpsOn)return;const c=pos.coords;
+  if(!best||c.accuracy<best.accuracy){best=c;applyFix(c.latitude,c.longitude,manual,first);first=false}
+  if(c.accuracy<=150){clearTimeout(tm);done()}
+ },err=>{clearTimeout(tm);done();if(!best&&(manual||!S0.lat))toast(err.code===1?'위치 권한을 허용하면 자동으로 맞춰져요':'위치를 찾지 못했어요')},{enableHighAccuracy:true,maximumAge:0,timeout:12000})}
 document.addEventListener('visibilitychange',()=>{if(!document.hidden&&Date.now()-locAt>30*6e4)locate(false)});
 const setRed=on=>{document.documentElement.classList.toggle('red',on);$('#redbtn').setAttribute('aria-pressed',String(on));$('meta[name=theme-color]').content=on?'#000000':'#0a0c14';try{localStorage.setItem('astro-red',on?'1':'')}catch(e){}};
 $('#redbtn').addEventListener('click',()=>setRed(!document.documentElement.classList.contains('red')));
