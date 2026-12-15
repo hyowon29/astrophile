@@ -148,6 +148,45 @@ button.r:active{background:var(--s2)}
 .ring span{display:block;font-size:13px;color:var(--ink2)}
 .lt{display:flex;gap:8px;margin-top:14px}
 .lt .sbox{flex:1}
+.dexsum{margin:4px 2px 0}
+.dexsum b{font-size:34px;font-weight:700;letter-spacing:-.03em;font-variant-numeric:tabular-nums}
+.dexsum span{font-size:17px;color:var(--ink3);margin-left:4px}
+.dexsum .bar{height:4px;border-radius:2px;background:rgba(255,255,255,.08);margin-top:10px;overflow:hidden}
+.dexsum .bar i{display:block;height:100%;border-radius:2px;background:linear-gradient(90deg,#ff8a6b,#ffcf8a)}
+.dexh{display:flex;justify-content:space-between;align-items:baseline;margin:26px 4px 10px;font-size:17px;font-weight:700}
+.dexh i{font-style:normal;font-size:14px;font-weight:500;color:var(--ink3);font-variant-numeric:tabular-nums}
+.dex{display:grid;grid-template-columns:repeat(auto-fill,minmax(96px,1fr));gap:8px}
+.dc{position:relative;display:flex;flex-direction:column;align-items:center;padding:10px 6px 10px;border-radius:16px;background:rgba(255,255,255,.035);border:1px solid rgba(255,255,255,.05);text-align:center;transition:transform .2s var(--ease)}
+.dc:active{transform:scale(.95)}
+.dc .no{align-self:flex-start;font-size:11px;font-weight:600;color:var(--ink3);font-variant-numeric:tabular-nums;height:14px;line-height:14px}
+.dc .art,.dexcard .art{display:block}
+.dc .art{width:52px;height:52px;margin:4px 0 6px}
+.dc .art svg{width:100%;height:100%}
+.dc .nm{width:100%;font-size:13px;font-weight:500;line-height:1.3;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.dc .dt{font-size:11px;color:var(--ink3);height:14px;line-height:14px;font-variant-numeric:tabular-nums}
+.dc.off .art{filter:grayscale(1) brightness(.7);opacity:.5}
+.dc.off .nm{color:var(--ink3)}
+.dc.on{background:radial-gradient(120% 90% at 50% 30%,color-mix(in srgb,var(--c) 22%,transparent),transparent 70%),rgba(255,255,255,.05);border-color:color-mix(in srgb,var(--c) 30%,transparent)}
+.dc.on .no{color:color-mix(in srgb,var(--c) 80%,#fff)}
+.dc.on .art{filter:drop-shadow(0 0 10px color-mix(in srgb,var(--c) 55%,transparent))}
+.dexov{position:fixed;inset:0;z-index:50;display:grid;place-items:center;padding:24px;background:rgba(0,0,0,.45);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);transition:opacity .25s}
+.dexov[hidden]{display:grid;opacity:0;pointer-events:none}
+.dexcard{width:100%;max-width:340px;border-radius:28px;padding:22px 20px 18px;text-align:center;background:linear-gradient(180deg,rgba(255,255,255,.08),rgba(255,255,255,.02) 40%),rgba(20,22,34,.94);box-shadow:inset 0 0 0 .5px rgba(255,255,255,.2),inset 0 1.5px 1px -1px rgba(255,255,255,.7),0 30px 60px rgba(0,0,0,.5);transform:scale(1);transition:transform .35s cubic-bezier(.3,1.4,.5,1)}
+.dexov[hidden] .dexcard{transform:scale(.9)}
+.dexcard .no{font-size:13px;font-weight:600;color:var(--ink3)}
+.dexcard .art{width:96px;height:96px;margin:6px auto 8px}
+.dexcard .art svg{width:100%;height:100%}
+.dexcard.off .art{filter:grayscale(1) brightness(.7);opacity:.5}
+.dexcard h3{font-size:22px;font-weight:700;letter-spacing:-.02em}
+.dexcard p{font-size:14px;color:var(--ink2);margin-top:2px}
+.dexcard .f{display:flex;flex-direction:column;gap:8px;margin-top:16px;text-align:left}
+.dexcard .f input{width:100%;height:44px;border-radius:12px;border:0;outline:0;padding:0 14px;background:rgba(255,255,255,.07);color:var(--ink);font-size:15px}
+.dexcard .f input[type=date]{color-scheme:dark}
+.dexcard .btns{display:flex;gap:8px;margin-top:16px}
+.dexcard .btns button{flex:1;height:48px;border-radius:24px;font-size:16px;font-weight:600;background:rgba(255,255,255,.1)}
+.dexcard .btns .pri{background:var(--red);color:#fff}
+.dexcard .x{position:absolute;top:10px;right:10px;width:36px;height:36px;border-radius:18px;color:var(--ink2);font-size:20px;line-height:36px}
+.dexcard{position:relative}
 .more{display:flex;justify-content:center;gap:24px;margin-top:18px;font-size:15px}
 .more button{color:var(--blue);min-height:44px}
 .foot{font-size:13px;color:var(--ink3);text-align:center;margin-top:20px;line-height:1.6}
@@ -267,6 +306,33 @@ button.r:active{background:rgba(255,255,255,.06)}
 .top::before{background:rgba(10,12,20,.35);-webkit-backdrop-filter:blur(10px) saturate(190%);backdrop-filter:blur(10px) saturate(190%);border-bottom:0;-webkit-mask-image:linear-gradient(#000 60%,transparent);mask-image:linear-gradient(#000 60%,transparent)}
 .sheet{background:linear-gradient(180deg,rgba(255,255,255,.07),rgba(255,255,255,0) 30%),rgba(22,24,36,.9);-webkit-backdrop-filter:blur(18px) saturate(180%);backdrop-filter:blur(18px) saturate(180%);box-shadow:inset 0 0 0 .5px rgba(255,255,255,.18),inset 0 1.5px 1px -1px rgba(255,255,255,.7),0 -10px 40px rgba(0,0,0,.45)}
 .toast{color:var(--ink);background:rgba(46,48,60,.4)}
+
+/* 찾기 */
+.cats{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-top:18px}
+.cat{display:flex;flex-direction:column;align-items:flex-start;gap:10px;min-height:118px;padding:16px;border-radius:22px;text-align:left;background:rgba(26,28,38,.78);border:1px solid rgba(255,255,255,.06);transition:transform .2s var(--ease)}
+.cat:active{transform:scale(.97)}
+.cat .gl{width:44px;height:44px;border-radius:13px}
+.cat .gl svg{width:30px;height:30px}
+.cat b{font-size:17px;line-height:1.2}
+.cat span.c{font-size:13px;color:var(--ink2);margin-top:-6px}
+#slist>.shd:first-child{margin-top:4px}
+.stabs{display:flex;gap:22px;overflow-x:auto;scrollbar-width:none;margin:16px -16px 0;padding:0 18px;border-bottom:1px solid rgba(255,255,255,.07)}
+.stabs::-webkit-scrollbar{display:none}
+.stabs button{flex:none;position:relative;height:42px;font-size:16px;font-weight:500;color:var(--ink3);transition:color .2s}
+.stabs button[aria-pressed=true]{color:var(--ink);font-weight:600}
+.stabs button[aria-pressed=true]::after{content:"";position:absolute;left:0;right:0;bottom:-1px;height:2px;border-radius:2px;background:var(--ink)}
+.shd{display:flex;align-items:baseline;gap:6px;margin:22px 4px 8px;font-size:14px;font-weight:600;color:var(--ink2)}
+.shd i{font-style:normal;font-weight:400;color:var(--ink3)}
+.r .tm{text-align:right;flex:none;font-variant-numeric:tabular-nums;line-height:1.25}
+.r .tm b{display:block;font-size:16px;font-weight:600}
+.r .tm span{display:block;font-size:12px;color:var(--ink3)}
+.r .tm.off{font-size:13px;color:var(--ink3)}
+.r.dim .gl{filter:grayscale(1)}
+.moreb{display:block;width:100%;height:48px;color:var(--blue);font-size:15px}
+.back{display:inline-flex;align-items:center;gap:4px;min-height:44px;margin:10px 0 -4px -4px;color:var(--blue);font-size:17px}
+.back svg{flex:none}
+.ch{font-size:24px;font-weight:700;letter-spacing:-.02em;margin:2px 2px 14px}
+.dim{opacity:.45}
 </style>
 </head>
 <body>
@@ -304,7 +370,11 @@ button.r:active{background:rgba(255,255,255,.06)}
  <div class="ttl"><h1>찾기</h1></div>
  <label class="sbox"><svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5" fill="none" stroke="currentColor" stroke-width="2.2"/><path d="M15.5 15.5L20 20" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg><input id="q" type="search" placeholder="M42, 안드로메다, 목성" autocomplete="off" enterkeyhint="search" aria-label="천체 검색"></label>
  <div class="grp hide" id="sug"></div>
- <div id="detail"></div>
+ <div id="sbody">
+  <div id="shome"><div class="cats" id="cats"></div></div>
+  <div id="scat" class="hide"><button type="button" class="back" data-home="1"></button><div class="ch" id="scatt"></div><div id="slist"></div></div>
+  <div id="sobj" class="hide"><button type="button" class="back" id="back"></button><div id="detail"></div></div>
+ </div>
 </section>
 
 <section class="view" id="v-recs" hidden>
@@ -316,11 +386,10 @@ button.r:active{background:rgba(255,255,255,.06)}
 
 <section class="view" id="v-log" hidden>
  <div class="ttl"><h1>기록</h1></div>
- <div class="rings" id="rings"></div>
+ <div class="dexsum" id="dexsum"></div>
  <div class="lt"><label class="sbox"><svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5" fill="none" stroke="currentColor" stroke-width="2.2"/><path d="M15.5 15.5L20 20" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg><input id="lq" type="search" placeholder="검색" aria-label="기록 검색"></label></div>
  <div class="seg" id="lseg" role="group" aria-label="기록 필터"></div>
- <h2 id="lcount"></h2>
- <div class="grp" id="rows"></div>
+ <div id="rows"></div>
  <div class="more"><button id="exp">백업 저장</button><button id="impb">백업 불러오기</button><input type="file" id="imp" accept=".json,application/json" class="hide"></div>
  <p class="foot">기록은 이 기기에만 저장돼요.<br>위치 계산은 근사값이에요 (시각 1–2분 오차). 예보 <a href="https://open-meteo.com/">Open-Meteo</a></p>
 </section>
@@ -328,13 +397,14 @@ button.r:active{background:rgba(255,255,255,.06)}
 
 <nav class="tabs" aria-label="화면"><div>
  <i class="tabind" id="ind" aria-hidden="true"></i>
- <a href="#tonight" data-tab="tonight"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M20.5 14.6A8.5 8.5 0 0 1 9.4 3.5a8.5 8.5 0 1 0 11.1 11.1z"/></svg>오늘 밤</a>
+ <a href="#tonight" data-tab="tonight"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M20.5 14.6A8.5 8.5 0 0 1 9.4 3.5a8.5 8.5 0 1 0 11.1 11.1z"/></svg>메인</a>
  <a href="#search" data-tab="search"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5" fill="none" stroke="currentColor" stroke-width="2.2"/><path d="M15.5 15.5L20 20" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg>찾기</a>
  <a href="#recs" data-tab="recs"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2.5l2.7 6.3 6.8.6-5.2 4.5 1.6 6.6L12 17l-5.9 3.5 1.6-6.6-5.2-4.5 6.8-.6z"/></svg>추천</a>
  <a href="#log" data-tab="log"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="3.5" width="16" height="17" rx="3" fill="none" stroke="currentColor" stroke-width="2"/><path d="M8.5 12l2.5 2.5 4.5-5" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>기록</a>
 </div></nav>
 
 <div class="scrim" id="scrim" hidden></div>
+<div class="dexov" id="dexov" hidden><div class="dexcard" id="dexcard" role="dialog" aria-modal="true"></div></div>
 <div class="sheet" id="sheet" role="dialog" aria-modal="true" aria-label="관측 조건" hidden>
  <div class="grab"></div>
  <div class="sh"><b>관측 조건</b><button id="sheetok">완료</button></div>
@@ -342,17 +412,19 @@ button.r:active{background:rgba(255,255,255,.06)}
   <h2 style="margin-top:12px">날짜와 장소</h2>
   <div class="grp">
    <label class="r"><span class="grow">날짜</span><input type="date" id="date"></label>
-   <label class="r"><span class="grow">장소</span><select id="place"></select></label>
+   <label class="r"><span class="grow">지역</span><select id="region"></select></label>
+   <label class="r" id="cityr"><span class="grow">시·군</span><select id="city"></select></label>
    <button type="button" class="r act" id="gps">현재 위치 사용</button>
   </div>
-  <div class="grp hide" id="coord" style="margin-top:10px">
+  <div class="hide" id="coord">
    <label class="r"><span class="grow">위도</span><input type="number" step="0.0001" id="lat" inputmode="decimal"></label>
    <label class="r"><span class="grow">경도</span><input type="number" step="0.0001" id="lon" inputmode="decimal"></label>
    <label class="r"><span class="grow">시간대 (UTC+)</span><input type="number" step="0.5" id="tz" inputmode="decimal"></label>
   </div>
   <h2>하늘과 장비</h2>
   <div class="grp">
-   <label class="r"><span class="grow">하늘 밝기</span><select id="skyq"><option value="0">아주 어두움</option><option value="0.8">시골</option><option value="1.8">교외</option><option value="3">도시</option></select></label>
+   <div class="r"><span class="grow">하늘 밝기</span><span class="v" id="skyv"></span></div>
+   <label class="hide"><select id="skyq"><option value="0">아주 어두움</option><option value="0.8">시골</option><option value="1.8">교외</option><option value="3">도시</option></select></label>
    <label class="r"><span class="grow">장비</span><select id="eq"><option value="6">맨눈</option><option value="9.5">쌍안경</option><option value="11.5">소형 망원경</option><option value="13">대형 망원경</option></select></label>
   </div>
  </form>
@@ -587,23 +659,48 @@ function night(date,lat,lon,tz,step,withMoon){
 
 
 /* ---------- 상태 ---------- */
-const PLACES=[
- ['서울',37.5665,126.9780,'3'],['부산',35.1796,129.0756,'3'],['대구',35.8714,128.6014,'3'],['대전',36.3504,127.3845,'3'],['광주',35.1595,126.8526,'3'],['제주시',33.4996,126.5312,'1.8'],
- ['강릉',37.7519,128.8761,'1.8'],['영양 밤하늘보호공원',36.72,129.18,'0'],['보현산천문대',36.165,128.977,'0.8'],['소백산천문대',36.934,128.457,'0'],['화천 광덕산',38.12,127.44,'0.8'],['한라산 중산간',33.40,126.55,'0.8'],['직접 입력',null,null,null]];
-const CUSTOM=PLACES.length-1;
+const REGIONS=[
+['서울',[['서울',37.566,126.978,3]]],
+['부산',[['부산',35.180,129.076,3]]],
+['대구',[['대구',35.871,128.601,3]]],
+['인천',[['인천',37.456,126.705,3],['강화',37.747,126.488,.8]]],
+['광주',[['광주',35.160,126.853,3]]],
+['대전',[['대전',36.350,127.385,3]]],
+['울산',[['울산',35.539,129.311,3]]],
+['세종',[['세종',36.480,127.289,1.8]]],
+['경기',[['수원',37.263,127.029,3],['성남',37.420,127.127,3],['고양',37.658,126.832,3],['용인',37.241,127.178,3],['부천',37.503,126.766,3],['안산',37.322,126.831,3],['화성',37.200,126.831,1.8],['평택',36.992,127.113,1.8],['파주',37.760,126.780,1.8],['안성',37.008,127.280,1.8],['이천',37.272,127.435,1.8],['여주',37.298,127.637,1.8],['포천',37.895,127.200,1.8],['양평',37.492,127.488,.8],['가평',37.831,127.510,.8],['연천',38.096,127.075,.8]]],
+['강원',[['춘천',37.881,127.730,1.8],['원주',37.342,127.920,1.8],['강릉',37.752,128.876,1.8],['속초',38.207,128.592,1.8],['동해',37.525,129.114,1.8],['삼척',37.450,129.165,1.8],['태백',37.164,128.986,.8],['홍천',37.697,127.889,.8],['횡성',37.492,127.985,.8],['영월',37.184,128.462,.8],['평창',37.371,128.390,.8],['정선',37.381,128.661,.8],['철원',38.147,127.313,.8],['화천',38.106,127.708,.8],['양구',38.110,127.990,.8],['인제',38.070,128.170,.8],['고성',38.381,128.468,.8],['양양',38.075,128.619,.8]]],
+['충북',[['청주',36.642,127.489,3],['충주',36.991,127.926,1.8],['제천',37.132,128.191,1.8],['보은',36.489,127.729,.8],['옥천',36.306,127.571,.8],['영동',36.175,127.783,.8],['증평',36.785,127.581,.8],['진천',36.855,127.436,.8],['괴산',36.815,127.787,.8],['음성',36.940,127.690,.8],['단양',36.985,128.365,.8]]],
+['충남',[['천안',36.815,127.114,3],['아산',36.790,127.002,1.8],['공주',36.446,127.119,1.8],['보령',36.333,126.613,1.8],['서산',36.785,126.450,1.8],['논산',36.187,127.099,1.8],['당진',36.890,126.646,1.8],['계룡',36.274,127.249,1.8],['금산',36.109,127.488,.8],['부여',36.276,126.910,.8],['서천',36.080,126.692,.8],['청양',36.459,126.802,.8],['홍성',36.601,126.661,.8],['예산',36.683,126.845,.8],['태안',36.746,126.298,.8]]],
+['전북',[['전주',35.824,127.148,3],['군산',35.968,126.737,1.8],['익산',35.948,126.958,1.8],['정읍',35.570,126.856,1.8],['남원',35.416,127.390,1.8],['김제',35.804,126.881,1.8],['완주',35.905,127.162,.8],['진안',35.792,127.425,.8],['무주',36.007,127.661,.8],['장수',35.647,127.521,.8],['임실',35.618,127.289,.8],['순창',35.374,127.137,.8],['고창',35.436,126.702,.8],['부안',35.732,126.733,.8]]],
+['전남',[['목포',34.812,126.392,1.8],['여수',34.760,127.662,1.8],['순천',34.951,127.487,1.8],['나주',35.016,126.711,1.8],['광양',34.941,127.696,1.8],['담양',35.321,126.988,.8],['곡성',35.282,127.292,.8],['구례',35.202,127.463,.8],['고흥',34.611,127.285,.8],['보성',34.771,127.080,.8],['화순',35.065,126.987,.8],['장흥',34.682,126.907,.8],['강진',34.642,126.767,.8],['해남',34.573,126.599,.8],['영암',34.800,126.697,.8],['무안',34.990,126.482,.8],['함평',35.066,126.517,.8],['영광',35.277,126.512,.8],['장성',35.302,126.785,.8],['완도',34.311,126.755,.8],['진도',34.487,126.264,.8],['신안',34.833,126.352,.8]]],
+['경북',[['포항',36.019,129.343,1.8],['경주',35.856,129.225,1.8],['김천',36.140,128.114,1.8],['안동',36.568,128.730,1.8],['구미',36.120,128.344,1.8],['영주',36.806,128.624,1.8],['영천',35.973,128.939,1.8],['상주',36.411,128.159,1.8],['문경',36.587,128.187,1.8],['경산',35.825,128.741,1.8],['의성',36.353,128.697,.8],['청송',36.436,129.057,.8],['영양',36.667,129.112,.8],['영덕',36.415,129.366,.8],['청도',35.647,128.734,.8],['고령',35.726,128.263,.8],['성주',35.919,128.283,.8],['칠곡',35.996,128.402,.8],['예천',36.658,128.452,.8],['봉화',36.893,128.733,.8],['울진',36.993,129.400,.8],['울릉',37.484,130.906,.8]]],
+['경남',[['창원',35.228,128.681,3],['진주',35.180,128.108,1.8],['김해',35.229,128.889,1.8],['양산',35.335,129.037,1.8],['거제',34.881,128.621,1.8],['통영',34.854,128.433,1.8],['사천',35.004,128.064,1.8],['밀양',35.504,128.746,1.8],['의령',35.322,128.262,.8],['함안',35.272,128.406,.8],['창녕',35.545,128.492,.8],['고성',34.973,128.322,.8],['남해',34.838,127.892,.8],['하동',35.067,127.751,.8],['산청',35.416,127.874,.8],['함양',35.520,127.725,.8],['거창',35.687,127.910,.8],['합천',35.567,128.166,.8]]],
+['제주',[['제주시',33.500,126.531,1.8],['서귀포',33.254,126.560,1.8],['한라산 중산간',33.40,126.55,.8]]],
+['관측 명소',[['영양 밤하늘보호공원',36.72,129.18,0],['소백산천문대',36.934,128.457,0],['보현산천문대',36.165,128.977,.8],['화천 광덕산',38.12,127.44,.8]]]];
+const SKYN={0:'아주 어두움',0.8:'시골',1.8:'교외',3:'도시'};
+const CITIES=REGIONS.flatMap(([r,l])=>l.map(c=>({r,n:c[0],lat:c[1],lon:c[2],sky:c[3]})));
+function nearest(lat,lon){let b=null,bd=1e9;for(const c of CITIES){if(c.r==='관측 명소')continue;const dy=(c.lat-lat)*111,dx=(c.lon-lon)*111*Math.cos(lat*Math.PI/180),d=Math.hypot(dx,dy);if(d<bd){bd=d;b=c}}return{c:b,d:bd}}
 const LK='astro-planner-settings-v1',LOGK='astro-planner-log-v1';
 let S0={};try{S0=JSON.parse(localStorage.getItem(LK)||'{}')}catch(e){}
 const pad=n=>String(n).padStart(2,'0');
 const today=()=>{const d=new Date();return`${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`};
-$('#place').innerHTML=PLACES.map((p,i)=>`<option value="${i}">${esc(p[0])}</option>`).join('');
+const GPSR='현재 위치';let gpsOn=false;
+function fillRegion(){$('#region').innerHTML=(gpsOn?`<option value="${GPSR}">${GPSR}</option>`:'')+REGIONS.map(([r])=>`<option value="${esc(r)}">${esc(r)}</option>`).join('')}
+function fillCity(){const g=REGIONS.find(x=>x[0]===$('#region').value);$('#cityr').classList.toggle('hide',!g||g[1].length<2);$('#city').innerHTML=g?g[1].map(c=>`<option value="${esc(c[0])}">${esc(c[0])}</option>`).join(''):''}
+function applyCity(){const c=CITIES.find(x=>x.r===$('#region').value&&x.n===$('#city').value);if(!c)return;$('#lat').value=c.lat;$('#lon').value=c.lon;$('#tz').value=9;$('#skyq').value=String(c.sky)}
+const skyLabel=()=>SKYN[+$('#skyq').value]||'';
 $('#date').value=today();
-$('#place').value=S0.place??'0';$('#lat').value=S0.lat??PLACES[0][1];$('#lon').value=S0.lon??PLACES[0][2];$('#tz').value=S0.tz??9;
-$('#skyq').value=S0.skyq??'3';$('#eq').value=S0.eq??'9.5';
-let cur=S0.obj&&BYID[S0.obj]?S0.obj:'M42',filt='all',unseen=false,lfilt='all',cloud=-1,NT=null,EV={},logData={},wx={st:'loading'};
+{let reg=S0.region,city=S0.city;gpsOn=reg===GPSR;
+ if(!reg){const old=['서울','부산','대구','대전','광주','제주시','강릉','영양 밤하늘보호공원','보현산천문대','소백산천문대','화천 광덕산','한라산 중산간'][+S0.place];const c=CITIES.find(x=>x.n===old);if(c){reg=c.r;city=c.n}else if(S0.lat!=null&&+S0.place===12){gpsOn=true;reg=GPSR}}
+ fillRegion();if(!gpsOn&&!REGIONS.some(x=>x[0]===reg))reg='서울';$('#region').value=reg;fillCity();if(city&&[...$('#city').options].some(o=>o.value===city))$('#city').value=city;
+ if(gpsOn){$('#lat').value=S0.lat;$('#lon').value=S0.lon;$('#tz').value=S0.tz??9;$('#skyq').value=S0.skyq??'1.8'}else applyCity();}
+$('#eq').value=S0.eq??'9.5';
+let cur=S0.obj&&BYID[S0.obj]?S0.obj:'M42',sv='home',scat='pl',sback='home',filt='all',unseen=false,lfilt='all',cloud=-1,NT=null,EV={},logData={},wx={st:'loading'};
 try{logData=JSON.parse(localStorage.getItem(LOGK)||'{}')}catch(e){}
-const saveSet=()=>{try{localStorage.setItem(LK,JSON.stringify({place:$('#place').value,lat:$('#lat').value,lon:$('#lon').value,tz:$('#tz').value,skyq:$('#skyq').value,eq:$('#eq').value,obj:cur}))}catch(e){}};
+const saveSet=()=>{try{localStorage.setItem(LK,JSON.stringify({region:$('#region').value,city:$('#city').value,lat:$('#lat').value,lon:$('#lon').value,tz:$('#tz').value,skyq:$('#skyq').value,eq:$('#eq').value,obj:cur}))}catch(e){}};
 const P=()=>({date:$('#date').value||today(),lat:+$('#lat').value||0,lon:+$('#lon').value||0,tz:+$('#tz').value||0,sky:+$('#skyq').value,eq:+$('#eq').value,cloud});
-const placeName=()=>{const i=+$('#place').value;return PLACES[i][1]==null?`${(+$('#lat').value).toFixed(2)}°, ${(+$('#lon').value).toFixed(2)}°`:PLACES[i][0]};
+const placeName=()=>$('#region').value===GPSR?GPSR:($('#city').value||$('#region').value);
 const fmt=ms=>{if(ms==null)return'—';const d=new Date(ms+NT.tz*36e5);return`${pad(d.getUTCHours())}:${pad(d.getUTCMinutes())}`};
 const tAt=f=>f==null?null:NT.t0+f*NT.dt;
 const hrs=m=>{const h=m/60;return h>=10||h===Math.round(h)?`${Math.round(h)}시간`:`${h.toFixed(1)}시간`};
@@ -747,11 +844,37 @@ const hay=o=>(o.id+o.lab+o.ko+o.en+(CON[o.c]||'')+(TYPE[o.t]||'')+(AL[o.id]||'')
 function find(q){q=q.toLowerCase().replace(/\s/g,'');if(!q)return[];
  const ex=ALL.filter(o=>o.id.toLowerCase()===q||o.ko.replace(/\s/g,'')===q);
  return[...ex,...ALL.filter(o=>!ex.includes(o)&&hay(o).includes(q))].slice(0,12)}
-function showSug(){const l=find($('#q').value),b=$('#sug');
- if(!$('#q').value.trim()){b.classList.add('hide');$('#detail').classList.remove('hide');return}
- $('#detail').classList.add('hide');b.classList.remove('hide');
- b.innerHTML=l.length?l.map(o=>`<button class="r ind" data-open="${esc(o.id)}">${glyph(o.t)}<span class="grow"><span class="t">${esc(nameOf(o))}</span><span class="d">${esc(o.en)} · ${esc(TYPE[o.t])}</span></span></button>`).join(''):'<div class="r"><span class="mute">찾는 천체가 없어요</span></div>'}
-function pick(id){cur=id;$('#q').value='';showSug();saveSet();renderDetail()}
+const CATS=[['pl','달·행성','PL'],['cl','성단','GC'],['nb','성운','EN'],['gx','은하','GX'],['st','이중성·별','DS'],['M','메시에 목록','OC']];
+const inCat=(o,k)=>k==='all'||(k==='M'?o.kind==='fixed'&&/^M\d/.test(o.id):GROUP[o.t]===k);
+const mnum=o=>/^M\d/.test(o.id)?+o.id.slice(1):1e4;
+const BACK='<svg width="11" height="18" viewBox="0 0 11 18" aria-hidden="true"><path d="M9 2L2 9l7 7" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+let smore=false;
+function why(r){return r.tooClose?'해 근처':r.max<0?'안 떠요':r.max<15?'너무 낮아요':'희미해요'}
+function srow(r){const o=r.o,ok=r.lv>=2,sub=o.kind==='fixed'?(TYPE[o.t]+(CON[o.c]?' · '+CON[o.c]+'자리':'')):o.kind==='moon'?PHASE(NT.age):'행성';
+ return`<button class="r ind${ok?'':' dim'}" data-open="${esc(o.id)}">${glyph(o.t)}<span class="grow"><span class="t">${esc(nameOf(o))}</span><span class="d">${esc(sub)}</span></span>${ok?`<span class="tm"><b>${fmt(NT.T[r.im])}</b><span>${dirOf(azOf(r.pos.ra,r.pos.dec,NT.L[r.im],NT.lat))}쪽 ${Math.round(r.max)}°</span></span>`:`<span class="tm off">${why(r)}</span>`}</button>`}
+function renderSearch(){
+ const q=$('#q').value.trim(),sug=$('#sug');
+ if(q){const l=find(q);$('#sbody').classList.add('hide');sug.classList.remove('hide');
+  sug.innerHTML=l.length?l.map(o=>`<button class="r ind" data-open="${esc(o.id)}">${glyph(o.t)}<span class="grow"><span class="t">${esc(nameOf(o))}</span><span class="d">${esc(o.en)} · ${esc(TYPE[o.t])}</span></span></button>`).join(''):'<div class="r"><span class="mute">찾는 천체가 없어요</span></div>';return}
+ sug.classList.add('hide');$('#sbody').classList.remove('hide');
+ $('#shome').classList.toggle('hide',sv!=='home');$('#scat').classList.toggle('hide',sv!=='cat');$('#sobj').classList.toggle('hide',sv!=='obj');
+ if(!CATS.some(x=>x[0]===scat))scat='pl';
+ if(sv==='obj'){$('#back').innerHTML=BACK+(sback==='cat'?CATS.find(x=>x[0]===scat)[1]:'찾기');renderDetail();return}
+ if(sv==='home'){$('#cats').innerHTML=CATS.map(([k,l,t])=>{const n=ALL.filter(o=>inCat(o,k)&&EV[o.id].lv>=2).length;return`<button type="button" class="cat" data-cat="${k}">${glyph(t)}<b>${l}</b><span class="c">${n?`오늘 ${n}개 보여요`:'오늘은 쉬어요'}</span></button>`}).join('');return}
+ $('#scat .back').innerHTML=BACK+'찾기';$('#scatt').textContent=CATS.find(x=>x[0]===scat)[1];
+ const all=ALL.filter(o=>inCat(o,scat)).map(o=>EV[o.id]),srt=scat==='M'?(a,b)=>mnum(a.o)-mnum(b.o):(a,b)=>b.score-a.score;
+ const ok=all.filter(r=>r.lv>=2).sort(srt),no=all.filter(r=>r.lv<2).sort(srt),N=smore?no.length:0;
+ $('#slist').innerHTML=(ok.length?`<div class="shd">오늘 밤 보여요<i>${ok.length}</i></div><div class="grp">${ok.map(srow).join('')}</div>`:`<div class="shd">오늘 밤엔 잘 안 보여요</div>`)+
+  (no.length?`<div class="shd">어려워요<i>${no.length}</i></div><div class="grp">${no.slice(0,N).map(srow).join('')}<button type="button" class="moreb" data-smore="1">${smore?'접기':'모두 보기'}</button></div>`:'');
+}
+function showSug(){renderSearch()}
+function pick(id){if(sv!=='obj')sback=curTab==='search'&&sv==='cat'&&!$('#q').value.trim()?'cat':'home';cur=id;sv='obj';$('#q').value='';saveSet();renderSearch()}
+document.addEventListener('click',e=>{
+ const c=e.target.closest('[data-cat]');if(c){scat=c.dataset.cat;sv='cat';smore=false;renderSearch();window.scrollTo(0,0);return}
+ if(e.target.closest('[data-home]')){sv='home';renderSearch();window.scrollTo(0,0);return}
+ if(e.target.closest('[data-smore]')){smore=!smore;renderSearch();return}
+ if(e.target.closest('#back')){sv=sback;renderSearch();window.scrollTo(0,0);return}
+ const t=e.target.closest('.tabs [data-tab=search]');if(t&&curTab==='search'){sv='home';$('#q').value='';renderSearch();window.scrollTo(0,0)}});
 $('#q').addEventListener('input',showSug);
 $('#q').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();const l=find($('#q').value);if(l.length){pick(l[0].id);$('#q').blur()}}else if(e.key==='Escape'){$('#q').value='';showSug()}});
 
@@ -780,9 +903,7 @@ function renderDetail(){
  <div class="stats"><div><b>${ok?fmt(NT.T[r.im]):'—'}</b><span>${ok?dirOf(azOf(r.pos.ra,r.pos.dec,NT.L[r.im],NT.lat))+'쪽':'최적 시각'}</span></div><div><b>${ok?Math.round(r.max)+'°':'—'}</b><span>최고 고도</span></div><div><b>${hrs(r.m30)}</b><span>30° 이상</span></div></div>
  <div class="chartwrap"><div id="chart"></div></div>
  <h2>자세히</h2><div class="grp">${rows.map(([a,b])=>`<div class="r"><span class="grow">${a}</span><span class="v">${b}</span></div>`).join('')}</div>
- ${o.kind==='moon'?'':`<h2>보기 좋은 시기</h2><div class="grp" id="yearg"><div class="year" id="year"></div><div class="ylab" id="ylab"></div></div>`}
- <h2>관측 기록</h2><div class="grp"><label class="r"><span class="grow">봤어요</span><input type="checkbox" class="sw" data-seen="${esc(o.id)}" ${L?'checked':''}></label>
- ${L?`<label class="r"><span>날짜</span><input type="date" class="in" data-ld="${esc(o.id)}" value="${esc(L.date)}"></label><label class="r"><span>메모</span><input type="text" class="in" data-ln="${esc(o.id)}" value="${esc(L.note||'')}" placeholder="${esc(L.place||'장비, 느낌…')}" maxlength="300"></label>`:''}</div>`;
+ ${o.kind==='moon'?'':`<h2>보기 좋은 시기</h2><div class="grp" id="yearg"><div class="year" id="year"></div><div class="ylab" id="ylab"></div></div>`}`;
  drawChart();if(o.kind!=='moon')renderYear();
 }
 function drawChart(){
@@ -812,27 +933,46 @@ const CH=[['all','전체'],['pl','행성·달'],['cl','성단'],['nb','성운'],
 function renderRecs(){
  $('#chips').innerHTML=CH.map(([k,l])=>`<button data-f="${k}" aria-pressed="${filt===k}">${l}</button>`).join('')+`<button data-un="1" aria-pressed="${unseen}">안 본 것만</button>`;
  const list=ALL.map(o=>EV[o.id]).filter(r=>r.lv>=2&&(filt==='all'||GROUP[r.o.t]===filt)&&(!unseen||!logData[r.o.id])).sort((a,b)=>b.score-a.score).slice(0,25);
- $('#recsub').textContent=`${$('#eq').selectedOptions[0].text} · ${$('#skyq').selectedOptions[0].text} 하늘`;
+ $('#recsub').textContent=`${$('#eq').selectedOptions[0].text} · ${skyLabel()} 하늘`;
  $('#recs').innerHTML=list.map((r,i)=>`<div class="r ind"><span class="rk">${i+1}</span>${glyph(r.o.t)}<button class="grow" data-open="${esc(r.o.id)}" style="text-align:left"><span class="t">${esc(nameOf(r.o))}</span><span class="d">${esc(when(r))}</span></button><label class="ckw"><input type="checkbox" class="ck" data-seen="${esc(r.o.id)}" ${logData[r.o.id]?'checked':''} aria-label="${esc(nameOf(r.o))} 봤어요"></label></div>`).join('')||'<div class="r"><span class="mute">조건에 맞는 천체가 없어요</span></div>';
 }
 $('#chips').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.un)unseen=!unseen;else filt=b.dataset.f;renderRecs()});
 
 /* ---------- 기록 ---------- */
-function ring(n,t){const c=2*Math.PI*22,f=t?n/t:0;return`<svg width="56" height="56" viewBox="0 0 56 56" aria-hidden="true"><circle cx="28" cy="28" r="22" fill="none" stroke="rgba(255,255,255,.08)" stroke-width="6"/><circle cx="28" cy="28" r="22" fill="none" stroke="#ff6b5b" stroke-width="6" stroke-linecap="round" stroke-dasharray="${(c*f).toFixed(1)} ${c.toFixed(1)}" transform="rotate(-90 28 28)"/></svg>`}
+const TCOL={GX:'#a9b8ff',GC:'#ffe2a8',OC:'#ffe8bf',AS:'#ffe8bf',EN:'#ff8fa3',RN:'#9fb6ff',SNR:'#c9a3ff',PN:'#86e3cf',DS:'#ffd28a',ST:'#ffffff',PL:'#ffd08a',MO:'#efe7cf'};
+const art=t=>glyph(t).replace('class="gl"','class="art"');
+const dexNo=o=>o.kind==='fixed'&&/\d/.test(o.id)?o.lab:'';
+const dexName=o=>o.ko||(/^Messier/.test(o.en||'')||!o.en?TYPE[o.t]:o.en)||o.lab;
+const md=d=>{const m=/^\d{4}-(\d\d)-(\d\d)/.exec(d||'');return m?`${+m[1]}.${+m[2]}`:''};
 function renderLog(){
- const Ms=CAT.filter(o=>/^M\d/.test(o.id)),Ot=CAT.filter(o=>!/^M\d/.test(o.id)),Pl=[MOONO,...PL],c=a=>a.filter(o=>logData[o.id]).length;
- $('#rings').innerHTML=[['메시에',Ms],['딥스카이·별',Ot],['달·행성',Pl]].map(([t,a])=>`<div class="ring">${ring(c(a),a.length)}<b class="num">${c(a)}</b><span class="mute num" style="display:inline"> / ${a.length}</span><span>${t}</span></div>`).join('');
+ const Ms=CAT.filter(o=>/^M\d/.test(o.id)).sort((a,b)=>mnum(a)-mnum(b)),Ot=CAT.filter(o=>!/^M\d/.test(o.id)),Pl=[MOONO,...PL],seen=o=>!!logData[o.id],tot=ALL.length,n=ALL.filter(seen).length;
+ $('#dexsum').innerHTML=`<b>${n}</b><span>/ ${tot} 발견</span><div class="bar"><i style="width:${(n/tot*100).toFixed(1)}%"></i></div>`;
  $('#lseg').innerHTML=[['all','전체'],['seen','본 것'],['unseen','안 본 것']].map(([k,l])=>`<button type="button" data-lf="${k}" aria-pressed="${lfilt===k}">${l}</button>`).join('');
- const q=$('#lq').value.trim().toLowerCase().replace(/\s/g,'');
- const list=ALL.filter(o=>(lfilt!=='seen'||logData[o.id])&&(lfilt!=='unseen'||!logData[o.id])&&(!q||hay(o).includes(q)));
- if(lfilt==='seen')list.sort((a,b)=>(logData[b.id].date||'').localeCompare(logData[a.id].date||''));
- $('#lcount').textContent=`${list.length}개`;
- $('#rows').innerHTML=list.map(o=>{const L=logData[o.id];return`<div class="r ind">${glyph(o.t)}<button class="grow" data-open="${esc(o.id)}" style="text-align:left"><span class="t">${esc(nameOf(o))}</span><span class="d">${L?esc(L.date+(L.note?' · '+L.note:L.place?' · '+L.place:'')):esc(o.kind==='fixed'?TYPE[o.t]:o.en)}</span></button><label class="ckw"><input type="checkbox" class="ck" data-seen="${esc(o.id)}" ${L?'checked':''} aria-label="${esc(nameOf(o))} 봤어요"></label></div>`}).join('')||'<div class="r"><span class="mute">없어요</span></div>';
+ const q=$('#lq').value.trim().toLowerCase().replace(/\s/g,''),keep=o=>(lfilt!=='seen'||seen(o))&&(lfilt!=='unseen'||!seen(o))&&(!q||hay(o).includes(q));
+ const card=o=>{const L=logData[o.id];return`<button type="button" class="dc ${L?'on':'off'}" style="--c:${TCOL[o.t]||'#fff'}" data-dex="${esc(o.id)}" aria-label="${esc(nameOf(o))}${L?' 봤어요':''}"><span class="no">${esc(dexNo(o))}</span>${art(o.t)}<span class="nm">${esc(dexName(o))}</span><span class="dt">${L?md(L.date):''}</span></button>`};
+ const out=[['달·행성',Pl],['메시에',Ms],['그 밖의 천체',Ot]].map(([t,a])=>{const l=a.filter(keep);return l.length?`<div class="dexh">${t}<i>${a.filter(seen).length} / ${a.length}</i></div><div class="dex">${l.map(card).join('')}</div>`:''}).join('');
+ $('#rows').innerHTML=out||'<p class="foot">없어요</p>';
+ if(!$('#dexov').hidden&&dexId)dexShow(dexId);
 }
+let dexId=null;
+function dexShow(id){const o=BYID[id];if(!o)return;dexId=id;const L=logData[id],c=$('#dexcard');
+ const sub=o.kind==='fixed'?`${TYPE[o.t]}${CON[o.c]?' · '+CON[o.c]+'자리':''}`:o.kind==='moon'?'위성':'행성';
+ c.className='dexcard'+(L?'':' off');c.style.setProperty('--c',TCOL[o.t]||'#fff');
+ c.innerHTML=`<button type="button" class="x" data-dexx="1" aria-label="닫기">✕</button><div class="no">${esc(dexNo(o))||'&nbsp;'}</div>${art(o.t)}<h3>${esc(dexName(o))}</h3><p>${esc(o.en&&o.en!==dexName(o)?o.en+' · ':'')}${esc(sub)}</p>
+ ${L?`<div class="f"><input type="date" data-ld="${esc(id)}" value="${esc(L.date)}" aria-label="본 날짜"><input type="text" data-ln="${esc(id)}" value="${esc(L.note||'')}" placeholder="메모 (장비, 느낌…)" maxlength="300" aria-label="메모"></div>`:''}
+ <div class="btns"><button type="button" data-open="${esc(id)}">자세히</button><button type="button" class="${L?'':'pri'}" data-dext="${esc(id)}">${L?'기록 지우기':'봤어요'}</button></div>`;
+ $('#dexov').hidden=false}
+const dexClose=()=>{$('#dexov').hidden=true;dexId=null};
+document.addEventListener('click',e=>{
+ const d=e.target.closest('[data-dex]');if(d){dexShow(d.dataset.dex);return}
+ const t=e.target.closest('[data-dext]');if(t){const id=t.dataset.dext;setSeen(id,!logData[id]);return}
+ if(e.target.closest('[data-dexx]')||e.target.id==='dexov'){dexClose();return}
+ if(e.target.closest('#dexcard [data-open]'))dexClose()});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('#dexov').hidden)dexClose()});
 $('#lq').addEventListener('input',renderLog);
 $('#lseg').addEventListener('click',e=>{const b=e.target.closest('[data-lf]');if(b){lfilt=b.dataset.lf;renderLog()}});
 function persist(){try{localStorage.setItem(LOGK,JSON.stringify(logData))}catch(e){}}
-function setSeen(id,on){if(on)logData[id]={date:P().date,place:placeName(),note:'',at:Date.now()};else delete logData[id];persist();renderTonight();renderRecs();renderLog();if(id===cur)renderDetail()}
+function setSeen(id,on){if(on)logData[id]={date:P().date,place:placeName(),note:'',at:Date.now()};else delete logData[id];persist();renderTonight();renderRecs();renderLog();if(id===cur&&sv==='obj')renderDetail()}
 
 /* ---------- 공통 ---------- */
 const toast=m=>{document.querySelectorAll('.toast').forEach(t=>t.remove());const d=document.createElement('div');d.className='toast';d.textContent=m;document.body.appendChild(d);setTimeout(()=>d.remove(),2400)};
@@ -840,13 +980,13 @@ function compute(){const p=P();NT=night(p.date,p.lat,p.lon,p.tz,5,true);
  const mid=Math.round(NT.n/2),m=NT.MP[mid],s=sunPos(NT.T[mid]);
  const el=Math.acos(cs(m.beta)*cs(m.lam-s.lam))*DG;NT.illum=(1-Math.cos(el*R))/2;NT.age=norm(m.lam-s.lam)/360*29.53;
  EV={};ALL.forEach(o=>{EV[o.id]=evaluate(o,NT,p)})}
-function renderAll(full=true){if(full)compute();renderTonight();renderDetail();renderRecs();renderLog()}
+function renderAll(full=true){if(full)compute();renderTonight();renderSearch();renderRecs();renderLog()}
 let wt=0;const changed=()=>{saveSet();cloud=-1;renderAll();clearTimeout(wt);wt=setTimeout(loadWx,400)};
 $('#f').addEventListener('change',e=>{
- if(e.target.id==='place'){const pl=PLACES[+e.target.value];if(pl[1]!=null){$('#lat').value=pl[1];$('#lon').value=pl[2];$('#skyq').value=pl[3];$('#tz').value=9}}
- else if(['lat','lon','tz'].includes(e.target.id))$('#place').value=String(CUSTOM);
- $('#coord').classList.toggle('hide',$('#place').value!==String(CUSTOM));changed()});
-$('#coord').classList.toggle('hide',$('#place').value!==String(CUSTOM));
+ if(e.target.id==='region'){const v=e.target.value;if(v===GPSR)return;if(gpsOn){gpsOn=false;fillRegion();$('#region').value=v}fillCity();applyCity()}
+ else if(e.target.id==='city')applyCity();
+ $('#skyv').textContent=skyLabel();changed()});
+$('#skyv').textContent=skyLabel();
 $('#seg').addEventListener('click',e=>{const b=e.target.closest('[data-cl]');if(!b)return;const v=+b.dataset.cl;cloud=cloud===v?-1:v;renderAll(false)});
 document.addEventListener('change',e=>{const t=e.target;
  if(t.dataset.seen)setSeen(t.dataset.seen,t.checked);
@@ -871,12 +1011,12 @@ function slotW(){const d=$('.tabs>div');return(d.clientWidth-12)/4}
 function moveLens(i,stretch){if(i<0)return;const L=$('#ind');L.classList.remove('drag');L.style.setProperty('--tx',(i*slotW())+'px');
  if(stretch&&L._i!=null&&L._i!==i){L.style.setProperty('--sx','1.28');L.style.setProperty('--sy','.86');clearTimeout(L._st);L._st=setTimeout(()=>{L.style.setProperty('--sx','1');L.style.setProperty('--sy','1')},170)}L._i=i}
 {const bar=$('.tabs>div');let down=null,moved=false;
- bar.addEventListener('pointerdown',e=>{try{bar.setPointerCapture(e.pointerId)}catch(_){}down={x:e.clientX,left:bar.getBoundingClientRect().left};moved=false;const L=$('#ind');L.style.setProperty('--sx','1.12');L.style.setProperty('--sy','1.12')});
- bar.addEventListener('pointermove',e=>{if(!down)return;if(Math.abs(e.clientX-down.x)>8)moved=true;if(!moved)return;const L=$('#ind'),w=slotW(),x=Math.max(0,Math.min(3*w,e.clientX-down.left-6-w/2));L.classList.add('drag');L.style.setProperty('--tx',x+'px')});
+ bar.addEventListener('pointerdown',e=>{down={x:e.clientX,left:bar.getBoundingClientRect().left};moved=false;const L=$('#ind');L.style.setProperty('--sx','1.12');L.style.setProperty('--sy','1.12')});
+ bar.addEventListener('pointermove',e=>{if(!down)return;if(!moved&&Math.abs(e.clientX-down.x)>8){moved=true;try{bar.setPointerCapture(e.pointerId)}catch(_){}}if(!moved)return;const L=$('#ind'),w=slotW(),x=Math.max(0,Math.min(3*w,e.clientX-down.left-6-w/2));L.classList.add('drag');L.style.setProperty('--tx',x+'px')});
  const up=e=>{if(!down)return;if(e.type!=='pointerup'){moveLens(TABS.indexOf(curTab),false);const L=$('#ind');L.style.setProperty('--sx','1');L.style.setProperty('--sy','1');down=null;return}const L=$('#ind');L.style.setProperty('--sx','1');L.style.setProperty('--sy','1');
   if(moved){const w=slotW(),i=Math.max(0,Math.min(3,Math.round((e.clientX-down.left-6-w/2)/w)));moveLens(i,false);if(location.hash.slice(1)!==TABS[i])location.hash=TABS[i];else moveLens(i,false)}
   down=null};
- bar.addEventListener('pointerup',up);bar.addEventListener('pointercancel',up);bar.addEventListener('pointerleave',up);
+ bar.addEventListener('pointerup',up);bar.addEventListener('pointercancel',up);bar.addEventListener('pointerleave',e=>{if(moved)return;up(e)});
  bar.addEventListener('click',e=>{if(moved){e.preventDefault();moved=false}},true);
  new ResizeObserver(()=>moveLens(TABS.indexOf(curTab),false)).observe(bar)}
 /* ---------- 가장자리 굴절 (크롬 계열에서만 보임; 아이폰 Safari는 흐림 유리로 표시) ---------- */
@@ -913,7 +1053,7 @@ $('#gps').addEventListener('click',()=>{
  navigator.geolocation.getCurrentPosition(pos=>{
   $('#lat').value=pos.coords.latitude.toFixed(4);$('#lon').value=pos.coords.longitude.toFixed(4);
   const dev=-new Date().getTimezoneOffset()/60,geo=Math.round(pos.coords.longitude/15);$('#tz').value=String(Math.abs(dev-geo)<=2?dev:geo);
-  $('#place').value=String(CUSTOM);$('#coord').classList.remove('hide');$('#gps').textContent='현재 위치 사용';changed();toast('현재 위치로 바꿨어요');
+  {const n=nearest(pos.coords.latitude,pos.coords.longitude);$('#skyq').value=String(n.d>12?Math.min(n.c.sky,.8):n.c.sky)}gpsOn=true;fillRegion();$('#region').value=GPSR;fillCity();$('#skyv').textContent=skyLabel();$('#gps').textContent='현재 위치 사용';changed();toast('현재 위치로 바꿨어요');
  },err=>{$('#gps').textContent='현재 위치 사용';toast(err.code===1?'위치 권한을 허용해 주세요':'위치를 찾지 못했어요')},{timeout:15000,maximumAge:600000})});
 const setRed=on=>{document.documentElement.classList.toggle('red',on);$('#redbtn').setAttribute('aria-pressed',String(on));$('meta[name=theme-color]').content=on?'#000000':'#0a0c14';try{localStorage.setItem('astro-red',on?'1':'')}catch(e){}};
 $('#redbtn').addEventListener('click',()=>setRed(!document.documentElement.classList.contains('red')));
