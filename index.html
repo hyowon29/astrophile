@@ -340,6 +340,8 @@ button.r:active{background:rgba(255,255,255,.06)}
 .back svg{flex:none}
 .ch{font-size:24px;font-weight:700;letter-spacing:-.02em;margin:2px 2px 14px}
 .dim{opacity:.45}
+#dark{white-space:nowrap;font-size:clamp(26px,8.4vw,34px)}
+#tt{font-size:clamp(22px,7.2vw,32px);white-space:nowrap;font-variant-numeric:tabular-nums;letter-spacing:-.02em}
 #splash{position:fixed;inset:0;z-index:200;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:20px;background:#060914;transition:opacity .45s ease,visibility .45s}
 #splash svg{width:108px;height:108px;border-radius:25px;box-shadow:0 0 0 .5px rgba(255,255,255,.14),0 18px 50px rgba(40,70,200,.25);animation:spin .9s cubic-bezier(.2,.9,.3,1) both}
 #splash b{font-size:25px;font-weight:600;letter-spacing:.08em;color:#fff;animation:spfade .9s .15s ease both}
@@ -385,7 +387,7 @@ button.r:active{background:rgba(255,255,255,.06)}
   <div class="ticks num" id="ticks"></div>
  </div>
 
- <h2>구름</h2>
+ <h2>날씨</h2>
  <div class="grp wx">
   <div class="wxtop"><b id="wxs">—</b><span class="mute num" id="wxa"></span></div>
   <div id="wxbody"></div>
@@ -443,7 +445,6 @@ button.r:active{background:rgba(255,255,255,.06)}
    <label class="r"><span class="grow">날짜</span><input type="date" id="date"></label>
    <label class="r"><span class="grow">지역</span><select id="region"></select></label>
    <label class="r" id="cityr"><span class="grow">시·군</span><select id="city"></select></label>
-   <button type="button" class="r act" id="gps">현재 위치 사용</button>
   </div>
   <div class="hide" id="coord">
    <label class="r"><span class="grow">위도</span><input type="number" step="0.0001" id="lat" inputmode="decimal"></label>
@@ -1695,21 +1696,21 @@ let S0={};try{S0=JSON.parse(localStorage.getItem(LK)||'{}')}catch(e){}
 const pad=n=>String(n).padStart(2,'0');
 const today=()=>{const d=new Date();return`${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`};
 const GPSR='현재 위치';let gpsOn=false;
-function fillRegion(){$('#region').innerHTML=(gpsOn?`<option value="${GPSR}">${GPSR}</option>`:'')+REGIONS.map(([r])=>`<option value="${esc(r)}">${esc(r)}</option>`).join('')}
+function fillRegion(){$('#region').innerHTML=`<option value="${GPSR}">현재 위치 (자동)</option>`+REGIONS.map(([r])=>`<option value="${esc(r)}">${esc(r)}</option>`).join('')}
 function fillCity(){const g=REGIONS.find(x=>x[0]===$('#region').value);$('#cityr').classList.toggle('hide',!g||g[1].length<2);$('#city').innerHTML=g?g[1].map(c=>`<option value="${esc(c[0])}">${esc(c[0])}</option>`).join(''):''}
 function applyCity(){const c=CITIES.find(x=>x.r===$('#region').value&&x.n===$('#city').value);if(!c)return;$('#lat').value=c.lat;$('#lon').value=c.lon;$('#tz').value=9;$('#skyq').value=String(c.sky)}
 const skyLabel=()=>SKYN[+$('#skyq').value]||'';
 $('#date').value=today();
-{let reg=S0.region,city=S0.city;gpsOn=reg===GPSR;
+{let reg=S0.region,city=S0.city;gpsOn=reg===GPSR||!S0.loc2;
  if(!reg){const old=['서울','부산','대구','대전','광주','제주시','강릉','영양 밤하늘보호공원','보현산천문대','소백산천문대','화천 광덕산','한라산 중산간'][+S0.place];const c=CITIES.find(x=>x.n===old);if(c){reg=c.r;city=c.n}else if(S0.lat!=null&&+S0.place===12){gpsOn=true;reg=GPSR}}
  fillRegion();if(!gpsOn&&!REGIONS.some(x=>x[0]===reg))reg='서울';$('#region').value=reg;fillCity();if(city&&[...$('#city').options].some(o=>o.value===city))$('#city').value=city;
- if(gpsOn){$('#lat').value=S0.lat;$('#lon').value=S0.lon;$('#tz').value=S0.tz??9;$('#skyq').value=S0.skyq??'1.8'}else applyCity();}
+ if(gpsOn){$('#region').value=GPSR;fillCity();if(S0.region===GPSR&&S0.lat!=null){$('#lat').value=S0.lat;$('#lon').value=S0.lon;$('#tz').value=S0.tz??9;$('#skyq').value=S0.skyq??'1.8'}else{if(S0.region!==GPSR&&!CITIES.some(x=>x.n===city))city='서울';const c=CITIES.find(x=>x.n===city)||CITIES[0];$('#lat').value=c.lat;$('#lon').value=c.lon;$('#tz').value=9;$('#skyq').value=String(c.sky)}}else applyCity();}
 $('#eq').value=S0.eq??'9.5';
 let cur=S0.obj&&BYID[S0.obj]?S0.obj:'M42',sv='home',scat='pl',sback='home',filt='all',unseen=false,lfilt='all',cloud=-1,NT=null,EV={},logData={},wx={st:'loading'};
 try{logData=JSON.parse(localStorage.getItem(LOGK)||'{}')}catch(e){}
-const saveSet=()=>{try{localStorage.setItem(LK,JSON.stringify({region:$('#region').value,city:$('#city').value,lat:$('#lat').value,lon:$('#lon').value,tz:$('#tz').value,skyq:$('#skyq').value,eq:$('#eq').value,obj:cur}))}catch(e){}};
+const saveSet=()=>{try{localStorage.setItem(LK,JSON.stringify({loc2:1,region:$('#region').value,city:$('#city').value,lat:$('#lat').value,lon:$('#lon').value,tz:$('#tz').value,skyq:$('#skyq').value,eq:$('#eq').value,obj:cur}))}catch(e){}};
 const P=()=>({date:$('#date').value||today(),lat:+$('#lat').value||0,lon:+$('#lon').value||0,tz:+$('#tz').value||0,sky:+$('#skyq').value,eq:+$('#eq').value,cloud});
-const placeName=()=>$('#region').value===GPSR?GPSR:($('#city').value||$('#region').value);
+const placeName=()=>{if($('#region').value!==GPSR)return $('#city').value||$('#region').value;const n=nearest(+$('#lat').value,+$('#lon').value);return n.c&&n.d<25?n.c.n:GPSR};
 const fmt=ms=>{if(ms==null)return'—';const d=new Date(ms+NT.tz*36e5);return`${pad(d.getUTCHours())}:${pad(d.getUTCMinutes())}`};
 const tAt=f=>f==null?null:NT.t0+f*NT.dt;
 const hrs=m=>{const h=m/60;return h>=10||h===Math.round(h)?`${Math.round(h)}시간`:`${h.toFixed(1)}시간`};
@@ -1768,7 +1769,7 @@ const PHASE=a=>a<1.5||a>28?'그믐·삭':a<6.5?'초승달':a<8.5?'상현달':a<1
 /* ---------- 오늘 밤 ---------- */
 function renderTonight(){
  const p=P(),[Y,M,D]=p.date.split('-').map(Number),w=NT.win,tw=NT.tw;
- $('#tt').textContent=p.date===today()?'오늘 밤':`${M}월 ${D}일 밤`;
+ $('#tt').textContent=`${p.date}(${'일월화수목금토'[new Date(Date.UTC(Y,M-1,D)).getUTCDay()]})`;
  $('#ctxt').textContent=`${placeName()} · ${$('#eq').selectedOptions[0].text}`;
  $('#moon').innerHTML=moonSVG(44);
  const lv=[['a','천문박명'],['n','항해박명'],['c','시민박명']].find(([k])=>tw[k+'E']!=null&&tw[k+'M']!=null);
@@ -1804,11 +1805,11 @@ function wxIcon(b){const c=b.sun?'sun':'moon';let g;
 function renderWx(){
  if(wx.st==='ok'){
   $('#wxs').textContent=cloud>=0?CLN[cloud]:wx.sky;$('#wxa').textContent=`평균 ${Math.round(wx.cc)}%`;
-  $('#wxbody').innerHTML=`<div class="hrs">${wx.bars.map(b=>`<div class="${b.dk?'':'tw'}"><span class="num">${b.h}시</span>${wxIcon(b)}<b class="num">${b.p>=30?`<em>${b.p}%</em>`:b.v+'%'}</b></div>`).join('')}</div>${wx.note?`<p class="mute" style="font-size:14px;margin-top:10px">${esc(wx.note)}</p>`:''}`;
+  $('#wxbody').innerHTML=`<div class="hrs">${wx.bars.map(b=>`<div class="${b.dk?'':'tw'}"><span class="num">${b.h}시</span>${wxIcon(b)}<b class="num">${b.p>=30?`<em>${b.p}%</em>`:b.v+'%'}</b></div>`).join('')}</div>`;
  }else if(wx.st==='ai'){
   $('#wxs').textContent=cloud>=0?CLN[cloud]:wx.sky;$('#wxa').textContent=wx.cc!=null?`평균 ${Math.round(wx.cc)}%`:'';
   const src=wx.src.length?`<p class="wxl">출처 ${wx.src.map(x=>`<a href="${esc(x.url)}">${esc(x.title||'링크')}</a>`).join(' · ')}</p>`:'';
-  $('#wxbody').innerHTML=`<div class="stats" style="background:var(--s2);margin-top:14px">${wx.parts.map(([k,v])=>`<div><b>${v==null?'—':Math.round(v)+'%'}</b><span>${k} 구름</span></div>`).join('')}</div>${wx.note?`<p class="mute" style="font-size:14px;margin-top:10px">${esc(wx.note)}</p>`:''}${src}`;
+  $('#wxbody').innerHTML=`<div class="stats" style="background:var(--s2);margin-top:14px">${wx.parts.map(([k,v])=>`<div><b>${v==null?'—':Math.round(v)+'%'}</b><span>${k} 구름</span></div>`).join('')}</div>${src}`;
  }else{
   $('#wxs').textContent=cloud>=0?CLN[cloud]:{loading:'불러오는 중',far:'예보 전',off:'예보 없음',asking:'찾는 중'}[wx.st]||'예보 없음';
   $('#wxa').textContent=wx.st==='far'?'14일 이내만 제공':'';
@@ -2003,7 +2004,7 @@ function compute(){const p=P();NT=night(p.date,p.lat,p.lon,p.tz,5,true);
 function renderAll(full=true){if(full)compute();renderTonight();renderSearch();renderRecs();renderLog()}
 let wt=0;const changed=()=>{saveSet();cloud=-1;renderAll();clearTimeout(wt);wt=setTimeout(loadWx,400)};
 $('#f').addEventListener('change',e=>{
- if(e.target.id==='region'){const v=e.target.value;if(v===GPSR)return;if(gpsOn){gpsOn=false;fillRegion();$('#region').value=v}fillCity();applyCity()}
+ if(e.target.id==='region'){const v=e.target.value;if(v===GPSR){gpsOn=true;fillCity();saveSet();locate(true);return}gpsOn=false;fillCity();applyCity()}
  else if(e.target.id==='city')applyCity();
  $('#skyv').textContent=skyLabel();changed()});
 $('#skyv').textContent=skyLabel();
@@ -2067,14 +2068,18 @@ const shift=n=>{const [Y,M,D]=($('#date').value||today()).split('-').map(Number)
 $('#prevd').addEventListener('click',()=>shift(-1));$('#nextd').addEventListener('click',()=>shift(1));
 
 /* ---------- 기기 기능 ---------- */
-$('#gps').addEventListener('click',()=>{
- if(!navigator.geolocation){toast('위치를 쓸 수 없는 기기예요');return}
- $('#gps').textContent='위치 찾는 중…';
- navigator.geolocation.getCurrentPosition(pos=>{
-  $('#lat').value=pos.coords.latitude.toFixed(4);$('#lon').value=pos.coords.longitude.toFixed(4);
-  const dev=-new Date().getTimezoneOffset()/60,geo=Math.round(pos.coords.longitude/15);$('#tz').value=String(Math.abs(dev-geo)<=2?dev:geo);
-  {const n=nearest(pos.coords.latitude,pos.coords.longitude);$('#skyq').value=String(n.d>12?Math.min(n.c.sky,.8):n.c.sky)}gpsOn=true;fillRegion();$('#region').value=GPSR;fillCity();$('#skyv').textContent=skyLabel();$('#gps').textContent='현재 위치 사용';changed();toast('현재 위치로 바꿨어요');
- },err=>{$('#gps').textContent='현재 위치 사용';toast(err.code===1?'위치 권한을 허용해 주세요':'위치를 찾지 못했어요')},{timeout:15000,maximumAge:600000})});
+let locAt=0,locBusy=false;
+function locate(manual){
+ if(!gpsOn||locBusy)return;if(!navigator.geolocation){if(manual)toast('위치를 쓸 수 없는 기기예요');return}
+ locBusy=true;if(manual)toast('위치 찾는 중…');
+ navigator.geolocation.getCurrentPosition(pos=>{locBusy=false;locAt=Date.now();if(!gpsOn)return;
+  const la=pos.coords.latitude,lo=pos.coords.longitude,moved=Math.hypot((la-+$('#lat').value)*111,(lo-+$('#lon').value)*88)>1;
+  $('#lat').value=la.toFixed(4);$('#lon').value=lo.toFixed(4);
+  const dev=-new Date().getTimezoneOffset()/60,geo=Math.round(lo/15);$('#tz').value=String(Math.abs(dev-geo)<=2?dev:geo);
+  const n=nearest(la,lo);$('#skyq').value=String(n.d>12?Math.min(n.c.sky,.8):n.c.sky);$('#skyv').textContent=skyLabel();
+  if(moved||manual)changed();else saveSet();if(manual)toast(`현재 위치: ${placeName()}`);
+ },err=>{locBusy=false;if(manual||!S0.lat)toast(err.code===1?'위치 권한을 허용하면 자동으로 맞춰져요':'위치를 찾지 못했어요')},{timeout:15000,maximumAge:600000,enableHighAccuracy:false})}
+document.addEventListener('visibilitychange',()=>{if(!document.hidden&&Date.now()-locAt>30*6e4)locate(false)});
 const setRed=on=>{document.documentElement.classList.toggle('red',on);$('#redbtn').setAttribute('aria-pressed',String(on));$('meta[name=theme-color]').content=on?'#000000':'#0a0c14';try{localStorage.setItem('astro-red',on?'1':'')}catch(e){}};
 $('#redbtn').addEventListener('click',()=>setRed(!document.documentElement.classList.contains('red')));
 try{if(localStorage.getItem('astro-red'))setRed(true)}catch(e){}
@@ -2091,7 +2096,7 @@ $('#imp').addEventListener('change',async e=>{const f=e.target.files[0];if(!f)re
   persist();renderAll(false);toast(`${n}개를 불러왔어요`)}catch(err){toast('파일을 읽지 못했어요')}e.target.value=''});
 if('serviceWorker' in navigator&&location.protocol!=='file:')window.addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));
 
-renderAll();showTab();loadWx();
+renderAll();showTab();loadWx();if(gpsOn)setTimeout(()=>locate(false),300);
 
 }
 {const sp=document.getElementById('splash');setTimeout(()=>{sp.classList.add('out');setTimeout(()=>sp.remove(),600)},Math.max(250,1200-performance.now()))}
