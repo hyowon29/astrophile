@@ -239,6 +239,34 @@ button.r:active,.r button.grow:active{transform:scale(.98)}
 button.r:active{background:rgba(255,255,255,.06)}
 .toast{background:rgba(242,243,247,.9);-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px);animation:rise .4s var(--spring)}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+
+/* ===== Liquid Glass v2: 조작 요소만 유리, 내용은 차분한 면 ===== */
+.grp,.stats,.chartwrap,.ring{background:rgba(26,28,38,.78);border:1px solid rgba(255,255,255,.06);box-shadow:0 1px 0 rgba(255,255,255,.03) inset;-webkit-backdrop-filter:none;backdrop-filter:none}
+.pill,.icon,.dn button,.sbox,.chips button,.seg button{position:relative}
+.pill,.icon,.dn button,.tabs,.tabind,.sbox,.chips button,.seg button[aria-pressed=true],.toast{border:0;
+ background:linear-gradient(180deg,rgba(255,255,255,.06),rgba(255,255,255,0) 60%),rgba(46,48,60,.26);
+ -webkit-backdrop-filter:blur(7px) saturate(190%) brightness(1.08);backdrop-filter:blur(7px) saturate(190%) brightness(1.08);
+ box-shadow:inset 0 0 0 .5px rgba(255,255,255,.2),inset 1.5px 1.5px 1px -1px rgba(255,255,255,.7),inset -1.5px -1.5px 1px -1px rgba(255,255,255,.35),inset 0 0 20px rgba(255,255,255,.05),0 10px 30px rgba(0,0,0,.35)}
+.pill::after,.icon::after,.dn button::after,.tabs::after,.tabind::after,.sbox::after,.chips button::after,.seg button[aria-pressed=true]::after{content:"";position:absolute;inset:0;border-radius:inherit;padding:1px;pointer-events:none;
+ background:linear-gradient(135deg,rgba(255,255,255,.65),rgba(255,255,255,.1) 24%,rgba(255,255,255,0) 48%,rgba(255,255,255,.06) 70%,rgba(255,255,255,.45));
+ -webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask:linear-gradient(#000 0 0) content-box exclude,linear-gradient(#000 0 0)}
+.pill:active,.icon:active,.dn button:active,.chips button:active{box-shadow:inset 0 0 0 .5px rgba(255,255,255,.3),inset 1.5px 1.5px 1px -1px rgba(255,255,255,.8),inset 0 0 24px rgba(255,255,255,.2),0 10px 30px rgba(0,0,0,.35)}
+.chips button[aria-pressed=true]{background:rgba(242,243,247,.9);color:#0a0c14}
+.seg{background:rgba(0,0,0,.25)!important;box-shadow:inset 0 1px 3px rgba(0,0,0,.35)!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important;border:0!important}
+.sbox{border-radius:24px;height:48px}
+.sbox:focus-within{box-shadow:inset 0 0 0 1px rgba(138,180,255,.7),inset 1.5px 1.5px 1px -1px rgba(255,255,255,.7),0 10px 30px rgba(0,0,0,.35)}
+.tabs{border:0;border-radius:36px;background:linear-gradient(180deg,rgba(255,255,255,.05),rgba(255,255,255,0) 70%),rgba(40,42,54,.3);box-shadow:inset 0 0 0 .5px rgba(255,255,255,.22),inset 2px 2px 1px -1.5px rgba(255,255,255,.75),inset -2px -2px 1px -1.5px rgba(255,255,255,.35),inset 0 0 26px rgba(255,255,255,.05),0 18px 44px rgba(0,0,0,.5)}
+.tabs>div{touch-action:none}
+.tabs a{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+.tabs a,.tabs a[aria-current=page]{color:#fff}
+.tabs a[aria-current=page] svg{transform:scale(1.12)}
+.tabind{--tx:0px;--sx:1;--sy:1;border-radius:30px;background:linear-gradient(180deg,rgba(255,255,255,.14),rgba(255,255,255,.04));-webkit-backdrop-filter:none;backdrop-filter:none;
+ box-shadow:inset 0 0 0 .5px rgba(255,255,255,.25),inset 1.5px 1.5px 1px -1px rgba(255,255,255,.8),inset -1.5px -1.5px 1px -1px rgba(255,255,255,.4),inset 0 0 14px rgba(255,255,255,.08),0 6px 16px rgba(0,0,0,.3);
+ transform:translateX(var(--tx)) scale(var(--sx),var(--sy));transition:transform .6s cubic-bezier(.3,1.5,.5,1)}
+.tabind.drag{transition:transform .12s ease-out}
+.top::before{background:rgba(10,12,20,.35);-webkit-backdrop-filter:blur(10px) saturate(190%);backdrop-filter:blur(10px) saturate(190%);border-bottom:0;-webkit-mask-image:linear-gradient(#000 60%,transparent);mask-image:linear-gradient(#000 60%,transparent)}
+.sheet{background:linear-gradient(180deg,rgba(255,255,255,.07),rgba(255,255,255,0) 30%),rgba(22,24,36,.9);-webkit-backdrop-filter:blur(18px) saturate(180%);backdrop-filter:blur(18px) saturate(180%);box-shadow:inset 0 0 0 .5px rgba(255,255,255,.18),inset 0 1.5px 1px -1px rgba(255,255,255,.7),0 -10px 40px rgba(0,0,0,.45)}
+.toast{color:var(--ink);background:rgba(46,48,60,.4)}
 </style>
 </head>
 <body>
@@ -332,6 +360,7 @@ button.r:active{background:rgba(255,255,255,.06)}
  <p class="foot hide" id="ioshint">Safari 공유 버튼 → 홈 화면에 추가</p>
 </div>
 <div id="redov"></div>
+<svg id="lgdefs" width="0" height="0" style="position:absolute" aria-hidden="true"><defs></defs></svg>
 
 <script>
 {
@@ -831,12 +860,45 @@ function showTab(){const t=TABS.includes(location.hash.slice(1))?location.hash.s
  if(curTab)mem[curTab]=scrollY;curTab=t;
  TABS.forEach(k=>{$('#v-'+k).hidden=k!==t;const a=document.querySelector(`.tabs [data-tab=${k}]`);if(k===t)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current')});
  window.scrollTo(0,mem[t]||0);if(t==='search')drawChart();
- $('#ind').style.transform=`translateX(${TABS.indexOf(t)*100}%)`;
+ moveLens(TABS.indexOf(t),true);
  const v=$('#v-'+t);let n=0;v.querySelectorAll('.ttl,.hero,.band,.obj,.status,.ring,.r').forEach(el=>{el.style.setProperty('--i',Math.min(n++,14))});
  v.classList.remove('anim');void v.offsetWidth;v.classList.add('anim');clearTimeout(v._at);v._at=setTimeout(()=>v.classList.remove('anim'),1200);
  onScroll()}
 function onScroll(){const sc=scrollY>48;$('#top').classList.toggle('sc',sc);const h=document.querySelector('.view:not([hidden]) h1');$('#mini').textContent=h?h.textContent:''}
 window.addEventListener('scroll',onScroll,{passive:true});
+/* ---------- 유리 렌즈: 탭 이동·끌기 ---------- */
+function slotW(){const d=$('.tabs>div');return(d.clientWidth-12)/4}
+function moveLens(i,stretch){if(i<0)return;const L=$('#ind');L.classList.remove('drag');L.style.setProperty('--tx',(i*slotW())+'px');
+ if(stretch&&L._i!=null&&L._i!==i){L.style.setProperty('--sx','1.28');L.style.setProperty('--sy','.86');clearTimeout(L._st);L._st=setTimeout(()=>{L.style.setProperty('--sx','1');L.style.setProperty('--sy','1')},170)}L._i=i}
+{const bar=$('.tabs>div');let down=null,moved=false;
+ bar.addEventListener('pointerdown',e=>{try{bar.setPointerCapture(e.pointerId)}catch(_){}down={x:e.clientX,left:bar.getBoundingClientRect().left};moved=false;const L=$('#ind');L.style.setProperty('--sx','1.12');L.style.setProperty('--sy','1.12')});
+ bar.addEventListener('pointermove',e=>{if(!down)return;if(Math.abs(e.clientX-down.x)>8)moved=true;if(!moved)return;const L=$('#ind'),w=slotW(),x=Math.max(0,Math.min(3*w,e.clientX-down.left-6-w/2));L.classList.add('drag');L.style.setProperty('--tx',x+'px')});
+ const up=e=>{if(!down)return;if(e.type!=='pointerup'){moveLens(TABS.indexOf(curTab),false);const L=$('#ind');L.style.setProperty('--sx','1');L.style.setProperty('--sy','1');down=null;return}const L=$('#ind');L.style.setProperty('--sx','1');L.style.setProperty('--sy','1');
+  if(moved){const w=slotW(),i=Math.max(0,Math.min(3,Math.round((e.clientX-down.left-6-w/2)/w)));moveLens(i,false);if(location.hash.slice(1)!==TABS[i])location.hash=TABS[i];else moveLens(i,false)}
+  down=null};
+ bar.addEventListener('pointerup',up);bar.addEventListener('pointercancel',up);bar.addEventListener('pointerleave',up);
+ bar.addEventListener('click',e=>{if(moved){e.preventDefault();moved=false}},true);
+ new ResizeObserver(()=>moveLens(TABS.indexOf(curTab),false)).observe(bar)}
+/* ---------- 가장자리 굴절 (크롬 계열에서만 보임; 아이폰 Safari는 흐림 유리로 표시) ---------- */
+const REFRACT=!!window.chrome&&!/iPhone|iPad|iPod/.test(navigator.userAgent)&&CSS.supports('backdrop-filter','blur(1px)');
+function dispMap(w,h,r,band){const c=document.createElement('canvas');c.width=w;c.height=h;const x=c.getContext('2d'),im=x.createImageData(w,h),d=im.data;
+ for(let j=0;j<h;j++)for(let i=0;i<w;i++){const px=i+.5,py=j+.5;let dist,nx=0,ny=0;
+  const inX=px<r||px>w-r,inY=py<r||py>h-r;
+  if(inX&&inY){const cx=px<r?r:w-r,cy=py<r?r:h-r,dx=px-cx,dy=py-cy,l=Math.hypot(dx,dy)||1;dist=r-l;nx=dx/l;ny=dy/l}
+  else{const ex=Math.min(px,w-px),ey=Math.min(py,h-py);if(ex<ey){dist=ex;nx=px<w/2?-1:1}else{dist=ey;ny=py<h/2?-1:1}}
+  let s=0;if(dist>=0&&dist<band){const t=1-dist/band;s=t*t}
+  const k=(j*w+i)*4;d[k]=128-nx*s*127;d[k+1]=128-ny*s*127;d[k+2]=128;d[k+3]=255}
+ x.putImageData(im,0,0);return c.toDataURL()}
+let LGN=0;
+function refract(el){if(!REFRACT||!el)return;const b=el.getBoundingClientRect(),w=Math.round(b.width),h=Math.round(b.height);if(w<8||h<8)return;
+ const r=Math.min(parseFloat(getComputedStyle(el).borderRadius)||h/2,h/2,w/2),id=el._lg||(el._lg='lg'+(++LGN)),band=Math.min(18,h*.42),sc=Math.round(band*2.6);
+ let f=document.getElementById(id);if(!f){f=document.createElementNS('http://www.w3.org/2000/svg','filter');f.id=id;$('#lgdefs defs').appendChild(f)}
+ f.setAttribute('x','0');f.setAttribute('y','0');f.setAttribute('width',w);f.setAttribute('height',h);f.setAttribute('filterUnits','userSpaceOnUse');f.setAttribute('primitiveUnits','userSpaceOnUse');f.setAttribute('color-interpolation-filters','sRGB');
+ f.innerHTML=`<feImage href="${dispMap(w,h,r,band)}" x="0" y="0" width="${w}" height="${h}" preserveAspectRatio="none" result="m"/><feGaussianBlur in="SourceGraphic" stdDeviation="1.2" result="b"/>`+
+  [['r','1 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 1 0',sc],['g','0 0 0 0 0 0 1 0 0 0 0 0 0 0 0 0 0 0 1 0',sc*.92],['bl','0 0 0 0 0 0 0 0 0 0 0 0 1 0 0 0 0 0 1 0',sc*.84]].map(([n,m,k])=>`<feDisplacementMap in="b" in2="m" scale="${k.toFixed(1)}" xChannelSelector="R" yChannelSelector="G" result="d${n}"/><feColorMatrix in="d${n}" type="matrix" values="${m}" result="c${n}"/>`).join('')+
+  `<feBlend in="cr" in2="cg" mode="screen" result="rg"/><feBlend in="rg" in2="cbl" mode="screen"/>`;
+ el.style.backdropFilter=el.style.webkitBackdropFilter=`url(#${id}) saturate(190%) brightness(1.08)`}
+if(REFRACT){const els=['.tabs','#ctx','#redbtn','#prevd','#nextd'].map(q=>$(q));const ro=new ResizeObserver(en=>en.forEach(x=>refract(x.target)));els.forEach(e=>e&&ro.observe(e))}
 window.addEventListener('hashchange',showTab);
 const sheet=on=>{$('#sheet').hidden=!on;$('#scrim').hidden=!on;document.body.style.overflow=on?'hidden':'';if(on)setTimeout(()=>$('#sheetok').focus(),60)};
 $('#ctx').addEventListener('click',()=>sheet(true));$('#sheetok').addEventListener('click',()=>sheet(false));$('#scrim').addEventListener('click',()=>sheet(false));
