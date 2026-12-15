@@ -1,0 +1,17 @@
+{
+  "name": "별보기 플래너",
+  "short_name": "별보기",
+  "description": "날짜·장소별 천체 관측 가능 여부, 박명 시간, 구름 예보, 추천 천체, 관측 기록",
+  "lang": "ko",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#0c1024",
+  "theme_color": "#0c1024",
+  "icons": [
+    {"src": "icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any"},
+    {"src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any"},
+    {"src": "icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable"}
+  ]
+}

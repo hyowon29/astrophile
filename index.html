@@ -1,0 +1,709 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>별보기 플래너</title>
+<meta name="description" content="날짜·장소별 천체 관측 가능 여부, 박명 시간, 달, 구름 예보, 추천 천체, 관측 기록.">
+<meta name="theme-color" content="#0c1024">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="별보기">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+KR:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:#0c1024;--panel:#151a38;--line:#2a3160;--ink:#eceffd;--mute:#a3abd3;--acc:#ff5a4f;--sky:#86d4ff;--moon:#e9e4c8;--ok:#86d4ff}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;background:var(--bg);color:var(--ink)}
+body{font:16px/1.55 "IBM Plex Sans KR",system-ui,sans-serif;overflow-x:clip}
+.band{padding-block:clamp(22px,3.5vw,48px);padding-left:max(4vw,16px);padding-right:max(4vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+h1{font-size:clamp(32px,5vw,48px);line-height:1.05;margin:0 0 6px;font-weight:700}
+h2{font-size:clamp(22px,3vw,30px);line-height:1.15;margin:0 0 14px}
+h3{font-size:18px;margin:0 0 8px}
+p{margin:0 0 10px}
+a{color:var(--sky)}
+.mute{color:var(--mute)}
+.small{font-size:14px}
+header.band{background:radial-gradient(120% 140% at 85% -20%,#2a2f6b 0,#151a3d 45%,#0c1024 80%);border-bottom:1px solid var(--line)}
+.ctrl{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin-top:16px}
+label{display:block;font-size:14px;color:var(--mute)}
+input,select,button{font:inherit;font-size:16px;color:var(--ink)}
+input,select{width:100%;min-height:44px;margin-top:4px;background:#0a0d20;border:1px solid var(--line);border-radius:10px;padding:8px 10px}
+input[type=checkbox]{width:22px;height:22px;min-height:0;margin:0;accent-color:var(--acc);cursor:pointer}
+button{min-height:44px;border-radius:10px;border:1px solid var(--line);background:#1d2350;padding:8px 14px;cursor:pointer}
+button:hover{background:#262d63}
+button.pri{background:var(--acc);border-color:var(--acc);color:#1a0705;font-weight:700}
+:focus-visible{outline:2px solid var(--sky);outline-offset:2px}
+.grid2{display:grid;grid-template-columns:minmax(0,1.7fr) minmax(0,1fr);gap:20px}
+@media(max-width:900px){.grid2{grid-template-columns:minmax(0,1fr)}}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:18px}
+.search{position:relative;display:flex;gap:8px}
+.search button{white-space:nowrap;flex:none}
+.search input{margin:0;font-size:18px;min-height:50px}
+#sug{position:absolute;left:0;right:0;top:54px;z-index:5;background:#10143a;border:1px solid var(--line);border-radius:12px;overflow:hidden;display:none;max-height:340px;overflow-y:auto}
+#sug button{display:block;width:100%;text-align:left;border:0;border-radius:0;background:none;padding:10px 14px}
+#sug button:hover,#sug button.on{background:#232a63}
+.verdict{display:flex;flex-wrap:wrap;align-items:baseline;gap:10px 16px;margin:14px 0 6px}
+.vname{font-size:clamp(26px,3.6vw,36px);font-weight:700;line-height:1.1}
+.badge{display:inline-block;padding:4px 12px;border-radius:999px;font-weight:700;font-size:15px}
+.b4{background:var(--sky);color:#061528}.b3{background:#cfe9ff;color:#061528}.b2{background:#3a4280;color:var(--ink)}.b1{background:#4a2633;color:#ffc9c4}.b0{background:var(--acc);color:#1a0705}
+.facts{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px;margin:14px 0}
+.fact{border-top:1px solid var(--line);padding-top:8px}
+.fact b{display:block;font-size:22px;line-height:1.2}
+.fact span{font-size:14px;color:var(--mute)}
+#chart{width:100%;margin-top:6px}
+#chart svg{display:block;width:100%}
+.steps{display:grid;grid-template-columns:repeat(auto-fit,minmax(118px,1fr));gap:2px;margin-top:14px;border-radius:12px;overflow:hidden}
+.step{padding:10px;font-size:14px}
+.step b{display:block;font-size:20px}
+.year{display:grid;grid-template-columns:repeat(24,minmax(0,1fr));gap:3px;align-items:end;height:90px;margin-top:8px}
+.year div{background:var(--sky);border-radius:3px 3px 0 0;min-height:2px}
+.year div.now{background:var(--acc)}
+@media(max-width:480px){.ylab span:nth-child(even){visibility:hidden}}
+.ylab{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));font-size:13px;color:var(--mute);margin-top:4px}
+.tl{list-style:none;margin:0;padding:0}
+.tl li{display:flex;justify-content:space-between;gap:10px;padding:7px 0;border-bottom:1px solid var(--line)}
+.tl li b{font-variant-numeric:tabular-nums}
+.tl li.key{color:var(--sky);font-weight:700}
+.moonbox{display:flex;gap:14px;align-items:center;margin:12px 0}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 14px}
+.chips button{min-height:40px;border-radius:999px;padding:6px 14px}
+.chips button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.recs{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:12px}
+.rec{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:14px;display:flex;flex-direction:column;gap:6px}
+.rec .top{display:flex;justify-content:space-between;gap:8px;align-items:flex-start}
+.rec .nm{font-weight:700;font-size:18px;line-height:1.25}
+.rk{font-size:28px;font-weight:700;color:var(--acc);line-height:1}
+.bar{height:8px;background:#0a0d20;border-radius:4px;overflow:hidden}
+.bar i{display:block;height:100%;background:var(--sky)}
+.rec .act{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-top:auto;padding-top:6px}
+.chk{display:flex;align-items:center;gap:8px;color:var(--ink);font-size:15px;cursor:pointer;min-height:44px}
+.prog{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:16px;margin-bottom:18px}
+.prog b{font-size:30px}
+.logbar{display:flex;flex-wrap:wrap;gap:10px;margin-bottom:12px}
+.logbar input,.logbar select{width:auto;flex:1 1 180px;margin:0}
+.rows{border-top:1px solid var(--line)}
+.row{display:grid;grid-template-columns:44px minmax(0,1.3fr) minmax(0,1fr) minmax(0,1.6fr);gap:10px;align-items:center;padding:8px 0;border-bottom:1px solid var(--line)}
+.row .nm b{display:block}
+.row input[type=text],.row input[type=date]{margin:0;min-height:40px}
+.row .meta{display:flex;gap:8px}
+@media(max-width:640px){.row{grid-template-columns:44px minmax(0,1fr)}.row .tp,.row .meta{grid-column:2}}
+.wx{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.4fr);gap:20px}
+@media(max-width:760px){.wx{grid-template-columns:minmax(0,1fr)}}
+.wxres{margin-top:10px}
+.cl{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:10px 0}
+.cl div{background:#0a0d20;border-radius:10px;padding:10px;text-align:center}
+.cl b{display:block;font-size:24px}
+footer{color:var(--mute);font-size:14px}
+.hide{display:none!important}
+.band{padding-left:max(4vw,16px,env(safe-area-inset-left,0px));padding-right:max(4vw,16px,env(safe-area-inset-right,0px))}
+header.band{padding-top:max(clamp(22px,3.5vw,48px),env(safe-area-inset-top,0px))}
+.tools{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+.tools button[aria-pressed=true]{background:var(--acc);border-color:var(--acc);color:#1a0705}
+#redov{position:fixed;inset:0;background:#ff0000;mix-blend-mode:multiply;pointer-events:none;z-index:99;display:none}
+html.red #redov{display:block}
+html.red body{filter:brightness(.8)}
+.wxbars{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:3px;align-items:end;height:110px;margin-top:10px;background:#0a0d20;border-radius:10px;padding:8px 8px 0}
+.wxbars div{background:#c9cde6;border-radius:3px 3px 0 0;min-height:2px}
+.wxbars div.dark{background:#e6e8f6}
+.wxlab{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:3px;font-size:13px;color:var(--mute);padding:4px 8px 0;text-align:center}
+.wxlab span:nth-child(odd){visibility:hidden}
+.toast{position:fixed;left:50%;bottom:max(20px,env(safe-area-inset-bottom,0px));transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:10px;z-index:100;font-weight:500}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+</style>
+</head>
+<body>
+<header class="band">
+ <div class="wrap">
+  <h1>별보기 플래너</h1>
+  <p class="mute">날짜와 장소를 정하면 그날 밤 박명 시간, 달, 천체별 관측 가능 여부를 계산합니다.</p>
+  <form class="ctrl" id="f" onsubmit="return false">
+   <label>날짜<input type="date" id="date"></label>
+   <label>장소<select id="place"></select></label>
+   <label>위도 (°N)<input type="number" step="0.0001" id="lat"></label>
+   <label>경도 (°E)<input type="number" step="0.0001" id="lon"></label>
+   <label>시간대 (UTC+)<input type="number" step="0.5" id="tz"></label>
+   <label>하늘 밝기<select id="skyq">
+     <option value="0">아주 어두움 (보틀 1–3)</option>
+     <option value="0.8">시골 (보틀 4)</option>
+     <option value="1.8">교외 (보틀 5–6)</option>
+     <option value="3">도시 (보틀 7–9)</option>
+   </select></label>
+   <label>장비<select id="eq">
+     <option value="6">맨눈</option>
+     <option value="9.5">쌍안경 (7×50 등)</option>
+     <option value="11.5">소형 망원경 (80–100mm)</option>
+     <option value="13">중대형 망원경 (150mm 이상)</option>
+   </select></label>
+  </form>
+  <div class="tools">
+   <button type="button" id="gps">현재 위치 쓰기 (GPS)</button>
+   <button type="button" id="redbtn" aria-pressed="false">야간 빨간 화면</button>
+   <button type="button" id="inst" class="hide">홈 화면에 설치</button>
+  </div>
+  <p class="small mute hide" id="ioshint" style="margin-top:8px">iPhone: Safari 아래쪽 공유 버튼 → "홈 화면에 추가"를 누르면 앱처럼 쓸 수 있어요.</p>
+ </div>
+</header>
+
+<main>
+<section class="band"><div class="wrap grid2">
+ <div class="card">
+  <div class="search">
+   <input id="q" type="search" placeholder="천체 검색: M42, 안드로메다, 목성, 이중성단…" autocomplete="off" aria-label="천체 검색">
+   <button class="pri" id="go">검색</button>
+   <div id="sug" role="listbox"></div>
+  </div>
+  <div id="res"></div>
+  <div id="chart" aria-label="그날 밤 고도 그래프"></div>
+  <p class="small mute" id="legend">파란 실선: 천체 고도 · 점선: 달 고도 · 배경이 어두울수록 하늘이 어둡습니다 (낮 → 시민 → 항해 → 천문 박명 → 밤).</p>
+  <div id="yearbox">
+   <h3 style="margin-top:18px">1년 중 언제 보기 좋을까</h3>
+   <p class="small mute">반달 간격으로, 완전히 어두운 동안 고도 30° 이상인 시간. 빨간 막대가 선택한 날짜입니다.</p>
+   <div class="year" id="year"></div>
+   <div class="ylab" id="ylab"></div>
+  </div>
+ </div>
+ <aside class="card">
+  <h2>오늘 밤 하늘</h2>
+  <ul class="tl" id="tw"></ul>
+  <div class="moonbox"><svg id="moonico" width="64" height="64" viewBox="-32 -32 64 64" aria-hidden="true"></svg><div id="moontxt"></div></div>
+  <p class="small mute" id="darkline"></p>
+ </aside>
+</div></section>
+
+<section class="band" style="background:#10143a;border-block:1px solid var(--line)"><div class="wrap wx">
+ <div>
+  <h2>날씨</h2>
+  <label>예상 하늘 상태<select id="cloud">
+   <option value="-1">모름</option>
+   <option value="0">맑음</option>
+   <option value="1">구름 조금</option>
+   <option value="2">구름 많음</option>
+   <option value="3">흐림 / 비·눈</option>
+  </select></label>
+  <p class="small mute" style="margin-top:8px">하늘 상태는 판정과 추천 문구에 반영됩니다. 예보는 보통 10일 이내만 의미가 있습니다.</p>
+  <button id="wxbtn" style="margin-top:6px">구름 예보 다시 불러오기</button>
+ </div>
+ <div>
+  <div id="wxres" class="wxres"><p class="mute">예보를 불러오는 중…</p></div>
+  <p class="small" id="wxlinks"></p>
+ </div>
+</div></section>
+
+<section class="band"><div class="wrap">
+ <h2 id="rectitle">오늘 밤 추천 천체</h2>
+ <p class="mute" id="recsub"></p>
+ <div class="chips" id="chips"></div>
+ <label class="chk" style="margin-bottom:10px"><input type="checkbox" id="unseen"> 아직 안 본 천체만</label>
+ <div class="recs" id="recs"></div>
+</div></section>
+
+<section class="band" style="background:#10143a;border-top:1px solid var(--line)"><div class="wrap">
+ <h2>관측 기록</h2>
+ <p class="mute small" id="savenote">체크하면 위에서 고른 날짜와 장소로 기록됩니다. 기록은 이 기기에만 저장되니 가끔 백업 파일로 내보내 두세요.</p>
+ <div class="tools" style="margin:0 0 16px"><button type="button" id="exp">기록 백업 (파일 저장)</button><button type="button" id="impb">백업 불러오기</button><input type="file" id="imp" accept=".json,application/json" class="hide"></div>
+ <div class="prog" id="prog"></div>
+ <div class="logbar">
+  <input id="lq" type="search" placeholder="기록에서 찾기" aria-label="기록 검색">
+  <select id="lf" aria-label="기록 필터"><option value="all">전체</option><option value="seen">본 것</option><option value="unseen">안 본 것</option><option value="M">메시에만</option></select>
+ </div>
+ <div class="rows" id="rows"></div>
+</div></section>
+</main>
+
+<div id="redov"></div>
+<footer class="band"><div class="wrap">
+ <p>계산은 기기 안에서 근사식으로 하므로 인터넷 없이도 작동합니다. 구름 예보는 <a href="https://open-meteo.com/">Open-Meteo</a> 자료입니다. 위치 계산은 약 0.1–0.5° 오차(J2000 좌표)가 있고,. 시각은 1–2분 차이 날 수 있으니 중요한 관측은 한국천문연구원 <a href="https://astro.kasi.re.kr">천문우주지식정보</a>의 출몰·박명 시각으로 확인하세요. 장소 좌표는 대략값입니다.</p>
+</div></footer>
+
+<script>
+{
+const $=s=>document.querySelector(s);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const R=Math.PI/180,DG=180/Math.PI;
+const sn=x=>Math.sin(x*R),cs=x=>Math.cos(x*R),asn=x=>Math.asin(Math.max(-1,Math.min(1,x)))*DG,at2=(y,x)=>Math.atan2(y,x)*DG;
+const norm=x=>((x%360)+360)%360;
+const jd=ms=>ms/864e5+2440587.5;
+const gmst=ms=>norm(280.46061837+360.98564736629*(jd(ms)-2451545));
+
+/* ---------- 천체 목록 ---------- */
+const CON={Tau:'황소',Aqr:'물병',CVn:'사냥개',Sco:'전갈',Ser:'뱀',Sgr:'궁수',Oph:'뱀주인',Sct:'방패',Her:'헤르쿨레스',Vul:'작은여우',Cyg:'백조',Cap:'염소',And:'안드로메다',Tri:'삼각형',Per:'페르세우스',Gem:'쌍둥이',Aur:'마차부',UMa:'큰곰',CMa:'큰개',Ori:'오리온',Cnc:'게',Pup:'고물',Hya:'바다뱀',Vir:'처녀',Mon:'외뿔소',Cas:'카시오페이아',Com:'머리털',Lyr:'거문고',Leo:'사자',Sge:'화살',Psc:'물고기',Cet:'고래',Lep:'토끼',Dra:'용',Scl:'조각가',Cen:'센타우루스',Cam:'기린',UMi:'작은곰',Boo:'목동',Peg:'페가수스'};
+const TYPE={GC:'구상성단',OC:'산개성단',EN:'발광성운',RN:'반사성운',PN:'행성상성운',SNR:'초신성 잔해',GX:'은하',DS:'이중성',AS:'성군·별구름',ST:'밝은 별',PL:'행성',MO:'달'};
+const GROUP={PL:'pl',MO:'pl',GC:'cl',OC:'cl',AS:'cl',EN:'nb',RN:'nb',PN:'nb',SNR:'nb',GX:'gx',DS:'st',ST:'st'};
+const TPEN={GX:1.5,EN:1,RN:1.5,SNR:1.5,PN:0.3,GC:0.5,OC:0,AS:0,DS:-1,ST:-2};
+const DIFF={GX:1,EN:1,RN:1,SNR:1,PN:0.6,GC:0.5,OC:0.3,AS:0.3,DS:0,ST:0,PL:0,MO:0};
+const CAT_TXT=`M1|게성운|Crab Nebula|SNR|Tau|5 34.5|+22 01|8.4|1
+M2||Messier 2|GC|Aqr|21 33.5|-00 49|6.5|
+M3||Messier 3|GC|CVn|13 42.2|+28 23|6.2|1
+M4||Messier 4|GC|Sco|16 23.6|-26 32|5.6|
+M5||Messier 5|GC|Ser|15 18.6|+02 05|5.6|
+M6|나비 성단|Butterfly Cluster|OC|Sco|17 40.1|-32 13|4.2|
+M7|프톨레마이오스 성단|Ptolemy Cluster|OC|Sco|17 53.9|-34 49|3.3|
+M8|석호 성운|Lagoon Nebula|EN|Sgr|18 03.8|-24 23|6.0|1
+M9||Messier 9|GC|Oph|17 19.2|-18 31|7.7|
+M10||Messier 10|GC|Oph|16 57.1|-04 06|6.6|
+M11|야생오리 성단|Wild Duck Cluster|OC|Sct|18 51.1|-06 16|5.8|1
+M12||Messier 12|GC|Oph|16 47.2|-01 57|6.7|
+M13|헤르쿨레스 대성단|Hercules Cluster|GC|Her|16 41.7|+36 28|5.8|1
+M14||Messier 14|GC|Oph|17 37.6|-03 15|7.6|
+M15||Messier 15|GC|Peg|21 30.0|+12 10|6.2|
+M16|독수리 성운|Eagle Nebula|EN|Ser|18 18.8|-13 47|6.0|
+M17|오메가 성운|Omega Nebula|EN|Sgr|18 20.8|-16 11|6.0|1
+M18||Messier 18|OC|Sgr|18 19.9|-17 08|7.5|
+M19||Messier 19|GC|Oph|17 02.6|-26 16|6.8|
+M20|삼렬 성운|Trifid Nebula|EN|Sgr|18 02.6|-23 02|6.3|
+M21||Messier 21|OC|Sgr|18 04.6|-22 30|6.5|
+M22||Messier 22|GC|Sgr|18 36.4|-23 54|5.1|1
+M23||Messier 23|OC|Sgr|17 56.8|-19 01|6.9|
+M24|궁수자리 작은 별구름|Sagittarius Star Cloud|AS|Sgr|18 16.9|-18 29|4.6|
+M25||Messier 25|OC|Sgr|18 31.6|-19 15|4.6|
+M26||Messier 26|OC|Sct|18 45.2|-09 24|8.0|
+M27|아령 성운|Dumbbell Nebula|PN|Vul|19 59.6|+22 43|7.4|1
+M28||Messier 28|GC|Sgr|18 24.5|-24 52|6.8|
+M29||Messier 29|OC|Cyg|20 23.9|+38 31|7.1|
+M30||Messier 30|GC|Cap|21 40.4|-23 11|7.2|
+M31|안드로메다 은하|Andromeda Galaxy|GX|And|0 42.7|+41 16|3.4|1
+M32||Messier 32|GX|And|0 42.7|+40 52|8.1|
+M33|삼각형자리 은하|Triangulum Galaxy|GX|Tri|1 33.9|+30 39|6.5|
+M34||Messier 34|OC|Per|2 42.0|+42 47|5.5|
+M35||Messier 35|OC|Gem|6 08.9|+24 20|5.3|1
+M36||Messier 36|OC|Aur|5 36.1|+34 08|6.3|
+M37||Messier 37|OC|Aur|5 52.4|+32 33|6.2|1
+M38||Messier 38|OC|Aur|5 28.4|+35 50|7.4|
+M39||Messier 39|OC|Cyg|21 32.2|+48 26|4.6|
+M40|윈네케 4|Winnecke 4|DS|UMa|12 22.4|+58 05|8.4|
+M41||Messier 41|OC|CMa|6 46.0|-20 44|4.6|
+M42|오리온 대성운|Orion Nebula|EN|Ori|5 35.4|-05 27|4.0|1
+M43|드메랑 성운|De Mairan's Nebula|EN|Ori|5 35.6|-05 16|9.0|
+M44|프레세페 성단 (벌집 성단)|Beehive Cluster|OC|Cnc|8 40.1|+19 59|3.7|1
+M45|플레이아데스 (좀생이별)|Pleiades|OC|Tau|3 47.0|+24 07|1.6|1
+M46||Messier 46|OC|Pup|7 41.8|-14 49|6.1|
+M47||Messier 47|OC|Pup|7 36.6|-14 30|4.4|
+M48||Messier 48|OC|Hya|8 13.8|-05 48|5.8|
+M49||Messier 49|GX|Vir|12 29.8|+08 00|8.4|
+M50||Messier 50|OC|Mon|7 03.2|-08 20|5.9|
+M51|소용돌이 은하|Whirlpool Galaxy|GX|CVn|13 29.9|+47 12|8.4|1
+M52||Messier 52|OC|Cas|23 24.2|+61 35|7.3|
+M53||Messier 53|GC|Com|13 12.9|+18 10|7.6|
+M54||Messier 54|GC|Sgr|18 55.1|-30 29|7.6|
+M55||Messier 55|GC|Sgr|19 40.0|-30 58|6.3|
+M56||Messier 56|GC|Lyr|19 16.6|+30 11|8.3|
+M57|고리 성운|Ring Nebula|PN|Lyr|18 53.6|+33 02|8.8|1
+M58||Messier 58|GX|Vir|12 37.7|+11 49|9.7|
+M59||Messier 59|GX|Vir|12 42.0|+11 39|9.6|
+M60||Messier 60|GX|Vir|12 43.7|+11 33|8.8|
+M61||Messier 61|GX|Vir|12 21.9|+04 28|9.7|
+M62||Messier 62|GC|Oph|17 01.2|-30 07|6.5|
+M63|해바라기 은하|Sunflower Galaxy|GX|CVn|13 15.8|+42 02|8.6|
+M64|검은눈 은하|Black Eye Galaxy|GX|Com|12 56.7|+21 41|8.5|
+M65||Messier 65 (Leo Triplet)|GX|Leo|11 18.9|+13 05|9.3|
+M66||Messier 66 (Leo Triplet)|GX|Leo|11 20.2|+12 59|8.9|
+M67||Messier 67|OC|Cnc|8 51.4|+11 49|6.1|
+M68||Messier 68|GC|Hya|12 39.5|-26 45|7.8|
+M69||Messier 69|GC|Sgr|18 31.4|-32 21|7.6|
+M70||Messier 70|GC|Sgr|18 43.2|-32 18|7.9|
+M71||Messier 71|GC|Sge|19 53.8|+18 47|8.2|
+M72||Messier 72|GC|Aqr|20 53.5|-12 32|9.3|
+M73||Messier 73|AS|Aqr|20 59.0|-12 38|9.0|
+M74|유령 은하|Phantom Galaxy|GX|Psc|1 36.7|+15 47|9.4|
+M75||Messier 75|GC|Sgr|20 06.1|-21 55|8.5|
+M76|작은 아령 성운|Little Dumbbell|PN|Per|1 42.4|+51 34|10.1|
+M77||Messier 77|GX|Cet|2 42.7|-00 01|8.9|
+M78||Messier 78|RN|Ori|5 46.7|+00 03|8.3|
+M79||Messier 79|GC|Lep|5 24.5|-24 33|7.7|
+M80||Messier 80|GC|Sco|16 17.0|-22 59|7.3|
+M81|보데 은하|Bode's Galaxy|GX|UMa|9 55.6|+69 04|6.9|1
+M82|시가 은하|Cigar Galaxy|GX|UMa|9 55.8|+69 41|8.4|1
+M83|남쪽 바람개비 은하|Southern Pinwheel|GX|Hya|13 37.0|-29 52|7.5|
+M84||Messier 84|GX|Vir|12 25.1|+12 53|9.1|
+M85||Messier 85|GX|Com|12 25.4|+18 11|9.1|
+M86||Messier 86|GX|Vir|12 26.2|+12 57|8.9|
+M87|처녀자리 A|Virgo A|GX|Vir|12 30.8|+12 23|8.6|
+M88||Messier 88|GX|Com|12 32.0|+14 25|9.6|
+M89||Messier 89|GX|Vir|12 35.7|+12 33|9.8|
+M90||Messier 90|GX|Vir|12 36.8|+13 10|9.5|
+M91||Messier 91|GX|Com|12 35.4|+14 30|10.2|
+M92||Messier 92|GC|Her|17 17.1|+43 08|6.4|
+M93||Messier 93|OC|Pup|7 44.6|-23 52|6.0|
+M94||Messier 94|GX|CVn|12 50.9|+41 07|8.2|
+M95||Messier 95|GX|Leo|10 44.0|+11 42|9.7|
+M96||Messier 96|GX|Leo|10 46.8|+11 49|9.2|
+M97|올빼미 성운|Owl Nebula|PN|UMa|11 14.8|+55 01|9.9|
+M98||Messier 98|GX|Com|12 13.8|+14 54|10.1|
+M99||Messier 99|GX|Com|12 18.8|+14 25|9.9|
+M100||Messier 100|GX|Com|12 22.9|+15 49|9.3|
+M101|바람개비 은하|Pinwheel Galaxy|GX|UMa|14 03.2|+54 21|7.9|
+M102|방추 은하 (NGC 5866)|Spindle Galaxy|GX|Dra|15 06.5|+55 46|9.9|
+M103||Messier 103|OC|Cas|1 33.2|+60 42|7.4|
+M104|솜브레로 은하|Sombrero Galaxy|GX|Vir|12 40.0|-11 37|8.0|1
+M105||Messier 105|GX|Leo|10 47.8|+12 35|9.3|
+M106||Messier 106|GX|CVn|12 19.0|+47 18|8.4|
+M107||Messier 107|GC|Oph|16 32.5|-13 03|7.9|
+M108|서프보드 은하|Surfboard Galaxy|GX|UMa|11 11.5|+55 40|10.0|
+M109||Messier 109|GX|UMa|11 57.6|+53 23|9.8|
+M110||Messier 110|GX|And|0 40.4|+41 41|8.5|
+NGC869|이중성단|Double Cluster|OC|Per|2 20.5|+57 08|4.3|1
+NGC7000|북아메리카 성운|North America Nebula|EN|Cyg|20 59.3|+44 31|4.0|
+NGC6960|베일 성운|Veil Nebula|SNR|Cyg|20 51.0|+30 40|7.0|
+NGC7293|나선 성운|Helix Nebula|PN|Aqr|22 29.6|-20 50|7.6|
+NGC253|조각가자리 은하|Sculptor Galaxy|GX|Scl|0 47.6|-25 17|7.1|
+NGC891|은빛 실 은하|Silver Sliver Galaxy|GX|And|2 22.6|+42 21|9.9|
+NGC4565|바늘 은하|Needle Galaxy|GX|Com|12 36.3|+25 59|9.6|
+NGC4631|고래 은하|Whale Galaxy|GX|CVn|12 42.1|+32 32|9.2|
+NGC2403||Caldwell 7|GX|Cam|7 36.9|+65 36|8.4|
+NGC6543|고양이눈 성운|Cat's Eye Nebula|PN|Dra|17 58.6|+66 38|8.1|
+NGC3242|목성의 유령|Ghost of Jupiter|PN|Hya|10 24.8|-18 38|7.7|
+NGC2392|에스키모 성운|Eskimo Nebula|PN|Gem|7 29.2|+20 55|9.1|
+NGC7662|푸른 눈뭉치 성운|Blue Snowball|PN|And|23 25.9|+42 33|8.3|
+NGC7009|토성상 성운|Saturn Nebula|PN|Aqr|21 04.2|-11 22|8.0|
+NGC6826|깜빡이 성운|Blinking Planetary|PN|Cyg|19 44.8|+50 31|8.8|
+NGC457|올빼미 성단|Owl Cluster|OC|Cas|1 19.1|+58 17|6.4|
+NGC2244|장미 성운 성단|Rosette Nebula Cluster|OC|Mon|6 32.4|+04 52|4.8|
+NGC5139|오메가 센타우리|Omega Centauri|GC|Cen|13 26.8|-47 29|3.7|
+NGC5128|센타우루스 A|Centaurus A|GX|Cen|13 25.5|-43 01|6.8|
+Cr399|옷걸이 성군|Coathanger|AS|Vul|19 25.4|+20 11|3.6|
+Mel111|머리털자리 성단|Coma Star Cluster|OC|Com|12 25.0|+26 00|1.8|
+Mel25|히아데스 성단|Hyades|OC|Tau|4 27.0|+15 52|0.5|
+Albireo|알비레오|Albireo (β Cyg)|DS|Cyg|19 30.7|+27 58|3.1|1
+Mizar|미자르와 알코르|Mizar & Alcor|DS|UMa|13 23.9|+54 56|2.2|
+Almach|알마크|Almach (γ And)|DS|And|2 03.9|+42 20|2.1|
+Polaris|북극성|Polaris|ST|UMi|2 31.8|+89 16|2.0|
+Sirius|시리우스|Sirius|ST|CMa|6 45.1|-16 43|-1.5|
+Betelgeuse|베텔게우스|Betelgeuse|ST|Ori|5 55.2|+07 24|0.5|
+Vega|베가 (직녀성)|Vega|ST|Lyr|18 36.9|+38 47|0.0|
+Altair|알타이르 (견우성)|Altair|ST|Aql|19 50.8|+08 52|0.8|
+Arcturus|아르크투루스|Arcturus|ST|Boo|14 15.7|+19 11|-0.1|`;
+CON.Aql='독수리';
+const CAT=CAT_TXT.trim().split('\n').map(l=>{
+ const [id,ko,en,t,c,ra,de,mag,sp]=l.split('|');
+ const [rh,rm]=ra.split(' ').map(Number);
+ const sg=de[0]==='-'?-1:1;const [dd,dm]=de.slice(1).split(' ').map(Number);
+ return{id,ko:ko||'',en,t,c,ra:(rh+rm/60)*15,dec:sg*(dd+dm/60),mag:+mag,sp:sp==='1',kind:'fixed',lab:id.replace(/^(NGC|Cr|Mel)(\d)/,'$1 $2')};
+});
+const PE={
+mercury:[0.38709927,0.00000037,0.20563593,0.00001906,7.00497902,-0.00594749,252.25032350,149472.67411175,77.45779628,0.16047689,48.33076593,-0.12534081],
+venus:[0.72333566,0.00000390,0.00677672,-0.00004107,3.39467605,-0.00078890,181.97909950,58517.81538729,131.60246718,0.00268329,76.67984255,-0.27769418],
+earth:[1.00000261,0.00000562,0.01671123,-0.00004392,-0.00001531,-0.01294668,100.46457166,35999.37244981,102.93768193,0.32327364,0,0],
+mars:[1.52371034,0.00001847,0.09339410,0.00007882,1.84969142,-0.00813131,-4.55343205,19140.30268499,-23.94362959,0.44441088,49.55953891,-0.29257343],
+jupiter:[5.20288700,-0.00011607,0.04838624,-0.00013253,1.30439695,-0.00183714,34.39644051,3034.74612775,14.72847983,0.21252668,100.47390909,0.20469106],
+saturn:[9.53667594,-0.00125060,0.05386179,-0.00050991,2.48599187,0.00193609,49.95424423,1222.49362201,92.59887831,-0.41897216,113.66242448,-0.28867794],
+uranus:[19.18916464,-0.00196176,0.04725744,-0.00004397,0.77263783,-0.00242939,313.23810451,428.48202785,170.95427630,0.40805281,74.01692503,0.04240589],
+neptune:[30.06992276,0.00026291,0.00859048,0.00005105,1.77004347,0.00035372,-55.12002969,218.45945325,44.96476227,-0.32241464,131.78422574,-0.00508664]};
+const PL=[['mercury','수성','Mercury',-0.42,0.038],['venus','금성','Venus',-4.4,0.009],['mars','화성','Mars',-1.52,0.016],['jupiter','목성','Jupiter',-9.4,0.005],['saturn','토성','Saturn',-8.88,0.044],['uranus','천왕성','Uranus',-7.19,0],['neptune','해왕성','Neptune',-6.87,0]]
+ .map(([k,ko,en,H,ph])=>({id:'P-'+k,key:k,ko,en,t:'PL',kind:'planet',H,ph,sp:['venus','mars','jupiter','saturn'].includes(k),lab:ko}));
+const MOONO={id:'MOON',ko:'달',en:'Moon',t:'MO',kind:'moon',sp:true,lab:'달',mag:-12};
+const ALL=[MOONO,...PL,...CAT];
+const BYID=Object.fromEntries(ALL.map(o=>[o.id,o]));
+const nameOf=o=>o.kind!=="fixed"||(o.ko&&!/\d/.test(o.id))?o.ko:(o.ko?`${o.lab} ${o.ko}`:o.lab);
+
+/* ---------- 천문 계산 ---------- */
+function sunPos(ms){const n=jd(ms)-2451545,L=norm(280.460+0.9856474*n),g=norm(357.528+0.9856003*n),lam=L+1.915*sn(g)+0.020*sn(2*g),e=23.439-4e-7*n;
+ return{ra:norm(at2(cs(e)*sn(lam),cs(lam))),dec:asn(sn(e)*sn(lam)),lam}}
+function moonPos(ms){const T=(jd(ms)-2451545)/36525;
+ const Lp=218.3164477+481267.88123421*T,Dm=297.8501921+445267.1114034*T,M=357.5291092+35999.0502909*T,Mp=134.9633964+477198.8675055*T,F=93.2720950+483202.0175233*T;
+ const lon=Lp+6.288774*sn(Mp)+1.274027*sn(2*Dm-Mp)+0.658314*sn(2*Dm)+0.213618*sn(2*Mp)-0.185116*sn(M)-0.114332*sn(2*F)+0.058793*sn(2*Dm-2*Mp)+0.057066*sn(2*Dm-M-Mp)+0.053322*sn(2*Dm+Mp)+0.045758*sn(2*Dm-M);
+ const lat=5.128122*sn(F)+0.280602*sn(Mp+F)+0.277693*sn(Mp-F)+0.173237*sn(2*Dm-F)+0.055413*sn(2*Dm-Mp+F)+0.046271*sn(2*Dm-Mp-F);
+ const dist=385000.56-20905.355*cs(Mp)-3699.111*cs(2*Dm-Mp)-2955.968*cs(2*Dm)-569.925*cs(2*Mp);
+ const e=23.4393;const x=cs(lat)*cs(lon),y=cs(e)*cs(lat)*sn(lon)-sn(e)*sn(lat),z=sn(e)*cs(lat)*sn(lon)+cs(e)*sn(lat);
+ return{ra:norm(at2(y,x)),dec:asn(z),lam:norm(lon),beta:lat,dist}}
+function helio(k,T){const p=PE[k];const a=p[0]+p[1]*T,e=p[2]+p[3]*T,I=p[4]+p[5]*T,L=p[6]+p[7]*T,w=p[8]+p[9]*T,O=p[10]+p[11]*T;
+ const M=norm(L-w),om=w-O;let E=M+DG*e*sn(M);for(let j=0;j<8;j++)E-=(E-DG*e*sn(E)-M)/(1-e*cs(E));
+ const xp=a*(cs(E)-e),yp=a*Math.sqrt(1-e*e)*sn(E);
+ return[(cs(om)*cs(O)-sn(om)*sn(O)*cs(I))*xp+(-sn(om)*cs(O)-cs(om)*sn(O)*cs(I))*yp,
+ (cs(om)*sn(O)+sn(om)*cs(O)*cs(I))*xp+(-sn(om)*sn(O)+cs(om)*cs(O)*cs(I))*yp,
+ sn(om)*sn(I)*xp+cs(om)*sn(I)*yp]}
+function planetPos(o,ms){const T=(jd(ms)-2451545)/36525,P=helio(o.key,T),E=helio('earth',T);
+ const g=[P[0]-E[0],P[1]-E[1],P[2]-E[2]],e=23.43928;
+ const X=g[0],Y=g[1]*cs(e)-g[2]*sn(e),Z=g[1]*sn(e)+g[2]*cs(e);
+ const r=Math.hypot(...P),D=Math.hypot(...g),Re=Math.hypot(...E);
+ const i=Math.acos(Math.max(-1,Math.min(1,(r*r+D*D-Re*Re)/(2*r*D))))*DG;
+ const el=Math.acos(Math.max(-1,Math.min(1,-(g[0]*E[0]+g[1]*E[1]+g[2]*E[2])/(D*Re))))*DG;
+ return{ra:norm(at2(Y,X)),dec:at2(Z,Math.hypot(X,Y)),mag:o.H+5*Math.log10(r*D)+o.ph*i,elong:el,dist:D}}
+const altOf=(ra,dec,lst,lat)=>asn(sn(lat)*sn(dec)+cs(lat)*cs(dec)*cs(lst-ra));
+const azOf=(ra,dec,lst,lat)=>{const H=lst-ra;return norm(at2(sn(H),cs(H)*sn(lat)-Math.tan(dec*R)*cs(lat))+180)};
+const sep=(a1,d1,a2,d2)=>Math.acos(Math.max(-1,Math.min(1,sn(d1)*sn(d2)+cs(d1)*cs(d2)*cs(a1-a2))))*DG;
+const DIR=['북','북동','동','남동','남','남서','서','북서'];
+const dirOf=az=>DIR[Math.round(az/45)%8];
+
+function cross(A,h,dir,from=0){for(let i=Math.floor(from);i<A.length-1;i++){const a=A[i]-h,b=A[i+1]-h;
+ if(dir<0&&a>=0&&b<0||dir>0&&a<0&&b>=0)return i+a/(a-b)}return null}
+
+function night(date,lat,lon,tz,step,withMoon){
+ const [Y,M,D]=date.split('-').map(Number);const t0=Date.UTC(Y,M-1,D,12)-tz*36e5;const n=Math.round(1440/step),dt=step*6e4;
+ const T=[],L=[],S=[],MA=[],MP=[];
+ for(let i=0;i<=n;i++){const ms=t0+i*dt;T.push(ms);const l=norm(gmst(ms)+lon);L.push(l);const s=sunPos(ms);S.push(altOf(s.ra,s.dec,l,lat));
+  if(withMoon){const m=moonPos(ms);MP.push(m);const a=altOf(m.ra,m.dec,l,lat);MA.push(a-asn(6378.14/m.dist*cs(a)))}}
+ const tw={};[['set',-0.833],['c',-6],['n',-12],['a',-18]].forEach(([k,h])=>{tw[k+'E']=cross(S,h,-1);tw[k+'M']=cross(S,h,1,tw[k+'E']??0)});
+ let win=null,lvl=null;
+ for(const [k,name] of [['a','천문'],['n','항해'],['c','시민']]){if(tw[k+'E']!=null&&tw[k+'M']!=null){win=[Math.ceil(tw[k+'E']),Math.floor(tw[k+'M'])];lvl=name;break}}
+ if(!win&&Math.max(...S)<-18){win=[0,n];lvl='종일'}
+ return{date,lat,lon,tz,t0,dt,n,T,L,S,MA,MP,tw,win,lvl,step}}
+
+/* ---------- 상태 ---------- */
+const PLACES=[
+ ['서울',37.5665,126.9780,'3'],['부산',35.1796,129.0756,'3'],['대구',35.8714,128.6014,'3'],['대전',36.3504,127.3845,'3'],['광주',35.1595,126.8526,'3'],['제주시',33.4996,126.5312,'1.8'],
+ ['강릉',37.7519,128.8761,'1.8'],['영양 밤하늘보호공원',36.72,129.18,'0'],['보현산천문대 (영천)',36.165,128.977,'0.8'],['소백산천문대 (단양)',36.934,128.457,'0'],['화천 광덕산',38.12,127.44,'0.8'],['한라산 중산간 (제주)',33.40,126.55,'0.8'],['직접 입력',null,null,null]];
+const LK='astro-planner-settings-v1',LOGK='astro-planner-log-v1';
+let S0={};try{S0=JSON.parse(localStorage.getItem(LK)||'{}')}catch(e){}
+const today=()=>{const d=new Date();return`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`};
+$('#place').innerHTML=PLACES.map((p,i)=>`<option value="${i}">${esc(p[0])}</option>`).join('');
+$('#date').value=today();
+$('#place').value=S0.place??'0';$('#lat').value=S0.lat??PLACES[0][1];$('#lon').value=S0.lon??PLACES[0][2];$('#tz').value=S0.tz??9;
+$('#skyq').value=S0.skyq??'3';$('#eq').value=S0.eq??'9.5';$('#cloud').value='-1';
+let cur=S0.obj&&BYID[S0.obj]?S0.obj:'M42',filt='all',NT=null,EV={},logData={};
+try{logData=JSON.parse(localStorage.getItem(LOGK)||'{}')}catch(e){}
+const saveSet=()=>{try{localStorage.setItem(LK,JSON.stringify({place:$('#place').value,lat:$('#lat').value,lon:$('#lon').value,tz:$('#tz').value,skyq:$('#skyq').value,eq:$('#eq').value,obj:cur}))}catch(e){}};
+const P=()=>({date:$('#date').value||today(),lat:+$('#lat').value||0,lon:+$('#lon').value||0,tz:+$('#tz').value||0,sky:+$('#skyq').value,eq:+$('#eq').value,cloud:+$('#cloud').value});
+const placeName=()=>{const i=+$('#place').value;return PLACES[i][1]==null?`${(+$('#lat').value).toFixed(2)}°N ${(+$('#lon').value).toFixed(2)}°E`:PLACES[i][0]};
+const fmt=ms=>{if(ms==null)return'—';const d=new Date(ms+NT.tz*36e5);return`${String(d.getUTCHours()).padStart(2,'0')}:${String(d.getUTCMinutes()).padStart(2,'0')}`};
+const tAt=f=>f==null?null:NT.t0+f*NT.dt;
+
+/* ---------- 천체 평가 ---------- */
+function altArr(o,N){if(o.kind==='moon')return{A:N.MA,pos:N.MP[Math.round(N.n/2)]};
+ const pos=o.kind==='planet'?planetPos(o,N.T[Math.round(N.n/2)]):o;
+ return{A:N.L.map(l=>altOf(pos.ra,pos.dec,l,N.lat)),pos}}
+function evaluate(o,N,p){
+ const {A,pos}=altArr(o,N);const w=N.win,r={o,A,pos};
+ r.mag=o.kind==='planet'?pos.mag:o.mag;r.elong=pos.elong;
+ let mx=-99,im=null,m30=0,m15=0,f30=null,l30=null,mUp=0,cnt=0;
+ if(w)for(let i=w[0];i<=w[1];i++){cnt++;if(A[i]>mx){mx=A[i];im=i}if(A[i]>=30){m30+=N.step;if(f30==null)f30=i;l30=i}if(A[i]>=15)m15+=N.step;if(N.MA[i]>0)mUp++}
+ r.max=mx;r.im=im;r.m30=m30;r.m15=m15;r.f30=f30;r.l30=l30;
+ let dmx=-99;A.forEach(a=>{if(a>dmx)dmx=a});r.dayMax=dmx;
+ const mid=N.MP[im??Math.round(N.n/2)];
+ r.moonSep=o.kind==='moon'?null:sep(pos.ra,pos.dec,mid.ra,mid.dec);
+ const k=N.illum,fUp=cnt?mUp/cnt:0;r.moonUp=fUp;
+ const df=DIFF[o.t]??0;
+ let moonPen=2.5*k*fUp*df;if(r.moonSep!=null&&r.moonSep<15&&fUp>0)moonPen+=1.5*k*df;
+ const lim=p.eq-p.sky*(0.4+0.6*df)-moonPen;
+ r.eff=r.mag+(TPEN[o.t]??0);r.margin=lim-r.eff;r.moonPen=moonPen;
+ if(o.kind==='moon'||o.kind==='planet'&&r.mag<1)r.margin=Math.max(r.margin,5);
+ const tooClose=o.kind==='planet'&&pos.elong<14;r.tooClose=tooClose;
+ let lv;
+ if(tooClose||mx<0)lv=0;else if(mx<12||r.margin<-1.2)lv=1;else if(mx<30||r.margin<0)lv=2;else if(r.margin>=1&&m30>=120&&moonPen<1)lv=4;else lv=3;
+ r.lv=lv;
+ r.score=lv<=1?lv*5:Math.min(mx,70)/70*35+Math.min(m30/240,1)*25+Math.max(-1,Math.min(4,r.margin))/4*25+(o.sp?10:0)+(o.kind==='planet'?6:0);
+ return r}
+const LVN=['관측 불가','어려움','가능','좋음','최적'];
+
+/* ---------- 렌더 ---------- */
+function renderSky(){
+ const tw=NT.tw;const rows=[['일몰',tw.setE],['시민박명 끝',tw.cE],['항해박명 끝',tw.nE],['천문박명 끝 · 관측 시작',tw.aE,1],['천문박명 시작 · 관측 끝',tw.aM,1],['항해박명 시작',tw.nM],['시민박명 시작',tw.cM],['일출',tw.setM]];
+ $('#tw').innerHTML=rows.map(([a,f,k])=>`<li class="${k?'key':''}"><span>${a}</span><b>${f==null?'없음':fmt(tAt(f))}</b></li>`).join('');
+ const mr=cross(NT.MA,0,1),ms=cross(NT.MA,0,-1);
+ const k=NT.illum,age=NT.age;
+ const ph=age<1.5||age>28?'삭 (그믐달~초승달)':age<6.5?'초승달':age<8.5?'상현달':age<13.8?'상현~보름':age<15.8?'보름달':age<21?'보름~하현':age<23.2?'하현달':'그믐달';
+ $('#moontxt').innerHTML=`<b>${esc(ph)}</b> · 밝기 ${Math.round(k*100)}% · 월령 ${age.toFixed(1)}일<br><span class="small mute">달 뜸 ${mr==null?'—':fmt(tAt(mr))} · 달 짐 ${ms==null?'—':fmt(tAt(ms))}</span>`;
+ const r=28;
+ const wax=age<14.77,tx=r*(1-2*k);
+ $('#moonico').innerHTML=`<circle r="${r}" fill="#262b52"/><path d="M0,-${r} A${r},${r} 0 0 ${wax?1:0} 0,${r} A${Math.abs(tx)},${r} 0 0 ${(tx>0)===wax?0:1} 0,-${r}" fill="#e9e4c8"/>`;
+ const w=NT.win;let dark=0,free=0;if(w)for(let i=w[0];i<=w[1];i++){dark+=NT.step;if(NT.MA[i]<0)free+=NT.step}
+ $('#darkline').textContent=w?`어두운 시간(${NT.lvl} 박명 기준) ${(dark/60).toFixed(1)}시간 중 달이 없는 시간 ${(free/60).toFixed(1)}시간.`:'이 날은 하늘이 충분히 어두워지지 않습니다.';
+}
+function renderResult(){
+ const o=BYID[cur],p=P(),r=EV[cur];$('#q').value=nameOf(o);
+ const sub=o.kind==='fixed'?`${o.en} · ${TYPE[o.t]} · ${CON[o.c]||o.c}자리 · ${o.mag}등급`:o.kind==='planet'?`${o.en} · 행성 · 약 ${r.mag.toFixed(1)}등급 · 태양과 ${r.elong.toFixed(0)}° 떨어짐`:'Moon · 밝기 '+Math.round(NT.illum*100)+'%';
+ const h0=o.kind==='moon'?0:-0.57;
+ const rise=cross(r.A,h0,1),set=cross(r.A,h0,-1);let tr=0;r.A.forEach((a,i)=>{if(a>r.A[tr])tr=i});
+ const why=[];
+ if(r.tooClose)why.push('태양과 너무 가까워 박명 속에 묻힙니다.');
+ else if(r.max<0)why.push(r.dayMax>0?'이 날은 낮에만 지평선 위에 있습니다. 다른 계절을 노려 보세요.':'이 위도에서는 지평선 위로 올라오지 않습니다.');
+ else{
+  if(r.max<15)why.push(`어두운 시간 최고 고도가 ${r.max.toFixed(0)}°로 낮아 대기와 불빛의 영향을 크게 받습니다.`);
+  if(r.margin<0&&o.kind!=='moon')why.push(`지금 하늘 밝기${r.moonPen>0.3?'와 달빛':''}에 비해 ${o.t==='GX'?'은하가 ':''}너무 어둡습니다. 더 어두운 곳이나 큰 장비가 필요합니다.`);
+  else if(r.moonPen>=1)why.push('달빛 때문에 대비가 떨어집니다. 달이 진 뒤를 노리세요.');
+  if(r.moonSep!=null&&r.moonSep<15&&r.moonUp>0)why.push(`달과 ${r.moonSep.toFixed(0)}°밖에 떨어져 있지 않습니다.`);
+  if(r.f30!=null)why.push(`고도 30° 이상: ${fmt(NT.T[r.f30])} ~ ${fmt(NT.T[r.l30])} (어두운 시간 기준).`);
+ }
+ if(p.cloud===3)why.unshift('예보가 흐림이라 오늘은 관측이 어렵습니다.');else if(p.cloud===2)why.unshift('구름이 많아 틈새 관측만 가능할 수 있습니다.');
+ const lv=p.cloud===3?Math.min(r.lv,1):p.cloud===2?Math.min(r.lv,2):r.lv;
+ const best=r.im!=null&&r.max>0?`${fmt(NT.T[r.im])}`:'—';
+ const az=r.im!=null?dirOf(azOf(r.pos.ra,r.pos.dec,NT.L[r.im],NT.lat)):'';
+ $('#res').innerHTML=`<div class="verdict"><span class="vname">${esc(nameOf(o))}</span><span class="badge b${lv}">${LVN[lv]}</span></div>
+ <p class="mute small">${esc(sub)}</p>
+ <div class="facts">
+  <div class="fact"><b>${best}</b><span>가장 좋은 시각${az?' · '+az+'쪽':''}</span></div>
+  <div class="fact"><b>${r.max>-90?Math.max(r.max,-90).toFixed(0)+'°':'—'}</b><span>어두울 때 최고 고도</span></div>
+  <div class="fact"><b>${(r.m30/60).toFixed(1)}시간</b><span>고도 30° 이상</span></div>
+  <div class="fact"><b>${rise==null?'—':fmt(tAt(rise))} / ${set==null?'—':fmt(tAt(set))}</b><span>뜸 / 짐${rise==null&&set==null&&r.dayMax>0?' (지지 않음)':''}</span></div>
+  <div class="fact"><b>${fmt(NT.T[tr])}</b><span>남중 · 고도 ${r.A[tr].toFixed(0)}°</span></div>
+  ${r.moonSep!=null?`<div class="fact"><b>${r.moonSep.toFixed(0)}°</b><span>달과의 거리</span></div>`:''}
+ </div>
+ <p>${why.map(esc).join(' ')}</p>
+ <label class="chk"><input type="checkbox" data-seen="${esc(o.id)}" ${logData[o.id]?'checked':''}> 봤어요${logData[o.id]?` <span class="small mute">(${esc(logData[o.id].date)} · ${esc(logData[o.id].place||'')})</span>`:''}</label>`;
+ drawChart();renderYear();
+}
+function drawChart(){
+ const box=$('#chart'),o=BYID[cur],r=EV[cur];if(!r)return;
+ const W=box.clientWidth||600,H=Math.max(220,Math.min(320,W*0.46));const pl=34,pr=10,pt=12,pb=26;
+ const tw=NT.tw,pad=Math.round(60/NT.step);
+ const i0=Math.max(0,Math.floor((tw.setE??0))-pad),i1=Math.min(NT.n,Math.ceil(tw.setM??NT.n)+pad);
+ const X=i=>pl+(i-i0)/(i1-i0)*(W-pl-pr),Y=a=>pt+(90-Math.max(-10,a))/100*(H-pt-pb);
+ const col=s=>s>-0.833?'#33478a':s>-6?'#283a72':s>-12?'#1d2a58':s>-18?'#151e44':'#080b1c';
+ let bg='';for(let i=i0;i<i1;i++)bg+=`<rect x="${X(i).toFixed(1)}" y="${pt}" width="${(X(i+1)-X(i)+0.6).toFixed(1)}" height="${H-pt-pb}" fill="${col(NT.S[i])}"/>`;
+ let grid='';[0,30,60,90].forEach(a=>{grid+=`<line x1="${pl}" x2="${W-pr}" y1="${Y(a)}" y2="${Y(a)}" stroke="${a?'#3a4384':'#a3abd3'}" stroke-width="${a?1:1.5}" ${a?'stroke-dasharray="2 4"':''}/><text x="${pl-6}" y="${Y(a)+4}" text-anchor="end" font-size="12" fill="#a3abd3">${a}°</text>`});
+ let tk='';const per=Math.round(60/NT.step),every=(i1-i0)/per>10?2:1;
+ for(let i=i0;i<=i1;i++){const d=new Date(NT.T[i]+NT.tz*36e5);if(d.getUTCMinutes()===0&&d.getUTCHours()%every===0)tk+=`<text x="${X(i)}" y="${H-8}" text-anchor="middle" font-size="12" fill="#a3abd3">${d.getUTCHours()}시</text>`}
+ const line=(A,attr)=>{let s='';for(let i=i0;i<=i1;i++)s+=(i===i0?'M':'L')+X(i).toFixed(1)+','+Y(A[i]).toFixed(1);return`<path d="${s}" fill="none" ${attr}/>`};
+ let mark='';if(r.im!=null&&r.max>0){mark=`<circle cx="${X(r.im)}" cy="${Y(r.max)}" r="5" fill="#ff5a4f"/><text x="${Math.min(W-pr-4,Math.max(pl+4,X(r.im)))}" y="${Math.max(pt+14,Y(r.max)-10)}" text-anchor="${X(r.im)>W-120?'end':X(r.im)<pl+100?'start':'middle'}" font-size="13" font-weight="700" fill="#eceffd">${esc(o.lab)} ${r.max.toFixed(0)}° · ${fmt(NT.T[r.im])}</text>`}
+ let mlab='';if(o.kind!=='moon'){let mi=i0;for(let i=i0;i<=i1;i++)if(NT.MA[i]>NT.MA[mi])mi=i;if(NT.MA[mi]>3)mlab=`<text x="${X(mi)}" y="${Y(NT.MA[mi])-6}" text-anchor="middle" font-size="12" fill="#e9e4c8">달</text>`}
+ box.innerHTML=`<svg viewBox="0 0 ${W} ${H}" height="${H}" role="img">${bg}${grid}${o.kind!=='moon'?line(NT.MA,'stroke="#e9e4c8" stroke-width="1.5" stroke-dasharray="5 5" opacity=".8"'):''}${line(r.A,'stroke="#86d4ff" stroke-width="3"')}${mark}${mlab}${tk}</svg>`;
+}
+const chartObs=new ResizeObserver(()=>{if(NT)drawChart()});chartObs.observe($('#chart'));
+function renderYear(){
+ const o=BYID[cur],p=P();if(o.kind==='moon'){$('#yearbox').classList.add('hide');return}$('#yearbox').classList.remove('hide');
+ const [Y,M,D]=p.date.split('-').map(Number);const vals=[],labs=[];
+ for(let k=0;k<24;k++){const dt=new Date(Date.UTC(Y,M-1,D+k*15.22));const ds=`${dt.getUTCFullYear()}-${String(dt.getUTCMonth()+1).padStart(2,'0')}-${String(dt.getUTCDate()).padStart(2,'0')}`;
+  const N=night(ds,p.lat,p.lon,p.tz,15,false);const {A}=altArr(o,N);let m=0;if(N.win)for(let i=N.win[0];i<=N.win[1];i++)if(A[i]>=30&&(o.kind!=='planet'||true))m+=15;
+  vals.push(m);if(k%2===0)labs.push(`${dt.getUTCMonth()+1}월`)}
+ const mx=Math.max(240,...vals);
+ $('#year').innerHTML=vals.map((v,k)=>`<div class="${k===0?'now':''}" style="height:${(v/mx*100).toFixed(0)}%" title="${(v/60).toFixed(1)}시간"></div>`).join('');
+ $('#ylab').innerHTML=labs.map(l=>`<span>${l}</span>`).join('');
+}
+function renderRecs(){
+ const p=P();const list=ALL.map(o=>EV[o.id]).filter(r=>r&&r.lv>=2&&(filt==='all'||GROUP[r.o.t]===filt)&&(!$('#unseen').checked||!logData[r.o.id])).sort((a,b)=>b.score-a.score).slice(0,15);
+ const cl=['','맑은 하늘이라면 ','구름 사이로 ','',''][0];
+ $('#recsub').textContent=`${placeName()} · ${p.date} · ${$('#eq').selectedOptions[0].text} · ${$('#skyq').selectedOptions[0].text}`+(p.cloud===3?' — 예보가 흐림입니다. 아래는 하늘이 열릴 때를 위한 목록입니다.':p.cloud===2?' — 구름이 많아요. 밝은 천체부터 노려 보세요.':'');
+ $('#recs').innerHTML=list.length?list.map((r,i)=>{const o=r.o;const reason=[];
+  if(r.im!=null)reason.push(`${fmt(NT.T[r.im])}에 ${dirOf(azOf(r.pos.ra,r.pos.dec,NT.L[r.im],NT.lat))}쪽 ${r.max.toFixed(0)}°`);
+  if(r.margin>=3&&o.kind!=='moon')reason.push('밝아서 잘 보임');else if(r.margin<0.8)reason.push('조건이 빠듯함');
+  if((DIFF[o.t]??0)>=0.5)reason.push(r.moonPen<0.4?'달 영향 적음':'달빛 영향 있음');
+  return`<article class="rec"><div class="top"><div><div class="nm">${esc(nameOf(o))}</div><div class="small mute">${esc(TYPE[o.t])}${o.c?' · '+esc(CON[o.c]||o.c)+'자리':''} · ${o.kind==='moon'?'':(r.mag.toFixed(1)+'등급')}</div></div><span class="rk">${i+1}</span></div>
+  <div class="bar" title="최고 고도"><i style="width:${Math.max(0,r.max)/90*100}%"></i></div>
+  <div class="small">${esc(reason.join(' · '))}</div>
+  <div class="act"><label class="chk"><input type="checkbox" data-seen="${esc(o.id)}" ${logData[o.id]?'checked':''}> 봤어요</label><button data-open="${esc(o.id)}">자세히</button></div></article>`}).join(''):'<p class="mute">조건에 맞는 천체가 없습니다. 필터나 장비를 바꿔 보세요.</p>';
+}
+const CH=[['all','전체'],['pl','행성·달'],['cl','성단'],['nb','성운'],['gx','은하'],['st','이중성·별']];
+function renderChips(){$('#chips').innerHTML=CH.map(([k,l])=>`<button data-f="${k}" aria-pressed="${filt===k}">${l}</button>`).join('')}
+
+/* ---------- 관측 기록 ---------- */
+let logDirty=false;
+function renderLog(){
+ const rows=$('#rows');if(rows.contains(document.activeElement)&&document.activeElement.type!=='checkbox'){logDirty=true;return}logDirty=false;
+ const Ms=CAT.filter(o=>/^M\d/.test(o.id)),Ot=CAT.filter(o=>!/^M\d/.test(o.id)),Pl=[MOONO,...PL];
+ const c=a=>a.filter(o=>logData[o.id]).length;
+ $('#prog').innerHTML=[['메시에 목록',Ms],['NGC·이중성·밝은 별',Ot],['달과 행성',Pl]].map(([t,a])=>`<div><span class="mute small">${t}</span><br><b>${c(a)}</b> <span class="mute">/ ${a.length}</span><div class="bar" style="margin-top:6px"><i style="width:${c(a)/a.length*100}%"></i></div></div>`).join('');
+ const q=$('#lq').value.trim().toLowerCase().replace(/\s/g,''),f=$('#lf').value;
+ const list=ALL.filter(o=>{if(f==='seen'&&!logData[o.id])return false;if(f==='unseen'&&logData[o.id])return false;if(f==='M'&&!/^M\d/.test(o.id))return false;
+  return!q||hay(o).includes(q)});
+ rows.innerHTML=list.map(o=>{const L=logData[o.id];return`<div class="row"><input type="checkbox" data-seen="${esc(o.id)}" ${L?'checked':''} aria-label="${esc(nameOf(o))} 봤어요">
+ <div class="nm"><b>${esc(nameOf(o))}</b><span class="small mute">${esc(o.en)}</span></div>
+ <div class="tp small mute">${esc(TYPE[o.t])}${o.c?' · '+esc(CON[o.c]||o.c):''}</div>
+ <div class="meta">${L?`<input type="date" data-ld="${esc(o.id)}" value="${esc(L.date)}" aria-label="관측일"><input type="text" data-ln="${esc(o.id)}" value="${esc(L.note||'')}" placeholder="${esc(L.place||'메모')}" aria-label="메모">`:''}</div></div>`}).join('')||'<p class="mute">해당하는 천체가 없습니다.</p>';
+}
+$('#rows').addEventListener('focusout',()=>setTimeout(()=>{if(logDirty&&!$('#rows').contains(document.activeElement))renderLog()},0));
+function persist(id){try{localStorage.setItem(LOGK,JSON.stringify(logData))}catch(e){}}
+function setSeen(id,on){if(on)logData[id]={date:P().date,place:placeName(),note:'',at:Date.now()};else delete logData[id];persist(id);renderAll(false)}
+/* ---------- 검색 ---------- */
+const AL={MOON:'moon 달 luna',['P-jupiter']:'목성',['P-saturn']:'토성'};
+const hay=o=>(o.id+o.lab+o.ko+o.en+(CON[o.c]||'')+(TYPE[o.t]||'')+(AL[o.id]||'')+(o.id.startsWith('M')&&o.kind==='fixed'?'messier메시에':'')).toLowerCase().replace(/\s/g,'');
+function find(q){q=q.toLowerCase().replace(/\s/g,'');if(!q)return[];
+ const ex=ALL.filter(o=>o.id.toLowerCase()===q||o.ko.replace(/\s/g,'')===q);
+ return[...ex,...ALL.filter(o=>!ex.includes(o)&&hay(o).includes(q))].slice(0,10)}
+let sugI=-1,sugL=[];
+function showSug(){const q=$('#q').value;sugL=find(q);sugI=-1;const b=$('#sug');
+ if(!sugL.length||document.activeElement!==$('#q')){b.style.display='none';return}
+ b.innerHTML=sugL.map((o,i)=>`<button type="button" role="option" data-pick="${esc(o.id)}">${esc(nameOf(o))} <span class="small mute">${esc(o.en)} · ${esc(TYPE[o.t])}</span></button>`).join('');b.style.display='block'}
+function pick(id){cur=id;$('#sug').style.display='none';saveSet();renderResult()}
+$('#q').addEventListener('input',showSug);$('#q').addEventListener('focus',e=>{e.target.select();showSug()});
+$('#q').addEventListener('blur',()=>setTimeout(()=>{$('#sug').style.display='none'},180));
+$('#q').addEventListener('keydown',e=>{const bs=[...$('#sug').children];
+ if(e.key==='ArrowDown'||e.key==='ArrowUp'){e.preventDefault();if(!bs.length)return;sugI=(sugI+(e.key==='ArrowDown'?1:-1)+bs.length)%bs.length;bs.forEach((b,i)=>b.classList.toggle('on',i===sugI))}
+ else if(e.key==='Enter'){e.preventDefault();const l=sugL.length?sugL:find($('#q').value);if(l.length)pick(l[Math.max(0,sugI)].id)}
+ else if(e.key==='Escape')$('#sug').style.display='none'});
+$('#go').addEventListener('click',()=>{const l=find($('#q').value);if(l.length)pick(l[0].id);else $('#res').querySelector('.mute')&&0});
+$('#sug').addEventListener('mousedown',e=>{const b=e.target.closest('[data-pick]');if(b){e.preventDefault();pick(b.dataset.pick)}});
+
+/* ---------- 날씨 ---------- */
+function wxLinks(){const p=P();$('#wxlinks').innerHTML=`예보 직접 보기: <a href="https://clearoutside.com/forecast/${p.lat.toFixed(2)}/${p.lon.toFixed(2)}">Clear Outside (시간별 구름·시상)</a> · <a href="https://www.windy.com/${p.lat.toFixed(3)}/${p.lon.toFixed(3)}?clouds,${p.lat.toFixed(3)},${p.lon.toFixed(3)},9">Windy 구름 지도</a> · <a href="https://www.weather.go.kr/w/index.do">기상청 날씨누리</a> · <a href="https://www.lightpollutionmap.info/#zoom=9&lat=${p.lat.toFixed(4)}&lon=${p.lon.toFixed(4)}">빛공해 지도</a>`}
+let wxSeq=0;
+async function loadWx(){
+ const p=P(),out=$('#wxres'),my=++wxSeq;
+ const [Y,M,D]=p.date.split('-').map(Number),t=new Date(),days=(Date.UTC(Y,M-1,D)-Date.UTC(t.getFullYear(),t.getMonth(),t.getDate()))/864e5;
+ if(days<0||days>14){out.innerHTML='<p class="mute">구름 예보는 오늘부터 14일 뒤까지만 볼 수 있어요. 날짜가 다가오면 다시 확인하세요.</p>';return}
+ out.innerHTML='<p class="mute">구름 예보를 불러오는 중…</p>';
+ const url=`https://api.open-meteo.com/v1/forecast?latitude=${p.lat.toFixed(3)}&longitude=${p.lon.toFixed(3)}&hourly=cloud_cover,cloud_cover_low,cloud_cover_mid,cloud_cover_high,precipitation_probability,relative_humidity_2m,wind_speed_10m&wind_speed_unit=ms&timezone=auto&forecast_days=16`;
+ try{
+  const res=await fetch(url);if(!res.ok)throw new Error('http '+res.status);const j=await res.json();if(my!==wxSeq)return;
+  const off=(j.utc_offset_seconds||0)*1000,h=j.hourly;
+  const T=h.time.map(x=>{const [d,hm]=x.split('T'),[a,b,c]=d.split('-').map(Number),[hh,mm]=hm.split(':').map(Number);return Date.UTC(a,b-1,c,hh,mm)-off});
+  const s0=NT.tw.setE!=null?tAt(NT.tw.setE):NT.t0+5*36e5,s1=NT.tw.setM!=null?tAt(NT.tw.setM):NT.t0+19*36e5;
+  const w0=NT.win?NT.T[NT.win[0]]:s0,w1=NT.win?NT.T[NT.win[1]]:s1;
+  const idx=T.map((v,i)=>i).filter(i=>T[i]>=s0-36e5&&T[i]<=s1+18e5);
+  if(!idx.length){out.innerHTML='<p class="mute">이 날짜의 시간별 예보가 아직 없습니다.</p>';return}
+  const dk=idx.filter(i=>T[i]>=w0-18e5&&T[i]<=w1+18e5),use=dk.length?dk:idx;
+  const avg=k=>{const v=use.map(i=>h[k][i]).filter(x=>x!=null);return v.length?v.reduce((a,b)=>a+b,0)/v.length:null};
+  const mxv=k=>{const v=use.map(i=>h[k][i]).filter(x=>x!=null);return v.length?Math.max(...v):null};
+  const cc=avg('cloud_cover'),pp=mxv('precipitation_probability'),rh=avg('relative_humidity_2m'),ws=mxv('wind_speed_10m');
+  const sky=cc==null?'모름':cc<20?'맑음':cc<45?'구름 조금':cc<75?'구름 많음':'흐림';
+  const clear=use.filter(i=>h.cloud_cover[i]!=null&&h.cloud_cover[i]<30).length;
+  const notes=[];
+  if(pp!=null&&pp>=40)notes.push(`강수 확률 최고 ${Math.round(pp)}%`);
+  if(rh!=null&&rh>=85)notes.push('습도가 높아 렌즈에 이슬이 맺히기 쉬워요');
+  if(ws!=null&&ws>=7)notes.push(`바람이 강해요 (최대 ${ws.toFixed(0)}m/s) — 망원경이 흔들릴 수 있어요`);
+  const hr=ms=>new Date(ms+NT.tz*36e5).getUTCHours();
+  out.innerHTML=`<h3>${sky} <span class="mute small">· 어두운 시간 평균 구름 ${Math.round(cc)}% · 구름 30% 미만인 시간 ${clear}시간</span></h3>
+  <div class="wxbars" aria-label="시간별 구름량">${idx.map(i=>{const v=h.cloud_cover[i]??0;return`<div class="${dk.includes(i)?'dark':''}" style="height:${Math.max(2,v)}%" title="${hr(T[i])}시 구름 ${v}% (하층 ${h.cloud_cover_low[i]}% · 중층 ${h.cloud_cover_mid[i]}% · 상층 ${h.cloud_cover_high[i]}%)"></div>`}).join('')}</div>
+  <div class="wxlab">${idx.map(i=>`<span>${hr(T[i])}</span>`).join('')}</div>
+  <p class="small mute" style="margin-top:6px">시간별 구름량 (막대가 높을수록 흐림, 숫자는 시)</p>
+  ${notes.length?`<p>${esc(notes.join(' · '))}</p>`:''}`;
+  const m={'맑음':0,'구름 조금':1,'구름 많음':2,'흐림':3}[sky];if(m!=null&&$('#cloud').value!==String(m)){$('#cloud').value=String(m);renderAll(false)}
+ }catch(e){if(my!==wxSeq)return;out.innerHTML=`<p class="mute">${navigator.onLine?'예보를 불러오지 못했습니다.':'오프라인이라 예보를 불러올 수 없어요. 천문 계산은 그대로 쓸 수 있습니다.'} 아래 링크로 확인하거나 하늘 상태를 직접 고르세요.</p>`}
+}
+$('#wxbtn').addEventListener('click',loadWx);
+
+/* ---------- 앱 기능 ---------- */
+const toast=m=>{const d=document.createElement('div');d.className='toast';d.textContent=m;document.body.appendChild(d);setTimeout(()=>d.remove(),2600)};
+$('#gps').addEventListener('click',()=>{
+ if(!navigator.geolocation){toast('이 기기에서는 위치를 쓸 수 없어요');return}
+ $('#gps').textContent='위치 찾는 중…';
+ navigator.geolocation.getCurrentPosition(pos=>{
+  $('#lat').value=pos.coords.latitude.toFixed(4);$('#lon').value=pos.coords.longitude.toFixed(4);
+  {const dev=-new Date().getTimezoneOffset()/60,geo=Math.round(pos.coords.longitude/15);$('#tz').value=String(Math.abs(dev-geo)<=2?dev:geo)}$('#place').value=String(PLACES.length-1);
+  $('#gps').textContent='현재 위치 쓰기 (GPS)';saveSet();renderAll();loadWx();toast('현재 위치로 바꿨어요');
+ },err=>{$('#gps').textContent='현재 위치 쓰기 (GPS)';toast(err.code===1?'위치 권한이 거부됐어요. 설정에서 허용해 주세요':'위치를 찾지 못했어요')},{enableHighAccuracy:false,timeout:15000,maximumAge:600000})});
+const setRed=on=>{document.documentElement.classList.toggle('red',on);$('#redbtn').setAttribute('aria-pressed',String(on));$('meta[name=theme-color]').content=on?'#000000':'#0c1024';try{localStorage.setItem('astro-red',on?'1':'')}catch(e){}};
+$('#redbtn').addEventListener('click',()=>setRed(!document.documentElement.classList.contains('red')));
+try{if(localStorage.getItem('astro-red'))setRed(true)}catch(e){}
+let deferred=null;
+window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();deferred=e;$('#inst').classList.remove('hide')});
+$('#inst').addEventListener('click',async()=>{if(!deferred)return;deferred.prompt();await deferred.userChoice;deferred=null;$('#inst').classList.add('hide')});
+const standalone=matchMedia('(display-mode: standalone)').matches||navigator.standalone;
+if(/iphone|ipad|ipod/i.test(navigator.userAgent)&&!standalone)$('#ioshint').classList.remove('hide');
+$('#exp').addEventListener('click',()=>{
+ const blob=new Blob([JSON.stringify({app:'starplanner',v:1,saved:Date.now(),log:logData},null,1)],{type:'application/json'});
+ const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=`별보기-기록-${today()}.json`;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},1000)});
+$('#impb').addEventListener('click',()=>$('#imp').click());
+$('#imp').addEventListener('change',async e=>{const f=e.target.files[0];if(!f)return;
+ try{const j=JSON.parse(await f.text());const L=j.log||j;let n=0;for(const k in L){if(BYID[k]&&L[k]&&typeof L[k]==='object'){const v=L[k];logData[k]={date:String(v.date||'').slice(0,10),place:String(v.place||'').slice(0,80),note:String(v.note||'').slice(0,300),at:+v.at||Date.now()};n++}}
+  persist();renderAll(false);toast(`기록 ${n}개를 불러왔어요`)}catch(err){toast('백업 파일을 읽지 못했어요')}e.target.value=''});
+if('serviceWorker' in navigator&&location.protocol!=='file:')window.addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));
+
+/* ---------- 전체 갱신 ---------- */
+function compute(){const p=P();NT=night(p.date,p.lat,p.lon,p.tz,5,true);
+ const mid=Math.round(NT.n/2),m=NT.MP[mid],s=sunPos(NT.T[mid]);
+ const el=Math.acos(cs(m.beta)*cs(m.lam-s.lam))*DG;NT.illum=(1-Math.cos(el*R))/2;NT.age=norm(m.lam-s.lam)/360*29.53;
+ EV={};ALL.forEach(o=>{EV[o.id]=evaluate(o,NT,p)})}
+function renderAll(full=true){if(full)compute();renderSky();renderResult();renderRecs();renderLog();wxLinks()}
+$('#f').addEventListener('change',e=>{
+ if(e.target.id==='place'){const pl=PLACES[+e.target.value];if(pl[1]!=null){$('#lat').value=pl[1];$('#lon').value=pl[2];$('#skyq').value=pl[3];$('#tz').value=9}}
+ else if(e.target.id==='lat'||e.target.id==='lon')$('#place').value=String(PLACES.length-1);
+ saveSet();renderAll();clearTimeout(window._wt);window._wt=setTimeout(loadWx,500)});
+$('#cloud').addEventListener('change',()=>renderAll(false));
+$('#unseen').addEventListener('change',renderRecs);
+$('#chips').addEventListener('click',e=>{const b=e.target.closest('[data-f]');if(b){filt=b.dataset.f;renderChips();renderRecs()}});
+document.addEventListener('change',e=>{const t=e.target;
+ if(t.dataset.seen)setSeen(t.dataset.seen,t.checked);
+ else if(t.dataset.ld&&logData[t.dataset.ld]){logData[t.dataset.ld].date=t.value;persist(t.dataset.ld)}
+ else if(t.dataset.ln&&logData[t.dataset.ln]){logData[t.dataset.ln].note=t.value.slice(0,300);persist(t.dataset.ln)}});
+document.addEventListener('click',e=>{const b=e.target.closest('[data-open]');if(b){pick(b.dataset.open);window.scrollTo({top:$('#q').getBoundingClientRect().top+scrollY-90,behavior:'smooth'})}});
+$('#lq').addEventListener('input',renderLog);$('#lf').addEventListener('change',renderLog);
+renderChips();renderAll();loadWx();
+}
+</script>
+</body>
+</html>
