@@ -363,6 +363,10 @@ button.r:active{background:rgba(255,255,255,.06)}
 @keyframes spin{from{opacity:0;transform:scale(.86)}to{opacity:1;transform:none}}
 @keyframes spfade{from{opacity:0;transform:translateY(6px)}to{opacity:.92;transform:none}}
 
+
+/* 하늘 밝기 띠: 상자 없이 배경에 스며들게 */
+.bandbar{border-radius:0!important;box-shadow:none!important;height:40px;-webkit-mask-image:linear-gradient(180deg,transparent,#000 70%);mask-image:linear-gradient(180deg,transparent,#000 70%)}
+.wxtop .tmp{font-size:15px;color:var(--ink2)}.wxtop .tmp b{font-size:22px;color:var(--ink);font-weight:600;margin-right:6px}
 </style>
 </head>
 <body>
@@ -1818,7 +1822,7 @@ function wxIcon(b){const c=b.sun?'sun':'moon';let g;
  return`<svg viewBox="0 0 24 24" width="30" height="30" aria-hidden="true">${g}</svg>`}
 function renderWx(){
  if(wx.st==='ok'){
-  $('#wxs').textContent=wx.sky;$('#wxa').textContent=`평균 ${Math.round(wx.cc)}%`;
+  $('#wxs').textContent=wx.sky;const dg=v=>`${Math.round(v)===0?0:Math.round(v)}°`;$('#wxa').innerHTML=wx.tp!=null?`<span class="tmp"><b>${dg(wx.tp)}</b>체감 ${wx.ta!=null?dg(wx.ta):'—'}</span>`:`평균 ${Math.round(wx.cc)}%`;
   $('#wxbody').innerHTML=`<div class="hrs">${wx.bars.map(b=>`<div class="${b.dk?'':'tw'}"><span class="num">${b.h}시</span>${wxIcon(b)}<b class="num">${b.p>=30?`<em>${b.p}%</em>`:b.v+'%'}</b></div>`).join('')}</div>`;
  }else if(wx.st==='ai'){
   $('#wxs').textContent=cloud>=0?CLN[cloud]:wx.sky;$('#wxa').textContent=wx.cc!=null?`평균 ${Math.round(wx.cc)}%`:'';
@@ -1837,7 +1841,7 @@ async function loadWx(){
  if(days<0||days>14){wx={st:'far'};renderWx();return}
  wx={st:'loading'};renderWx();
  const kr=p.lat>32&&p.lat<39.5&&p.lon>124&&p.lon<132.5;
- const url=m=>`https://api.open-meteo.com/v1/forecast?latitude=${p.lat.toFixed(3)}&longitude=${p.lon.toFixed(3)}&hourly=cloud_cover,precipitation,precipitation_probability,relative_humidity_2m,wind_speed_10m&wind_speed_unit=ms&timezone=auto&forecast_days=${m?10:16}${m?'&models='+m:''}`;
+ const url=m=>`https://api.open-meteo.com/v1/forecast?latitude=${p.lat.toFixed(3)}&longitude=${p.lon.toFixed(3)}&hourly=cloud_cover,temperature_2m,apparent_temperature,precipitation,precipitation_probability,relative_humidity_2m,wind_speed_10m&wind_speed_unit=ms&timezone=auto&forecast_days=${m?10:16}${m?'&models='+m:''}`;
  const get=async m=>{const r=await fetch(url(m),{cache:'no-store'});if(!r.ok)throw 0;const j=await r.json();if(!j.hourly||!j.hourly.cloud_cover||!j.hourly.cloud_cover.some(x=>x!=null))throw 0;return j};
  try{
   let j;if(kr&&days<=9){try{j=await get('kma_seamless')}catch(e){j=null}}if(!j)j=await get('');if(my!==wxSeq)return;
@@ -1849,10 +1853,10 @@ async function loadWx(){
   if(!idx.length||!idx.some(i=>h.cloud_cover[i]!=null))throw 0;
   const dk=idx.filter(i=>T[i]>=w0-18e5&&T[i]<=w1+18e5),use=dk.length?dk:idx;
   const vals=k=>use.map(i=>h[k][i]).filter(x=>x!=null),avg=k=>{const v=vals(k);return v.length?v.reduce((a,b)=>a+b,0)/v.length:null},mx=k=>{const v=vals(k);return v.length?Math.max(...v):null};
-  const cc=avg('cloud_cover')??0,pp=mx('precipitation_probability'),rh=avg('relative_humidity_2m'),ws=mx('wind_speed_10m');
+  const cc=avg('cloud_cover')??0,tp=avg('temperature_2m'),ta=avg('apparent_temperature'),pp=mx('precipitation_probability'),rh=avg('relative_humidity_2m'),ws=mx('wind_speed_10m');
   const sky=cc<20?0:cc<45?1:cc<75?2:3,lab=cc<55?'맑음':cc<85?'구름많음':'흐림';
   const note=[pp!=null&&pp>=40?`비 확률 ${Math.round(pp)}%`:'',rh!=null&&rh>=85?'이슬 주의':'',ws!=null&&ws>=7?`바람 ${Math.round(ws)}m/s`:''].filter(Boolean).join(' · ');
-  wx={st:'ok',cc,sky:lab,note,bars:idx.map(i=>{const k=Math.max(0,Math.min(NT.n,Math.round((T[i]-NT.t0)/NT.dt))),pr=h.precipitation_probability?.[i],mm=h.precipitation?.[i]??0;return{v:Math.round(h.cloud_cover[i]??0),p:Math.round(pr??0),r:mm>=0.1||(pr??0)>=60,sun:NT.S[k]>-0.8,dk:dk.includes(i),h:new Date(T[i]+NT.tz*36e5).getUTCHours()}})};
+  wx={st:'ok',cc,tp,ta,sky:lab,note,bars:idx.map(i=>{const k=Math.max(0,Math.min(NT.n,Math.round((T[i]-NT.t0)/NT.dt))),pr=h.precipitation_probability?.[i],mm=h.precipitation?.[i]??0;return{v:Math.round(h.cloud_cover[i]??0),p:Math.round(pr??0),r:mm>=0.1||(pr??0)>=60,sun:NT.S[k]>-0.8,dk:dk.includes(i),h:new Date(T[i]+NT.tz*36e5).getUTCHours()}})};
   cloud=sky;renderAll(false);
  }catch(e){if(my!==wxSeq)return;wx={st:'off'};renderWx()}
 }
