@@ -1782,7 +1782,7 @@ const PHASE=a=>a<1.5||a>28?'그믐·삭':a<6.5?'초승달':a<8.5?'상현달':a<1
 function renderTonight(){
  const p=P(),[Y,M,D]=p.date.split('-').map(Number),w=NT.win,tw=NT.tw;
  $('#tt').textContent=`${p.date}(${'일월화수목금토'[new Date(Date.UTC(Y,M-1,D)).getUTCDay()]})`;
- $('#ctxt').textContent=`${placeName()} · ${$('#eq').selectedOptions[0].text}`;
+ $('#ctxt').textContent=placeName();
  $('#moon').innerHTML=moonSVG(44);
  const lv=[['a','천문박명'],['n','항해박명'],['c','시민박명']].find(([k])=>tw[k+'E']!=null&&tw[k+'M']!=null);
  $('#darkl').textContent=lv?lv[1]:'박명';
@@ -1828,14 +1828,15 @@ function renderWx(){
   $('#wxbody').innerHTML=wx.st==='off'&&SAMPLE?`<button type="button" class="tbtn" id="aiwx" style="margin-top:12px">Claude에게 예보 찾아 달라고 하기</button>`:wx.st==='asking'?'<p class="mute" style="font-size:14px;margin-top:10px">웹에서 예보를 찾고 있어요…</p>':'';
  }
 }
-let wxSeq=0;
+let wxSeq=0,wxAt=0;
 async function loadWx(){
+ wxAt=Date.now();
  const p=P(),my=++wxSeq,[Y,M,D]=p.date.split('-').map(Number),t=new Date(),days=(Date.UTC(Y,M-1,D)-Date.UTC(t.getFullYear(),t.getMonth(),t.getDate()))/864e5;
  if(days<0||days>14){wx={st:'far'};renderWx();return}
  wx={st:'loading'};renderWx();
  const kr=p.lat>32&&p.lat<39.5&&p.lon>124&&p.lon<132.5;
  const url=m=>`https://api.open-meteo.com/v1/forecast?latitude=${p.lat.toFixed(3)}&longitude=${p.lon.toFixed(3)}&hourly=cloud_cover,precipitation,precipitation_probability,relative_humidity_2m,wind_speed_10m&wind_speed_unit=ms&timezone=auto&forecast_days=${m?10:16}${m?'&models='+m:''}`;
- const get=async m=>{const r=await fetch(url(m));if(!r.ok)throw 0;const j=await r.json();if(!j.hourly||!j.hourly.cloud_cover||!j.hourly.cloud_cover.some(x=>x!=null))throw 0;return j};
+ const get=async m=>{const r=await fetch(url(m),{cache:'no-store'});if(!r.ok)throw 0;const j=await r.json();if(!j.hourly||!j.hourly.cloud_cover||!j.hourly.cloud_cover.some(x=>x!=null))throw 0;return j};
  try{
   let j;if(kr&&days<=9){try{j=await get('kma_seamless')}catch(e){j=null}}if(!j)j=await get('');if(my!==wxSeq)return;
   const off=(j.utc_offset_seconds||0)*1000,h=j.hourly;
@@ -2117,7 +2118,8 @@ function locate(manual){
   if(!best||c.accuracy<best.accuracy){best=c;applyFix(c.latitude,c.longitude,manual,first);first=false}
   if(c.accuracy<=150){clearTimeout(tm);done()}
  },err=>{clearTimeout(tm);done();if(!best&&(manual||!S0.lat))toast(err.code===1?'위치 권한을 허용하면 자동으로 맞춰져요':'위치를 찾지 못했어요')},{enableHighAccuracy:true,maximumAge:0,timeout:12000})}
-document.addEventListener('visibilitychange',()=>{if(!document.hidden&&Date.now()-locAt>30*6e4)locate(false)});
+document.addEventListener('visibilitychange',()=>{if(document.hidden)return;if(Date.now()-locAt>30*6e4)locate(false);if(Date.now()-wxAt>20*6e4)loadWx()});
+setInterval(()=>{if(!document.hidden&&Date.now()-wxAt>60*6e4)loadWx()},5*6e4);
 try{localStorage.removeItem('astro-red')}catch(e){}
 let deferred=null;
 window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();deferred=e;$('#instg').classList.remove('hide')});
