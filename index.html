@@ -232,9 +232,6 @@ button.r:active{background:var(--s2)}
 .r.act{color:var(--blue);font-weight:500;justify-content:center}
 
 .toast{position:fixed;left:50%;bottom:calc(90px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);z-index:60;background:rgba(242,243,247,.95);color:#0a0c14;padding:10px 18px;border-radius:20px;font-size:15px;font-weight:500;white-space:nowrap}
-#redov{position:fixed;inset:0;background:#f00;mix-blend-mode:multiply;pointer-events:none;z-index:99;display:none}
-html.red #redov{display:block}
-html.red body{filter:brightness(.8)}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
 
 /* ===== Liquid Glass ===== */
@@ -389,7 +386,6 @@ button.r:active{background:rgba(255,255,255,.06)}
 <header class="top" id="top"><div>
  <b class="mini" id="mini" aria-hidden="true"></b>
  <button class="icon" id="ctx" aria-haspopup="dialog" aria-label="관측 조건"><svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></button>
- <button class="icon" id="redbtn" aria-pressed="false" aria-label="야간 빨간 화면"><svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M20.5 14.6A8.5 8.5 0 0 1 9.4 3.5a8.5 8.5 0 1 0 11.1 11.1z"/></svg></button>
 </div></header>
 
 <main>
@@ -478,7 +474,6 @@ button.r:active{background:rgba(255,255,255,.06)}
  <div class="grp hide" id="instg" style="margin-top:22px"><button type="button" class="r act" id="inst">홈 화면에 설치</button></div>
  <p class="foot hide" id="ioshint">Safari 공유 버튼 → 홈 화면에 추가</p>
 </div>
-<div id="redov"></div>
 <svg id="lgdefs" width="0" height="0" style="position:absolute" aria-hidden="true"><defs></defs></svg>
 
 <script>
@@ -1814,14 +1809,14 @@ const WXI={
  cloud:'<path d="M7.2 19.5h10.3a4 4 0 0 0 .5-7.97A5.6 5.6 0 0 0 7.3 10.4 4.6 4.6 0 0 0 7.2 19.5z" fill="#cfd5e3"/>',
  rain:'<path d="M7.2 15.5h10.3a4 4 0 0 0 .5-7.97A5.6 5.6 0 0 0 7.3 6.4 4.6 4.6 0 0 0 7.2 15.5z" fill="#aeb6c8"/><g stroke="#8ab4ff" stroke-width="1.8" stroke-linecap="round"><path d="M9 18l-1 2.6M13 18l-1 2.6M17 18l-1 2.6"/></g>'};
 function wxIcon(b){const c=b.sun?'sun':'moon';let g;
- if(b.p>=50)g=WXI.rain;
- else if(b.v>=75)g=WXI.cloud;
- else if(b.v>=25)g=`<g transform="translate(-2.5 -3) scale(.82)">${WXI[c]}</g><g transform="translate(4 4) scale(.78)">${WXI.cloud.replace('#cfd5e3','#dfe3ee')}</g>`;
+ if(b.r)g=WXI.rain;
+ else if(b.v>=85)g=WXI.cloud;
+ else if(b.v>=55)g=`<g transform="translate(-2.5 -3) scale(.82)">${WXI[c]}</g><g transform="translate(4 4) scale(.78)">${WXI.cloud.replace('#cfd5e3','#dfe3ee')}</g>`;
  else g=WXI[c];
  return`<svg viewBox="0 0 24 24" width="30" height="30" aria-hidden="true">${g}</svg>`}
 function renderWx(){
  if(wx.st==='ok'){
-  $('#wxs').textContent=cloud>=0?CLN[cloud]:wx.sky;$('#wxa').textContent=`평균 ${Math.round(wx.cc)}%`;
+  $('#wxs').textContent=wx.sky;$('#wxa').textContent=`평균 ${Math.round(wx.cc)}%`;
   $('#wxbody').innerHTML=`<div class="hrs">${wx.bars.map(b=>`<div class="${b.dk?'':'tw'}"><span class="num">${b.h}시</span>${wxIcon(b)}<b class="num">${b.p>=30?`<em>${b.p}%</em>`:b.v+'%'}</b></div>`).join('')}</div>`;
  }else if(wx.st==='ai'){
   $('#wxs').textContent=cloud>=0?CLN[cloud]:wx.sky;$('#wxa').textContent=wx.cc!=null?`평균 ${Math.round(wx.cc)}%`:'';
@@ -1838,21 +1833,23 @@ async function loadWx(){
  const p=P(),my=++wxSeq,[Y,M,D]=p.date.split('-').map(Number),t=new Date(),days=(Date.UTC(Y,M-1,D)-Date.UTC(t.getFullYear(),t.getMonth(),t.getDate()))/864e5;
  if(days<0||days>14){wx={st:'far'};renderWx();return}
  wx={st:'loading'};renderWx();
- const url=`https://api.open-meteo.com/v1/forecast?latitude=${p.lat.toFixed(3)}&longitude=${p.lon.toFixed(3)}&hourly=cloud_cover,precipitation_probability,relative_humidity_2m,wind_speed_10m&wind_speed_unit=ms&timezone=auto&forecast_days=16`;
+ const kr=p.lat>32&&p.lat<39.5&&p.lon>124&&p.lon<132.5;
+ const url=m=>`https://api.open-meteo.com/v1/forecast?latitude=${p.lat.toFixed(3)}&longitude=${p.lon.toFixed(3)}&hourly=cloud_cover,precipitation,precipitation_probability,relative_humidity_2m,wind_speed_10m&wind_speed_unit=ms&timezone=auto&forecast_days=${m?10:16}${m?'&models='+m:''}`;
+ const get=async m=>{const r=await fetch(url(m));if(!r.ok)throw 0;const j=await r.json();if(!j.hourly||!j.hourly.cloud_cover||!j.hourly.cloud_cover.some(x=>x!=null))throw 0;return j};
  try{
-  const res=await fetch(url);if(!res.ok)throw 0;const j=await res.json();if(my!==wxSeq)return;
+  let j;if(kr&&days<=9){try{j=await get('kma_seamless')}catch(e){j=null}}if(!j)j=await get('');if(my!==wxSeq)return;
   const off=(j.utc_offset_seconds||0)*1000,h=j.hourly;
   const T=h.time.map(x=>{const [d,hm]=x.split('T'),[a,b,c]=d.split('-').map(Number),[hh,mm]=hm.split(':').map(Number);return Date.UTC(a,b-1,c,hh,mm)-off});
   const s0=NT.tw.setE!=null?tAt(NT.tw.setE):NT.t0+5*36e5,s1=NT.tw.setM!=null?tAt(NT.tw.setM):NT.t0+19*36e5;
   const w0=NT.win?NT.T[NT.win[0]]:s0,w1=NT.win?NT.T[NT.win[1]]:s1;
   const idx=T.map((v,i)=>i).filter(i=>T[i]>=s0-18e5&&T[i]<=s1);
-  if(!idx.length)throw 0;
+  if(!idx.length||!idx.some(i=>h.cloud_cover[i]!=null))throw 0;
   const dk=idx.filter(i=>T[i]>=w0-18e5&&T[i]<=w1+18e5),use=dk.length?dk:idx;
   const vals=k=>use.map(i=>h[k][i]).filter(x=>x!=null),avg=k=>{const v=vals(k);return v.length?v.reduce((a,b)=>a+b,0)/v.length:null},mx=k=>{const v=vals(k);return v.length?Math.max(...v):null};
   const cc=avg('cloud_cover')??0,pp=mx('precipitation_probability'),rh=avg('relative_humidity_2m'),ws=mx('wind_speed_10m');
-  const sky=cc<20?0:cc<45?1:cc<75?2:3;
+  const sky=cc<20?0:cc<45?1:cc<75?2:3,lab=cc<55?'맑음':cc<85?'구름많음':'흐림';
   const note=[pp!=null&&pp>=40?`비 확률 ${Math.round(pp)}%`:'',rh!=null&&rh>=85?'이슬 주의':'',ws!=null&&ws>=7?`바람 ${Math.round(ws)}m/s`:''].filter(Boolean).join(' · ');
-  wx={st:'ok',cc,sky:CLN[sky],note,bars:idx.map(i=>{const k=Math.max(0,Math.min(NT.n,Math.round((T[i]-NT.t0)/NT.dt)));return{v:Math.round(h.cloud_cover[i]??0),p:Math.round(h.precipitation_probability?.[i]??0),sun:NT.S[k]>-0.8,dk:dk.includes(i),h:new Date(T[i]+NT.tz*36e5).getUTCHours()}})};
+  wx={st:'ok',cc,sky:lab,note,bars:idx.map(i=>{const k=Math.max(0,Math.min(NT.n,Math.round((T[i]-NT.t0)/NT.dt))),pr=h.precipitation_probability?.[i],mm=h.precipitation?.[i]??0;return{v:Math.round(h.cloud_cover[i]??0),p:Math.round(pr??0),r:mm>=0.1||(pr??0)>=60,sun:NT.S[k]>-0.8,dk:dk.includes(i),h:new Date(T[i]+NT.tz*36e5).getUTCHours()}})};
   cloud=sky;renderAll(false);
  }catch(e){if(my!==wxSeq)return;wx={st:'off'};renderWx()}
 }
@@ -2076,7 +2073,7 @@ function refract(el){if(!REFRACT||!el)return;const b=el.getBoundingClientRect(),
   [['r','1 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 1 0',sc],['g','0 0 0 0 0 0 1 0 0 0 0 0 0 0 0 0 0 0 1 0',sc*.92],['bl','0 0 0 0 0 0 0 0 0 0 0 0 1 0 0 0 0 0 1 0',sc*.84]].map(([n,m,k])=>`<feDisplacementMap in="b" in2="m" scale="${k.toFixed(1)}" xChannelSelector="R" yChannelSelector="G" result="d${n}"/><feColorMatrix in="d${n}" type="matrix" values="${m}" result="c${n}"/>`).join('')+
   `<feBlend in="cr" in2="cg" mode="screen" result="rg"/><feBlend in="rg" in2="cbl" mode="screen"/>`;
  el.style.backdropFilter=el.style.webkitBackdropFilter=`url(#${id}) saturate(190%) brightness(1.08)`}
-if(REFRACT){const els=['.tabs','#ctx','#redbtn','#prevd','#nextd'].map(q=>$(q));const ro=new ResizeObserver(en=>en.forEach(x=>refract(x.target)));els.forEach(e=>e&&ro.observe(e))}
+if(REFRACT){const els=['.tabs','#ctx','#prevd','#nextd'].map(q=>$(q));const ro=new ResizeObserver(en=>en.forEach(x=>refract(x.target)));els.forEach(e=>e&&ro.observe(e))}
 window.addEventListener('hashchange',showTab);
 const sheet=on=>{const S=$('#sheet');S.style.transform='';S.style.transition='';S.hidden=!on;$('#scrim').hidden=!on;$('#scrim').style.opacity='';document.body.style.overflow=on?'hidden':'';if(on)setTimeout(()=>S.focus({preventScroll:true}),60)};
 $('#ctx').addEventListener('click',()=>sheet(true));$('#locb').addEventListener('click',()=>sheet(true));$('#scrim').addEventListener('click',()=>sheet(false));
@@ -2121,9 +2118,7 @@ function locate(manual){
   if(c.accuracy<=150){clearTimeout(tm);done()}
  },err=>{clearTimeout(tm);done();if(!best&&(manual||!S0.lat))toast(err.code===1?'위치 권한을 허용하면 자동으로 맞춰져요':'위치를 찾지 못했어요')},{enableHighAccuracy:true,maximumAge:0,timeout:12000})}
 document.addEventListener('visibilitychange',()=>{if(!document.hidden&&Date.now()-locAt>30*6e4)locate(false)});
-const setRed=on=>{document.documentElement.classList.toggle('red',on);$('#redbtn').setAttribute('aria-pressed',String(on));$('meta[name=theme-color]').content=on?'#000000':'#0a0c14';try{localStorage.setItem('astro-red',on?'1':'')}catch(e){}};
-$('#redbtn').addEventListener('click',()=>setRed(!document.documentElement.classList.contains('red')));
-try{if(localStorage.getItem('astro-red'))setRed(true)}catch(e){}
+try{localStorage.removeItem('astro-red')}catch(e){}
 let deferred=null;
 window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();deferred=e;$('#instg').classList.remove('hide')});
 $('#inst').addEventListener('click',async()=>{if(!deferred)return;deferred.prompt();await deferred.userChoice;deferred=null;$('#instg').classList.add('hide')});
