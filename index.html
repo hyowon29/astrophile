@@ -355,7 +355,7 @@ button.r:active{background:rgba(255,255,255,.06)}
 .loc{display:inline-flex;align-items:center;gap:5px;margin:-12px 0 16px 2px;font-size:15px;font-weight:500;color:var(--ink2);min-height:32px}
 .loc svg{opacity:.8}
 .sheet:focus{outline:none}
-#tt{font-size:clamp(22px,7.2vw,32px);white-space:nowrap;font-variant-numeric:tabular-nums;letter-spacing:-.02em}
+#tt,.ttl h1{font-size:clamp(18px,6vw,28px);white-space:nowrap;font-variant-numeric:tabular-nums;letter-spacing:-.02em}
 #splash{position:fixed;inset:0;z-index:200;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:20px;background:#060914;transition:opacity .45s ease,visibility .45s}
 #splash>svg:first-child{width:108px;height:108px;border-radius:25px;box-shadow:0 0 0 .5px rgba(255,255,255,.14),0 18px 50px rgba(40,70,200,.25)}
 #splash .wm{display:block;opacity:.92}
@@ -413,7 +413,7 @@ button.r:active{background:rgba(255,255,255,.06)}
 </section>
 
 <section class="view" id="v-search" hidden>
- <div class="ttl"><h1>찾기</h1></div>
+ <div class="ttl"><h1>검색</h1></div>
  <label class="sbox"><svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5" fill="none" stroke="currentColor" stroke-width="2.2"/><path d="M15.5 15.5L20 20" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg><input id="q" type="search" placeholder="검색" autocomplete="off" enterkeyhint="search" aria-label="천체 검색"></label>
  <div class="grp hide" id="sug"></div>
  <div id="sbody">
@@ -444,7 +444,7 @@ button.r:active{background:rgba(255,255,255,.06)}
 <nav class="tabs" aria-label="화면"><div>
  <i class="tabind" id="ind" aria-hidden="true"></i>
  <a href="#tonight" data-tab="tonight"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M20.5 14.6A8.5 8.5 0 0 1 9.4 3.5a8.5 8.5 0 1 0 11.1 11.1z"/></svg>메인</a>
- <a href="#search" data-tab="search"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5" fill="none" stroke="currentColor" stroke-width="2.2"/><path d="M15.5 15.5L20 20" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg>찾기</a>
+ <a href="#search" data-tab="search"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5" fill="none" stroke="currentColor" stroke-width="2.2"/><path d="M15.5 15.5L20 20" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg>검색</a>
  <a href="#recs" data-tab="recs"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2.5l2.7 6.3 6.8.6-5.2 4.5 1.6 6.6L12 17l-5.9 3.5 1.6-6.6-5.2-4.5 6.8-.6z"/></svg>추천</a>
  <a href="#log" data-tab="log"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="3.5" width="16" height="17" rx="3" fill="none" stroke="currentColor" stroke-width="2"/><path d="M8.5 12l2.5 2.5 4.5-5" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>기록</a>
 </div></nav>
@@ -1771,17 +1771,19 @@ function glyph(t){
  return`<span class="gl"><svg viewBox="0 0 24 24" aria-hidden="true">${g[t]||g.ST}</svg></span>`}
 const CHEV='<svg class="chev" width="8" height="14" viewBox="0 0 8 14" aria-hidden="true"><path d="M1 1l6 6-6 6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>';
 function moonSVG(r){const k=NT.illum,wax=NT.age<14.77,tx=r*(1-2*k);
- return`<circle r="${r}" fill="#262a3d"/><path d="M0,-${r} A${r},${r} 0 0 ${wax?1:0} 0,${r} A${Math.abs(tx).toFixed(2)},${r} 0 0 ${(tx>0)===wax?0:1} 0,-${r}" fill="#efe7cf"/>`}
+ return`<circle r="${r}" fill="#262a3d"/><path transform="rotate(${(NT.mrot||0).toFixed(1)})" d="M0,-${r} A${r},${r} 0 0 ${wax?1:0} 0,${r} A${Math.abs(tx).toFixed(2)},${r} 0 0 ${(tx>0)===wax?0:1} 0,-${r}" fill="#efe7cf"/>`}
 const lerp=(a,b,t)=>a.map((v,i)=>Math.round(v+(b[i]-v)*t));
 const SKY=[[6,[91,120,199]],[-0.8,[70,96,170]],[-6,[44,62,128]],[-12,[24,33,82]],[-18,[11,15,40]],[-30,[4,5,14]]];
 function skyCol(a){if(a>=SKY[0][0])return`rgb(${SKY[0][1]})`;for(let i=0;i<SKY.length-1;i++){const [h1,c1]=SKY[i],[h2,c2]=SKY[i+1];if(a<=h1&&a>=h2)return`rgb(${lerp(c1,c2,(h1-a)/(h1-h2))})`}return`rgb(${SKY[SKY.length-1][1]})`}
 function span(){const tw=NT.tw,pd=Math.round(45/NT.step);return[Math.max(0,Math.floor(tw.setE??0)-pd),Math.min(NT.n,Math.ceil(tw.setM??NT.n)+pd)]}
-const PHASE=a=>a<1.5||a>28?'그믐·삭':a<6.5?'초승달':a<8.5?'상현달':a<13.8?'차오르는 달':a<15.8?'보름달':a<21?'기우는 달':a<23.2?'하현달':'그믐달';
+/* 삭·상현·망·하현은 그 순간이 그날 밤 자정 ±12시간 안에 있을 때만 (달은 하루에 약 12° 움직임) */
+const PHASE=a=>{const E=a/29.53*360;if(Math.abs(NT.qh)<=12)return['그믐·삭','상현달','보름달','하현달'][NT.qn];
+ return E<90?'초승달':E<180?'차오르는 달':E<270?'기우는 달':'그믐달'};
 
 /* ---------- 오늘 밤 ---------- */
 function renderTonight(){
  const p=P(),[Y,M,D]=p.date.split('-').map(Number),w=NT.win,tw=NT.tw;
- $('#tt').textContent=`${p.date}(${'일월화수목금토'[new Date(Date.UTC(Y,M-1,D)).getUTCDay()]})`;
+ $('#tt').textContent=`${Y}년 ${M}월 ${D}일(${'일월화수목금토'[new Date(Date.UTC(Y,M-1,D)).getUTCDay()]})`;
  $('#ctxt').textContent=placeName();
  $('#moon').innerHTML=moonSVG(44);
  const lv=[['a','천문박명'],['n','항해박명'],['c','시민박명']].find(([k])=>tw[k+'E']!=null&&tw[k+'M']!=null);
@@ -1894,9 +1896,9 @@ function renderSearch(){
  sug.classList.add('hide');$('#sbody').classList.remove('hide');
  $('#shome').classList.toggle('hide',sv!=='home');$('#scat').classList.toggle('hide',sv!=='cat');$('#sobj').classList.toggle('hide',sv!=='obj');
  if(!CATS.some(x=>x[0]===scat))scat='pl';
- if(sv==='obj'){$('#back').innerHTML=BACK+(sback==='cat'?CATS.find(x=>x[0]===scat)[1]:'찾기');renderDetail();return}
+ if(sv==='obj'){$('#back').innerHTML=BACK+(sback==='cat'?CATS.find(x=>x[0]===scat)[1]:'검색');renderDetail();return}
  if(sv==='home'){$('#cats').innerHTML=CATS.map(([k,l,t])=>{const n=ALL.filter(o=>inCat(o,k)&&EV[o.id].lv>=2).length;return`<button type="button" class="cat" data-cat="${k}">${glyph(t)}<b>${l}</b><span class="c">${n?`오늘 ${n}개 보여요`:'오늘은 쉬어요'}</span></button>`}).join('');return}
- $('#scat .back').innerHTML=BACK+'찾기';$('#scatt').textContent=CATS.find(x=>x[0]===scat)[1];
+ $('#scat .back').innerHTML=BACK+'검색';$('#scatt').textContent=CATS.find(x=>x[0]===scat)[1];
  const all=ALL.filter(o=>inCat(o,scat)).map(o=>EV[o.id]),srt=scat==='M'?(a,b)=>mnum(a.o)-mnum(b.o):(a,b)=>b.score-a.score;
  const ok=all.filter(r=>r.lv>=2).sort(srt),no=all.filter(r=>r.lv<2).sort(srt),N=smore?no.length:0;
  $('#slist').innerHTML=(ok.length?`<div class="shd">오늘 밤 보여요<i>${ok.length}</i></div><div class="grp">${ok.map(srow).join('')}</div>`:`<div class="shd">오늘 밤엔 잘 안 보여요</div>`)+
@@ -2015,6 +2017,15 @@ const toast=m=>{document.querySelectorAll('.toast').forEach(t=>t.remove());const
 function compute(){const p=P();NT=night(p.date,p.lat,p.lon,p.tz,5,true);
  const mid=Math.round(NT.n/2),m=NT.MP[mid],s=sunPos(NT.T[mid]);
  const el=Math.acos(cs(m.beta)*cs(m.lam-s.lam))*DG;NT.illum=(1-Math.cos(el*R))/2;NT.age=norm(m.lam-s.lam)/360*29.53;
+ {const j=Math.min(NT.n,mid+12),E0=norm(m.lam-s.lam),E1=norm(NT.MP[j].lam-sunPos(NT.T[j]).lam),rate=(((E1-E0)%360+540)%360-180)/((NT.T[j]-NT.T[mid])/36e5)||0.5;
+  const q=Math.round(E0/90)*90;NT.qh=(E0-q)/rate;NT.qn=(q/90)%4}
+ /* 실제 하늘에서 보이는 달의 기울기: 밤 중 달이 가장 높을 때 기준 */
+ {let k=-1;for(let i=0;i<=NT.n;i++)if(NT.S[i]<-0.8&&(k<0||NT.MA[i]>NT.MA[k]))k=i;if(k<0||NT.MA[k]<0){k=0;for(let i=0;i<=NT.n;i++)if(NT.MA[i]>NT.MA[k])k=i}
+  const mm=NT.MP[k],ss=sunPos(NT.T[k]),da=(ss.ra-mm.ra)*R,d0=ss.dec*R,d=mm.dec*R,H=(NT.L[k]-mm.ra)*R,ph=p.lat*R;
+  const chi=Math.atan2(Math.cos(d0)*Math.sin(da),Math.sin(d0)*Math.cos(d)-Math.cos(d0)*Math.sin(d)*Math.cos(da));
+  const q=Math.atan2(Math.sin(H),Math.tan(ph)*Math.cos(d)-Math.sin(d)*Math.cos(H));
+  const z=chi-q,vx=-Math.sin(z),vy=-Math.cos(z),base=NT.age<14.77?0:180;
+  NT.mrot=Math.atan2(vy,vx)*DG-base}
  EV={};ALL.forEach(o=>{EV[o.id]=evaluate(o,NT,p)})}
 function renderAll(full=true){if(full)compute();renderTonight();renderSearch();renderRecs();renderLog()}
 let wt=0;const changed=()=>{saveSet();cloud=-1;renderAll();clearTimeout(wt);wt=setTimeout(loadWx,400)};
