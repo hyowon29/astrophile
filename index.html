@@ -365,7 +365,7 @@ button.r:active{background:rgba(255,255,255,.06)}
 
 
 /* 하늘 밝기 띠: 상자 없이 배경에 스며들게 */
-.bandbar{border-radius:0!important;box-shadow:none!important;height:40px;-webkit-mask-image:linear-gradient(180deg,transparent,#000 70%);mask-image:linear-gradient(180deg,transparent,#000 70%)}
+.bandbar{border-radius:0!important;box-shadow:none!important;height:40px;-webkit-mask-image:linear-gradient(180deg,transparent,#000 70%),linear-gradient(90deg,transparent,#000 4%,#000 96%,transparent);-webkit-mask-composite:source-in;mask-image:linear-gradient(180deg,transparent,#000 70%),linear-gradient(90deg,transparent,#000 4%,#000 96%,transparent);mask-composite:intersect}
 .wxtop .tmp{font-size:15px;color:var(--ink2)}.wxtop .tmp b{font-size:22px;color:var(--ink);font-weight:600;margin-right:6px}
 </style>
 </head>
