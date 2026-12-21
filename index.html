@@ -89,16 +89,18 @@ button.r:active{background:var(--s2)}
 .tw .dk{color:var(--blue);font-weight:600}
 
 .wx{padding:16px}
-.osc{display:flex;align-items:center;gap:16px;padding:16px}
-.osc .oring{flex:0 0 auto;position:relative;width:76px;height:76px}
-.osc .oring svg{width:76px;height:76px;transform:rotate(-90deg)}
-.osc .oring b{position:absolute;inset:0;display:grid;place-items:center;font-size:26px;font-weight:700;letter-spacing:-.02em;font-variant-numeric:tabular-nums}
-.osc .oi{min-width:0;flex:1}
-.osc .ol{font-size:20px;font-weight:700}
-.osc .ol small{margin-left:6px;font-size:13px;font-weight:500;color:var(--ink3)}
-.osc ul{list-style:none;margin:6px 0 0;padding:0;font-size:14px;line-height:1.5;color:var(--ink2)}
-.osc li{display:flex;align-items:baseline}
-.osc li::before{content:"";flex:0 0 auto;display:inline-block;width:6px;height:6px;border-radius:3px;margin:0 8px 1px 0;transform:translateY(-2px);background:var(--d,#8fc0ff)}
+.duo{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.duo>.grp{margin:0;min-height:176px;padding:14px 14px 16px;display:flex;flex-direction:column;align-items:center;text-align:center}
+.duo .cap{align-self:flex-start;font-size:13px;font-weight:600;color:var(--ink3)}
+.osc .oring{position:relative;width:88px;height:88px;margin:10px 0 8px}
+.osc .oring svg{width:88px;height:88px;transform:rotate(-90deg)}
+.osc .oring b{position:absolute;inset:0;display:grid;place-items:center;font-size:28px;font-weight:700;letter-spacing:-.02em;font-variant-numeric:tabular-nums}
+.osc .ol{font-size:19px;font-weight:700}
+.pick{color:var(--ink);font:inherit}
+.pick .gl{width:56px;height:56px;border-radius:17px;margin:12px 0 10px}
+.pick .gl svg{width:40px;height:40px}
+.pick b{font-size:17px;font-weight:700;line-height:1.25;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.pick small{margin-top:4px;font-size:13px;color:var(--ink2);font-variant-numeric:tabular-nums}
 .wxtop{display:flex;align-items:baseline;justify-content:space-between;gap:10px}
 .wxtop b{font-size:22px;font-weight:700}
 .hrs{display:flex;gap:4px;overflow-x:auto;scrollbar-width:none;margin:12px -16px -4px;padding:0 12px 4px;-webkit-mask-image:linear-gradient(90deg,transparent,#000 14px,#000 calc(100% - 14px),transparent);mask-image:linear-gradient(90deg,transparent,#000 14px,#000 calc(100% - 14px),transparent)}
@@ -285,9 +287,9 @@ h1{font-size:34px}
 .tabs>div{position:relative;padding:6px}
 .tabs a{height:56px;position:relative;z-index:1;transition:color .3s}
 .tabs a[aria-current=page]{color:var(--ink)}
-.tabs a[aria-current=page] svg{transform:scale(1.08)}
+.tabs a[aria-current=page] svg{transform:none}
 .tabs svg{transition:transform .45s var(--spring)}
-.tabind{position:absolute;top:6px;bottom:6px;left:6px;width:calc((100% - 12px)/5);border-radius:28px;background:linear-gradient(180deg,rgba(255,255,255,.2),rgba(255,255,255,.07));box-shadow:inset 0 1px 0 rgba(255,255,255,.35),inset 0 -1px 0 rgba(255,255,255,.06),0 4px 14px rgba(0,0,0,.25);transition:transform .55s var(--spring)}
+.tabind{position:absolute;top:6px;bottom:6px;left:6px;width:calc((100% - 12px)/5 + 16px);margin-left:-8px;border-radius:28px;background:linear-gradient(180deg,rgba(255,255,255,.2),rgba(255,255,255,.07));box-shadow:inset 0 1px 0 rgba(255,255,255,.35),inset 0 -1px 0 rgba(255,255,255,.06),0 4px 14px rgba(0,0,0,.25);transition:transform .55s var(--spring)}
 
 /* 시트 */
 .scrim{transition:opacity .3s;opacity:1}
@@ -326,7 +328,7 @@ button.r:active{background:rgba(255,255,255,.06)}
 .tabs>div{touch-action:none}
 .tabs a{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
 .tabs a,.tabs a[aria-current=page]{color:#fff}
-.tabs a[aria-current=page] svg{transform:scale(1.12)}
+.tabs a[aria-current=page] svg{transform:none}
 .tabind{--tx:0px;--sx:1;--sy:1;border-radius:30px;background:linear-gradient(180deg,rgba(255,255,255,.14),rgba(255,255,255,.04));-webkit-backdrop-filter:none;backdrop-filter:none;
  box-shadow:inset 0 0 0 .5px rgba(255,255,255,.25),inset 1.5px 1.5px 1px -1px rgba(255,255,255,.8),inset -1.5px -1.5px 1px -1px rgba(255,255,255,.4),inset 0 0 14px rgba(255,255,255,.08),0 6px 16px rgba(0,0,0,.3);
  transform:translateX(var(--tx)) scale(var(--sx),var(--sy));transition:transform .6s cubic-bezier(.3,1.5,.5,1)}
@@ -399,6 +401,8 @@ button.r:active{background:rgba(255,255,255,.06)}
 .skypop button{color:var(--blue);font-weight:500;padding:4px 6px}
 #skyfull{position:fixed;inset:0;z-index:150;background:#05070f}
 #skyfull.intab{z-index:19}
+body.skytab .top,body.skytab .top>div{pointer-events:none}
+body.skytab .top button{pointer-events:auto}
 #skyfull.intab #fsx{visibility:hidden}
 #skyfull.intab .fsbot{bottom:calc(env(safe-area-inset-bottom,0px) + 92px)}
 #skyfull.intab .fstop{padding-top:calc(env(safe-area-inset-top,0px) + 12px)}
@@ -406,9 +410,9 @@ button.r:active{background:rgba(255,255,255,.06)}
 .fstop{position:absolute;left:0;right:0;top:0;padding:calc(env(safe-area-inset-top,0px) + 8px) 12px 0;display:flex;align-items:center;justify-content:space-between;pointer-events:none}
 .fstop>*{pointer-events:auto}.fstop span{font-size:15px;font-weight:600;color:rgba(242,243,247,.85)}
 #fsg.on{color:#ff8a7a;background:rgba(255,138,122,.18)}
-.fsbot{position:absolute;left:16px;right:16px;bottom:calc(env(safe-area-inset-bottom,0px) + 16px);display:flex;align-items:center;gap:12px;padding:8px 8px 8px 16px;border-radius:22px;background:rgba(20,23,36,.7);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px)}
+.fsbot{position:absolute;left:16px;right:16px;bottom:calc(env(safe-area-inset-bottom,0px) + 16px);display:flex;align-items:center;gap:12px;padding:8px 8px 8px 16px;border-radius:22px;background:transparent}
 .fsbot input{flex:1;accent-color:#ff8a7a}
-.fsbot button{font-size:14px;font-weight:600;padding:6px 12px;border-radius:14px;background:rgba(255,255,255,.12)}
+.fsbot button{font-size:14px;font-weight:600;padding:6px 12px;border-radius:14px;background:rgba(255,255,255,.1);box-shadow:inset 0 0 0 .5px rgba(255,255,255,.25)}
 #fspop{top:calc(env(safe-area-inset-top,0px) + 64px)}
 
 /* 검색 첫 화면: 한 화면에 꽉 차게 (스크롤 없음) */
@@ -547,8 +551,8 @@ button.r.ev{text-align:left}
   <div id="wxbody"></div>
  </div>
 
- <h2>관측 지수</h2>
- <div class="grp osc" id="osc"></div>
+ <h2>오늘 밤</h2>
+ <div class="duo"><div class="grp osc" id="osc"></div><button type="button" class="grp pick" id="pick"></button></div>
 
  <div class="skycard hide"><canvas id="skyc" aria-label="하늘 지도"></canvas><span class="skyt num" id="skyt"></span><button type="button" class="skyexp" id="skyexp" aria-label="크게 보기"><svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path d="M14 4h6v6M10 20H4v-6M20 4l-7 7M4 20l7-7" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></button><div class="skypop" id="skypop" hidden></div></div>
 </section>
@@ -3210,6 +3214,7 @@ function fsOpen(){const d=$('#skyfull');d.hidden=false;FS.on=true;document.body.
  /* iOS는 누를 때 권한을 물어야 함 */
  const O=window.DeviceOrientationEvent;if(O&&typeof O.requestPermission==='function'){O.requestPermission().then(st=>{if(st==='granted')gyroOn()}).catch(()=>{})}else if(O&&matchMedia('(pointer:coarse)').matches)gyroOn()}
 function fsClose(){$('#skyfull').hidden=true;$('#skyfull').classList.remove('intab');FS.on=false;document.body.style.overflow='';gyroOff();skyCam.yaw=bigCam.yaw;renderSky()}
+function gyroAsk(){const O=window.DeviceOrientationEvent;if(!O||typeof O.requestPermission!=='function'||FS.perm)return;try{O.requestPermission().then(st=>{FS.perm=st;if(st==='granted'&&FS.on&&!FS.gyro)gyroOn()}).catch(()=>{})}catch(_){}}
 function gyroBtn(){$('#fsg').setAttribute('aria-pressed',String(FS.gyro));$('#fsg').classList.toggle('on',FS.gyro)}
 function gyroOn(){if(FS.gyro)return;FS.gyro=true;FS.got=false;FS.off=null;FS.tf=null;FS.f=bigCam.f.slice();FS.u=bigCam.u.slice();if(fsPan)fsPan.stop();gyroBtn();
  const ev='ondeviceorientationabsolute' in window?'deviceorientationabsolute':'deviceorientation';FS.ev=ev;addEventListener(ev,onOri);
@@ -3245,7 +3250,8 @@ let fsPan=null;
  addEventListener('resize',()=>FS.on&&fsDraw());
  $('#skyexp').addEventListener('click',fsOpen);
  $('#fsx').addEventListener('click',fsClose);
- $('#fsg').addEventListener('click',()=>{if(FS.gyro){gyroOff();return}const O=window.DeviceOrientationEvent;if(O&&typeof O.requestPermission==='function')O.requestPermission().then(st=>{if(st==='granted')gyroOn();else toast('설정에서 동작 및 방향 접근을 허용해 주세요')}).catch(()=>toast('방향 센서를 쓸 수 없어요'));else gyroOn()});
+ $('#fsg').addEventListener('click',()=>{if(FS.gyro){gyroOff();return}FS.perm=null;const O=window.DeviceOrientationEvent;if(O&&typeof O.requestPermission==='function')O.requestPermission().then(st=>{if(st==='granted')gyroOn();else toast('설정에서 동작 및 방향 접근을 허용해 주세요')}).catch(()=>toast('방향 센서를 쓸 수 없어요'));else gyroOn()});
+ $('#skyf').addEventListener('pointerup',()=>{if(FS.on&&!FS.gyro&&!FS.perm)gyroAsk()});
  $('#fsr').addEventListener('input',e=>{skyLive=false;skyAt(+e.target.value);fsDraw()});
  $('#fsnow').addEventListener('click',()=>{skyLive=true;skyAt(Date.now());fsSlider();fsDraw()});
  setInterval(()=>{if(FS.on&&skyLive&&!document.hidden&&P().date===today()){skyAt(Date.now());fsSlider();fsDraw()}},30000);
@@ -3293,18 +3299,18 @@ function renderScore(){const box=$('#osc');if(!box||!NT)return;
  for(let i=0;i<=n;i++){if(S[i]<-18)dk++;if(S[i]<-12){nt++;if(MA[i]>0)mu++;
    if(i>0&&S[i-1]<-12){if(MA[i-1]>0&&MA[i]<=0&&set==null)set=NT.T[i];if(MA[i-1]<=0&&MA[i]>0&&rise==null)rise=NT.T[i]}}}
  const dh=dk*dth,mf=nt?mu/nt:0,il=NT.illum;
- let cc=null,pp=null;if(wx.st==='ok'){cc=wx.cc;pp=wx.pp}else if(wx.st==='ai'&&wx.cc!=null)cc=wx.cc;
- const fM=1-0.5*il*mf,fD=dh>0?Math.min(1,0.6+0.4*dh/6):(nt?0.45:0.25),fC=cc==null?1:Math.pow(1-cc/100,1.15),fR=pp!=null&&pp>=50?0.7:1;
- const sc=Math.max(0,Math.min(100,Math.round(100*fM*fD*fC*fR)));
- const lab=sc>=80?'아주 좋음':sc>=60?'좋음':sc>=40?'보통':sc>=20?'별로':'나쁨',col=sc>=80?'#7ee0a1':sc>=60?'#a8d67a':sc>=40?'#f2cc6b':sc>=20?'#f59f6b':'#f0727a';
+ let cc=null,pp=null,rh=null,ws=null;if(wx.st==='ok'){cc=wx.cc;pp=wx.pp;rh=wx.rh;ws=wx.ws}else if(wx.st==='ai'&&wx.cc!=null)cc=wx.cc;
+ const fM=1-0.5*il*mf,fD=dh>0?Math.min(1,0.6+0.4*dh/6):(nt?0.45:0.25),fC=cc==null?1:Math.pow(1-cc/100,1.15),fR=pp!=null&&pp>=50?0.7:pp!=null&&pp>=30?0.88:1,fH=rh!=null&&rh>=90?0.88:rh!=null&&rh>=80?0.95:1,fW=ws!=null&&ws>=9?0.85:ws!=null&&ws>=6?0.94:1;
+ const sc=Math.max(0,Math.min(100,Math.round(100*fM*fD*fC*fR*fH*fW)));
+ const lab=sc>=80?'매우 좋음':sc>=60?'좋음':sc>=40?'보통':sc>=20?'나쁨':'매우 나쁨',col=sc>=80?'#7ee0a1':sc>=60?'#a8d67a':sc>=40?'#f2cc6b':sc>=20?'#f59f6b':'#f0727a';
  const why=[];
- if(cc!=null)why.push([cc<20?'구름이 거의 없어요':cc<45?`구름 조금 (${Math.round(cc)}%)`:cc<75?`구름이 꽤 있어요 (${Math.round(cc)}%)`:`흐려요 (${Math.round(cc)}%)`,cc<45?'#7ee0a1':cc<75?'#f2cc6b':'#f0727a']);
- if(pp!=null&&pp>=40)why.push([`비 확률 ${Math.round(pp)}%`,'#f0727a']);
- const mc=il>0.5?'#f0727a':il>0.25?'#f2cc6b':'#a8d67a',pc=`달 밝기 ${Math.round(il*100)}% · `,mt=il<0.08||mf<0.05?['달빛 없는 밤','#7ee0a1']:mf>0.95?[pc+'밤새 떠 있어요',mc]:set!=null&&(rise==null||set<rise)?[pc+`${fmt(set)}에 져요`,mc]:rise!=null?[pc+`${fmt(rise)}에 떠요`,il>0.5?'#f2cc6b':'#a8d67a']:[`달 밝기 ${Math.round(il*100)}%`,mc];
+ if(cc!=null)why.push([cc<20?`구름 거의 없음 (${Math.round(cc)}%)`:cc<45?`구름 조금 (${Math.round(cc)}%)`:cc<75?`구름 많음 (${Math.round(cc)}%)`:`흐림 (${Math.round(cc)}%)`,cc<45?'#7ee0a1':cc<75?'#f2cc6b':'#f0727a']);
+ if(pp!=null&&pp>=30)why.push([`비 확률 ${Math.round(pp)}%`,pp>=50?'#f0727a':'#f2cc6b']);if(rh!=null&&rh>=80)why.push([`습도 높음 (${Math.round(rh)}%) · 이슬 주의`,'#f2cc6b']);if(ws!=null&&ws>=6)why.push([`바람 강함 (${Math.round(ws)}m/s)`,'#f2cc6b']);
+ const mc=il>0.5?'#f0727a':il>0.25?'#f2cc6b':'#a8d67a',pc=`달 밝기 ${Math.round(il*100)}% · `,mt=il<0.08||mf<0.05?['달빛 없음','#7ee0a1']:mf>0.95?[pc+'밤새 떠 있음',mc]:set!=null&&(rise==null||set<rise)?[pc+`월몰 ${fmt(set)}`,mc]:rise!=null?[pc+`월출 ${fmt(rise)}`,il>0.5?'#f2cc6b':'#a8d67a']:[`달 밝기 ${Math.round(il*100)}%`,mc];
  why.push(mt);
- why.push([dh>0?`완전히 어두운 시간 ${dh>=1?Math.round(dh*10)/10+'시간':Math.round(dh*60)+'분'}`:'완전히 어두워지지 않아요',dh>=5?'#7ee0a1':dh>0?'#f2cc6b':'#f0727a']);
+ why.push([dh>0?`완전한 어둠 ${dh>=1?Math.round(dh*10)/10+'시간':Math.round(dh*60)+'분'}`:'완전한 어둠 없음',dh>=5?'#7ee0a1':dh>0?'#f2cc6b':'#f0727a']);
  const C=2*Math.PI*32;
- box.innerHTML=`<div class="oring"><svg viewBox="0 0 76 76" aria-hidden="true"><circle cx="38" cy="38" r="32" fill="none" stroke="rgba(255,255,255,.1)" stroke-width="7"/><circle cx="38" cy="38" r="32" fill="none" stroke="${col}" stroke-width="7" stroke-linecap="round" stroke-dasharray="${(C*sc/100).toFixed(1)} ${C.toFixed(1)}"/></svg><b>${sc}</b></div><div class="oi"><div class="ol" style="color:${col}">${lab}${cc==null&&wx.st!=='loading'&&wx.st!=='asking'?'<small>날씨 빼고 계산</small>':''}</div><ul>${why.map(([t,c])=>`<li style="--d:${c}">${t}</li>`).join('')}</ul></div>`;
+ box.innerHTML=`<span class="cap">관측 지수</span><div class="oring"><svg viewBox="0 0 76 76" aria-hidden="true"><circle cx="38" cy="38" r="32" fill="none" stroke="rgba(255,255,255,.1)" stroke-width="6"/><circle cx="38" cy="38" r="32" fill="none" stroke="${col}" stroke-width="6" stroke-linecap="round" stroke-dasharray="${(C*sc/100).toFixed(1)} ${C.toFixed(1)}"/></svg><b>${sc}</b></div><div class="ol" style="color:${col}">${lab}</div>`;
  box.setAttribute('aria-label',`관측 지수 ${sc}점, ${lab}`)}
 function renderWx(){renderScore();
  if(wx.st==='ok'){
@@ -3342,7 +3348,7 @@ async function loadWx(){
   const cc=avg('cloud_cover')??0,tp=avg('temperature_2m'),ta=avg('apparent_temperature'),pp=mx('precipitation_probability'),rh=avg('relative_humidity_2m'),ws=mx('wind_speed_10m');
   const sky=cc<20?0:cc<45?1:cc<75?2:3,lab=cc<55?'맑음':cc<85?'구름많음':'흐림';
   const note=[pp!=null&&pp>=40?`비 확률 ${Math.round(pp)}%`:'',rh!=null&&rh>=85?'이슬 주의':'',ws!=null&&ws>=7?`바람 ${Math.round(ws)}m/s`:''].filter(Boolean).join(' · ');
-  wx={st:'ok',cc,tp,ta,pp,sky:lab,note,bars:idx.map(i=>{const k=Math.max(0,Math.min(NT.n,Math.round((T[i]-NT.t0)/NT.dt))),pr=h.precipitation_probability?.[i],mm=h.precipitation?.[i]??0;return{v:Math.round(h.cloud_cover[i]??0),p:Math.round(pr??0),r:mm>=0.1||(pr??0)>=60,sun:NT.S[k]>-0.8,dk:dk.includes(i),h:new Date(T[i]+NT.tz*36e5).getUTCHours()}})};
+  wx={st:'ok',cc,tp,ta,pp,rh,ws,sky:lab,note,bars:idx.map(i=>{const k=Math.max(0,Math.min(NT.n,Math.round((T[i]-NT.t0)/NT.dt))),pr=h.precipitation_probability?.[i],mm=h.precipitation?.[i]??0;return{v:Math.round(h.cloud_cover[i]??0),p:Math.round(pr??0),r:mm>=0.1||(pr??0)>=60,sun:NT.S[k]>-0.8,dk:dk.includes(i),h:new Date(T[i]+NT.tz*36e5).getUTCHours()}})};
   cloud=sky;renderAll(false);
  }catch(e){if(my!==wxSeq)return;wx={st:'off'};renderWx()}
 }
@@ -3608,8 +3614,11 @@ function renderRecs(){
  const list=ALL.map(o=>EV[o.id]).filter(r=>r.lv>=2&&(filt==='all'||GROUP[r.o.t]===filt)&&(!unseen||!logData[r.o.id])).sort((a,b)=>b.score-a.score).slice(0,25);
  {const w=$('#eq').selectedOptions[0].text,c=w.charCodeAt(w.length-1)-0xAC00,j=c>=0&&c<11172&&c%28&&c%28!==8?'으로':'로';$('#recsub').textContent=`${w}${j} 볼 때`}
  $('#recs').innerHTML=list.map((r,i)=>`<div class="r ind"><span class="rk">${i+1}</span>${glyph(r.o.t)}<button class="grow" data-open="${esc(r.o.id)}" style="text-align:left"><span class="t">${esc(nameOf(r.o))}</span><span class="d">${esc(when(r))}</span></button><button type="button" class="pa ${inPlan(r.o.id)?'on':''}" data-plan="${esc(r.o.id)}" aria-label="오늘 계획에 담기">${inPlan(r.o.id)?BMK:PLUS}</button><label class="ckw"><input type="checkbox" class="ck" data-seen="${esc(r.o.id)}" ${logData[r.o.id]?'checked':''} aria-label="${esc(nameOf(r.o))} 봤어요"></label></div>`).join('')||'<div class="r"><span class="mute">조건에 맞는 천체가 없어요</span></div>';
- renderRseg();renderPlan();renderEvents();
+ renderRseg();renderPlan();renderEvents();renderPick();
 }
+function renderPick(){const b=$('#pick');if(!b)return;const r=ALL.map(o=>EV[o.id]).filter(r=>r&&r.lv>=2&&r.o.id!=='MOON').sort((a,b)=>b.score-a.score)[0];
+ if(!r){b.removeAttribute('data-open');b.innerHTML='<span class="cap">오늘의 추천</span><span class="gl" style="opacity:.35"></span><b>추천 없음</b>';return}
+ b.dataset.open=r.o.id;b.setAttribute('aria-label',`오늘의 추천 ${nameOf(r.o)}`);b.innerHTML=`<span class="cap">오늘의 추천</span>${glyph(r.o.t)}<b>${esc(nameOf(r.o))}</b><small>${esc(r.im==null?TYPE[r.o.t]:fmt(NT.T[r.im])+' · '+dirOf(azOf(r.pos.ra,r.pos.dec,NT.L[r.im],NT.lat))+'쪽')}</small>`}
 $('#chips').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.un)unseen=!unseen;else filt=b.dataset.f;renderRecs()});
 
 /* ---------- 기록 ---------- */
@@ -3704,7 +3713,7 @@ function showTab(){const t=TABS.includes(location.hash.slice(1))?location.hash.s
  if(curTab)mem[curTab]=scrollY;curTab=t;
  TABS.forEach(k=>{$('#v-'+k).hidden=k!==t;const a=document.querySelector(`.tabs [data-tab=${k}]`);if(k===t)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current')});
  window.scrollTo(0,mem[t]||0);if(t==='search')drawChart();if(t==='log'){lcarTo(lcat,false);lcarFx()}
- if(t==='sky'){$('#skyfull').classList.add('intab');if(!FS.on)fsOpen()}else if(FS.on&&$('#skyfull').classList.contains('intab'))fsClose();
+ document.body.classList.toggle('skytab',t==='sky');if(t==='sky'){$('#skyfull').classList.add('intab');if(!FS.on)fsOpen()}else if(FS.on&&$('#skyfull').classList.contains('intab'))fsClose();
  moveLens(TABS.indexOf(t),true);
  const v=$('#v-'+t);let n=0;v.querySelectorAll('.ttl,.hero,.band,.obj,.status,.ring,.r').forEach(el=>{el.style.setProperty('--i',Math.min(n++,14))});
  v.classList.remove('anim');void v.offsetWidth;v.classList.add('anim');clearTimeout(v._at);v._at=setTimeout(()=>v.classList.remove('anim'),1200);
@@ -3712,6 +3721,7 @@ function showTab(){const t=TABS.includes(location.hash.slice(1))?location.hash.s
 function onScroll(){const sc=scrollY>48;$('#top').classList.toggle('sc',sc);const h=document.querySelector('.view:not([hidden]) h1');$('#mini').textContent=h?h.textContent:''}
 window.addEventListener('scroll',onScroll,{passive:true});
 /* ---------- 유리 렌즈: 탭 이동·끌기 ---------- */
+function lensX(x){const w=slotW();return Math.max(5,Math.min((TABS.length-1)*w-5,x))}
 function slotW(){const d=$('.tabs>div');return(d.clientWidth-12)/TABS.length}
 /* 렌즈가 지나갈 때 아이콘·글자가 번지고 커 보이게 */
 const tabFx={raf:0,lx:null,still:0,hold:false};
@@ -3721,9 +3731,9 @@ function tabFxRun(){if(tabFx.raf)return;tabFx.still=0;tabFx.k=tabFx.k||0;
   const v=tabFx.lx==null?0:cx-tabFx.lx;tabFx.lx=cx;
   if(Math.abs(v)<0.25&&!tabFx.hold)tabFx.still++;else tabFx.still=0;
   const target=tabFx.hold||tabFx.still<6?1:0;tabFx.k+=(target-tabFx.k)*(target?0.35:0.18);const k=tabFx.k;
-  const tx=cx-br.left-6-w/2,sx=lb.width/w||1,sy=lb.height/h||1,M=1+0.34*k,lv=lensClone();
-  lv.style.width=(br.width-12)+'px';lv.style.left=(-tx)+'px';lv.style.transformOrigin=`${tx+w/2}px ${h/2}px`;
-  lv.style.transform=`scale(${(M/sx).toFixed(4)},${(M/sy).toFixed(4)})`;lv.style.opacity=k.toFixed(3);L.classList.toggle('act',k>0.05);
+  const tx=cx-br.left-6-w/2,sx=lb.width/(w+16)||1,sy=lb.height/h||1,M=1,lv=lensClone();
+  lv.style.width=(br.width-12)+'px';lv.style.left=(8-tx)+'px';lv.style.transformOrigin=`${tx+w/2}px ${h/2}px`;
+  lv.style.transform=`scale(${(M/sx).toFixed(4)},${(M/sy).toFixed(4)})`;lv.style.opacity=k.toFixed(3);const fr=(0.6+1.6*Math.min(1,Math.abs(v)/8))*k;lv.style.filter=`drop-shadow(${fr.toFixed(2)}px 0 0 rgba(255,96,150,.75)) drop-shadow(${(-fr).toFixed(2)}px 0 0 rgba(90,180,255,.75))`;L.classList.toggle('act',k>0.05);
   const l0=lb.left,r0=lb.right,a1=(1-k).toFixed(3);
   as.forEach(a=>{const b=a.getBoundingClientRect(),x0=l0-b.left,x1=r0-b.left;a.style.filter='';
    if(k<0.01||x1<=0||x0>=b.width){a.style.webkitMaskImage=a.style.maskImage='';a.style.transform='';return}
@@ -3731,16 +3741,16 @@ function tabFxRun(){if(tabFx.raf)return;tabFx.still=0;tabFx.k=tabFx.k||0;
   if(tabFx.still>30&&k<0.01){as.forEach(a=>{a.style.webkitMaskImage=a.style.maskImage='';a.style.transform=''});lv.style.opacity='0';L.classList.remove('act');tabFx.raf=0;tabFx.lx=null;tabFx.k=0;return}
   tabFx.raf=requestAnimationFrame(step)};
  tabFx.raf=requestAnimationFrame(step)}
-function moveLens(i,stretch){if(i<0)return;const L=$('#ind');tabFxRun();L.classList.remove('drag');L.style.setProperty('--tx',(i*slotW())+'px');
+function moveLens(i,stretch){if(i<0)return;const L=$('#ind');tabFxRun();L.classList.remove('drag');L.style.setProperty('--tx',lensX(i*slotW())+'px');
  if(stretch&&L._i!=null&&L._i!==i){L.style.setProperty('--sx','1.28');L.style.setProperty('--sy','.86');clearTimeout(L._st);L._st=setTimeout(()=>{L.style.setProperty('--sx','1');L.style.setProperty('--sy','1')},170)}L._i=i}
 {const bar=$('.tabs>div');let down=null,moved=false;
- bar.addEventListener('pointerdown',e=>{down={x:e.clientX,left:bar.getBoundingClientRect().left};moved=false;tabFx.hold=true;tabFxRun();const L=$('#ind');L.style.setProperty('--sx','1.2');L.style.setProperty('--sy','1.26')});
- bar.addEventListener('pointermove',e=>{if(!down)return;if(!moved&&Math.abs(e.clientX-down.x)>8){moved=true;try{bar.setPointerCapture(e.pointerId)}catch(_){}}if(!moved)return;const L=$('#ind'),w=slotW(),x=Math.max(0,Math.min((TABS.length-1)*w,e.clientX-down.left-6-w/2));L.classList.add('drag');L.style.setProperty('--tx',x+'px')});
+ bar.addEventListener('pointerdown',e=>{down={x:e.clientX,left:bar.getBoundingClientRect().left};moved=false;tabFx.hold=true;tabFxRun();const L=$('#ind');L.style.setProperty('--sx','1.12');L.style.setProperty('--sy','1.2')});
+ bar.addEventListener('pointermove',e=>{if(!down)return;if(!moved&&Math.abs(e.clientX-down.x)>8){moved=true;try{bar.setPointerCapture(e.pointerId)}catch(_){}}if(!moved)return;const L=$('#ind'),w=slotW(),x=lensX(Math.max(0,Math.min((TABS.length-1)*w,e.clientX-down.left-6-w/2)));L.classList.add('drag');L.style.setProperty('--tx',x+'px')});
  const up=e=>{tabFx.hold=false;if(!down)return;if(e.type!=='pointerup'){moveLens(TABS.indexOf(curTab),false);const L=$('#ind');L.style.setProperty('--sx','1');L.style.setProperty('--sy','1');down=null;return}const L=$('#ind');L.style.setProperty('--sx','1');L.style.setProperty('--sy','1');
-  if(moved){const w=slotW(),i=Math.max(0,Math.min(TABS.length-1,Math.round((e.clientX-down.left-6-w/2)/w)));moveLens(i,false);if(location.hash.slice(1)!==TABS[i])location.hash=TABS[i];else moveLens(i,false)}
+  if(moved){const w=slotW(),i=Math.max(0,Math.min(TABS.length-1,Math.round((e.clientX-down.left-6-w/2)/w)));if(TABS[i]==='sky')gyroAsk();moveLens(i,false);if(location.hash.slice(1)!==TABS[i])location.hash=TABS[i];else moveLens(i,false)}
   down=null};
  bar.addEventListener('pointerup',up);bar.addEventListener('pointercancel',up);bar.addEventListener('pointerleave',e=>{if(moved)return;up(e)});
- bar.addEventListener('click',e=>{if(moved){e.preventDefault();moved=false}},true);
+ bar.addEventListener('click',e=>{if(moved){e.preventDefault();moved=false;return}if(e.target.closest('[data-tab=sky]'))gyroAsk()},true);
  new ResizeObserver(()=>moveLens(TABS.indexOf(curTab),false)).observe(bar)}
 /* ---------- 가장자리 굴절 (크롬 계열에서만 보임; 아이폰 Safari는 흐림 유리로 표시) ---------- */
 const REFRACT=!!window.chrome&&!/iPhone|iPad|iPod/.test(navigator.userAgent)&&CSS.supports('backdrop-filter','blur(1px)');
