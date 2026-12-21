@@ -141,9 +141,12 @@ button.r:active{background:var(--s2)}
 .s4,.s3{color:var(--blue)}.s2{color:#d6d8e2}.s1{color:var(--warm)}.s0{color:var(--red)}
 .note{margin:4px 2px 0;color:var(--ink2);font-size:15px}
 .stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));margin-top:20px;background:var(--s1);border-radius:16px;padding:14px 0}
+.stats.dst{grid-template-columns:repeat(2,minmax(0,1fr))}
+.stats.dst div:nth-child(3){grid-column:1/-1;border-left:0;border-top:1px solid var(--sep);margin-top:12px;padding-top:12px;display:flex;flex-direction:row-reverse;justify-content:space-between;align-items:baseline}
 .stats div{padding:0 14px}
 .stats div+div{border-left:1px solid var(--sep)}
 .stats b{display:block;font-size:22px;font-weight:700;letter-spacing:-.02em;font-variant-numeric:tabular-nums}
+.stats b.rng{font-size:20px;white-space:nowrap}
 .stats span{font-size:13px;color:var(--ink2)}
 .chartwrap{background:var(--s1);border-radius:16px;padding:12px 8px 4px;margin-top:12px}
 #chart svg{display:block;width:100%}
@@ -457,7 +460,7 @@ button.r.ev{text-align:left}
 .evd b{display:block;font-size:19px;font-weight:700}
 .evd span{font-size:12px;color:var(--ink3)}
 .r.ev .d{white-space:normal}
-.evn{flex:none;font-size:12px;color:var(--ink3);font-variant-numeric:tabular-nums;align-self:flex-start;margin-top:3px;white-space:nowrap}
+.evn{flex:none;font-size:12px;color:var(--ink3);font-variant-numeric:tabular-nums;align-self:center;white-space:nowrap}
 .evn.on{color:var(--warm);font-weight:600}
 .r.ev.dim{opacity:.45}
 .pa{flex:none;width:34px;height:34px;border-radius:11px;display:grid;place-items:center;color:var(--ink2);background:rgba(255,255,255,.07);margin-right:-6px;transition:background .2s,color .2s}
@@ -3545,8 +3548,8 @@ function renderDetail(){
   hc+=`<div class="${al<0?'dn':''}"><span class="num">${d.getUTCHours()}시</span><b class="num">${al<0?'—':Math.round(al)+'°'}</b><em>${al<0?'':dirOf(az)}</em></div>`}
  $('#detail').innerHTML=`<div class="obj">${glyph(o.t)}<div><h3>${esc(nameOf(o))}</h3><p>${esc(sub)}</p></div></div>
  <div class="status s${lv}"><i></i>${p.date===today()?'오늘 밤':'이날 밤'} ${SLV[lv]}</div>${note?`<p class="note">${note}</p>`:''}
- <button type="button" class="planb ${inPlan(o.id)?'on':''}" data-plan="${esc(o.id)}">${inPlan(o.id)?PCHK+'오늘 계획에 담겼어요':PLUS+'오늘 계획에 담기'}</button>
- <div class="stats"><div><b>${ok?fmt(NT.T[r.im]):'—'}</b><span>${ok?dirOf(azOf(r.pos.ra,r.pos.dec,NT.L[r.im],NT.lat))+'쪽':'최적 시각'}</span></div><div><b>${ok?Math.round(r.max)+'°':'—'}</b><span>최고 고도</span></div><div><b>${hrs(r.m30)}</b><span>30° 이상</span></div></div>
+ <button type="button" class="planb ${inPlan(o.id)?'on':''}" data-plan="${esc(o.id)}">${inPlan(o.id)?PCHK+'관측 계획에 담겼어요':PLUS+'관측 계획에 담기'}</button>
+ <div class="stats dst"><div><b>${ok?fmt(NT.T[r.im]):'—'}</b><span>최고 고도 시각</span></div><div><b>${ok?Math.round(r.max)+'°':'—'}</b><span>최고 고도</span></div><div><b class="rng">${r.f30!=null?`${fmt(NT.T[r.f30])}–${fmt(NT.T[r.l30])}`:'—'}</b><span>잘 보이는 시간</span></div></div>
  <div class="chartwrap"><div id="chart"></div></div>
  <h2>시간별 높이와 방향</h2><div class="grp"><div class="hrs alt">${hc}</div></div>
  <h2>자세히</h2><div class="grp">${rows.map(([a,b])=>`<div class="r"><span class="grow">${a}</span><span class="v">${b}</span></div>`).join('')}</div>
@@ -3569,8 +3572,10 @@ function drawChart(){
 const chartObs=new ResizeObserver(()=>{if(NT&&curTab==='search')drawChart()});chartObs.observe($('#detail'));
 function renderYear(){
  const o=BYID[cur],p=P(),[Y,M,D]=p.date.split('-').map(Number),vals=[],labs=[];
+ /* 30°까지 못 올라가는 남쪽 천체(궁수·전갈자리 등)는 그 천체가 올라가는 최고 높이 근처를 기준으로 */
+ const hi=o.dec!=null&&o.kind!=='planet'?90-Math.abs(p.lat-o.dec):90,thr=hi<38?Math.max(8,hi-8):30;
  for(let k=0;k<24;k++){const dt=new Date(Date.UTC(Y,M-1,D+k*15.22)),ds=`${dt.getUTCFullYear()}-${pad(dt.getUTCMonth()+1)}-${pad(dt.getUTCDate())}`;
-  const N=night(ds,p.lat,p.lon,p.tz,15,false),{A}=altArr(o,N);let m=0;if(N.win)for(let i=N.win[0];i<=N.win[1];i++)if(A[i]>=30)m+=15;
+  const N=night(ds,p.lat,p.lon,p.tz,15,false),{A}=altArr(o,N);let m=0;if(N.win)for(let i=N.win[0];i<=N.win[1];i++)if(A[i]>=thr)m+=15;
   vals.push(m);if(k%4===0)labs.push(`${dt.getUTCMonth()+1}월`)}
  const mx=Math.max(240,...vals);
  $('#year').innerHTML=vals.map((v,k)=>`<i class="${k===0?'on':''}" style="height:${(v/mx*100).toFixed(0)}%"></i>`).join('');
@@ -3631,7 +3636,7 @@ const EVG={ECL:'<circle cx="12" cy="12" r="8" fill="#efe7cf"/><circle cx="15.5" 
 const evGlyph=ic=>EVG[ic]?`<span class="gl"><svg viewBox="0 0 24 24" aria-hidden="true">${EVG[ic]}</svg></span>`:glyph(ic);
 function dday(ms){const p=P(),a=evD(ms,p.tz),now=evD(Date.now(),p.tz),n=Math.round((Date.UTC(a.y,a.m-1,a.d)-Date.UTC(now.y,now.m-1,now.d))/864e5);return n===0?'오늘':n===1?'내일':n<0?'지남':`${n}일 후`}
 function evRow(e){const p=P(),d=evD(e.ms,p.tz),dd=dday(e.ms);const tag=e.open?'button':'div';
- return`<${tag} ${e.open?`type="button" data-open="${e.open}"`:''} class="r ev ${e.dim?'dim':''}"><span class="evd num"><b>${d.d}</b><span>${d.w}</span></span>${evGlyph(e.ic)}<span class="grow"><span class="t">${esc(e.title)}</span><span class="d">${esc(e.sub)}</span></span><span class="evn ${dd==='오늘'||dd==='내일'?'on':''}">${dd}</span></${tag}>`}
+ return`<${tag} ${e.open?`type="button" data-open="${e.open}"`:''} class="r ev ${e.dim?'dim':''}"><span class="evd num"><b>${d.d}</b><span>${d.w}</span></span>${evGlyph(e.ic)}<span class="grow"><span class="t">${esc(e.title)}</span></span><span class="evn ${dd==='오늘'||dd==='내일'?'on':''}">${dd}</span></${tag}>`}
 function renderEvents(){
  const box=$('#rv-ev');if(!box||rtab!=='ev')return;
  const all=events(),F=[['all','전체'],['pl','행성'],['moon','달'],['met','유성우'],['ecl','식']];
@@ -3640,7 +3645,6 @@ function renderEvents(){
  if(!AE)html+='<p class="foot">계산 모듈을 불러오지 못했어요</p>';
  const p=P();l.forEach(e=>{const d=evD(e.ms,p.tz),k=`${d.y}년 ${d.m}월`;if(k!==cm){html+=(cm?'</div>':'')+`<h2>${k}</h2><div class="grp">`;cm=k}html+=evRow(e)});
  if(cm)html+='</div>';else if(AE)html+='<p class="foot">해당하는 현상이 없어요</p>';
- html+='<p class="foot">계산 기준: 지금 위치 · 앞으로 1년. 유성 수는 아주 어두운 하늘에서의 최대치예요.</p>';
  box.innerHTML=html}
 function renderEvMini(){const box=$('#evmini');if(!box)return;
  if(!AE){box.closest('.evwrap').hidden=true;return}
@@ -3648,14 +3652,14 @@ function renderEvMini(){const box=$('#evmini');if(!box)return;
  const l=events().filter(e=>!e.dim&&(e.big||e.k==='ecl'||e.k==='met'||e.k==='pl')).slice(0,3);
  box.innerHTML=l.map(evRow).join('')||'<div class="r"><span class="mute">한동안 큰 현상이 없어요</span></div>'}
 
-/* ---------- 오늘 계획 ---------- */
+/* ---------- 관측 계획 ---------- */
 const PLK='astro-plan-v1';let plan=[],rtab='rec';
 try{plan=(JSON.parse(localStorage.getItem(PLK)||'[]')||[]).filter(id=>BYID[id])}catch(_){plan=[]}
 const inPlan=id=>plan.includes(id);
 const BMK='<svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true"><path d="M6.5 3.5h11a1 1 0 0 1 1 1V21l-6.5-4.2L5.5 21V4.5a1 1 0 0 1 1-1z" fill="currentColor"/></svg>',PLUS='<svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg>',PCHK='<svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>';
-function planBtns(){document.querySelectorAll('[data-plan]').forEach(b=>{const on=inPlan(b.dataset.plan);b.classList.toggle('on',on);if(b.classList.contains('pa'))b.innerHTML=on?BMK:PLUS;if(b.classList.contains('planb'))b.innerHTML=on?PCHK+'오늘 계획에 담겼어요':PLUS+'오늘 계획에 담기';b.setAttribute('aria-pressed',on)})}
+function planBtns(){document.querySelectorAll('[data-plan]').forEach(b=>{const on=inPlan(b.dataset.plan);b.classList.toggle('on',on);if(b.classList.contains('pa'))b.innerHTML=on?BMK:PLUS;if(b.classList.contains('planb'))b.innerHTML=on?PCHK+'관측 계획에 담겼어요':PLUS+'관측 계획에 담기';b.setAttribute('aria-pressed',on)})}
 function togglePlan(id){const on=!inPlan(id);if(on)plan.push(id);else plan=plan.filter(x=>x!==id);try{localStorage.setItem(PLK,JSON.stringify(plan))}catch(_){}
- toast(on?'오늘 계획에 담았어요':'계획에서 뺐어요');planBtns();renderRseg();if(rtab==='plan')renderPlan()}
+ toast(on?'관측 계획에 담았어요':'계획에서 뺐어요');planBtns();renderRseg();if(rtab==='plan')renderPlan()}
 function renderPlan(){
  const box=$('#rv-plan');if(!box||rtab!=='plan')return;
  if(!plan.length){box.innerHTML=`<div class="pempty">${glyph('OC')}<b>아직 담은 천체가 없어요</b><span>추천 목록이나 천체 정보에서 ＋를 눌러<br>오늘 밤 볼 천체를 담아 보세요</span><button type="button" data-rt="rec">추천 보러 가기</button></div>`;return}
@@ -3683,14 +3687,14 @@ addEventListener('resize',()=>{fpGap();lfGap()});document.fonts&&document.fonts.
 document.getElementById('rseg').addEventListener('transitionend',()=>fpGap());
 if(window.ResizeObserver){new ResizeObserver(()=>fpGap()).observe(document.getElementById('rpanel'));new ResizeObserver(()=>lfGap()).observe(document.getElementById('rows'))}
 document.getElementById('lseg').addEventListener('transitionend',()=>lfGap());
-function renderRseg(){const s=$('#rseg');if(!s)return;s.innerHTML=[['rec','추천'],['plan',`오늘 계획${plan.length?`<i>${plan.length}</i>`:''}`],['ev','천문 현상']].map(([k,t])=>`<button type="button" role="tab" data-rt="${k}" aria-selected="${rtab===k}" class="${rtab===k?'on':''}">${t}</button>`).join('');fpGap();
+function renderRseg(){const s=$('#rseg');if(!s)return;s.innerHTML=[['rec','추천'],['plan',`관측 계획${plan.length?`<i>${plan.length}</i>`:''}`],['ev','천문 현상']].map(([k,t])=>`<button type="button" role="tab" data-rt="${k}" aria-selected="${rtab===k}" class="${rtab===k?'on':''}">${t}</button>`).join('');fpGap();
  ['rec','plan','ev'].forEach(k=>$('#rv-'+k).classList.toggle('hide',k!==rtab))}
 function setRtab(k){rtab=k;renderRseg();if(k==='plan')renderPlan();if(k==='ev')renderEvents();if(k==='rec')renderRecs()}
 document.addEventListener('click',e=>{
  const pb=e.target.closest('[data-plan]');if(pb){e.preventDefault();togglePlan(pb.dataset.plan);return}
  const rt=e.target.closest('[data-rt]');if(rt){setRtab(rt.dataset.rt);if(curTab!=='recs')location.hash='recs';scrollTo(0,0);return}
  const ef=e.target.closest('[data-evf]');if(ef){evf=ef.dataset.evf;renderEvents();return}
- const pc=e.target.closest('[data-pclr]');if(pc){if(pc.dataset.pclr==='seen')plan=plan.filter(id=>!logData[id]);else{if(!confirm('오늘 계획을 모두 비울까요?'))return;plan=[]}try{localStorage.setItem(PLK,JSON.stringify(plan))}catch(_){}planBtns();renderRseg();renderPlan();return}
+ const pc=e.target.closest('[data-pclr]');if(pc){if(pc.dataset.pclr==='seen')plan=plan.filter(id=>!logData[id]);else{if(!confirm('관측 계획을 모두 비울까요?'))return;plan=[]}try{localStorage.setItem(PLK,JSON.stringify(plan))}catch(_){}planBtns();renderRseg();renderPlan();return}
  if(e.target.closest('[data-goev]')){setRtab('ev');location.hash='recs';scrollTo(0,0)}});
 
 /* ---------- 추천 ---------- */
@@ -3699,7 +3703,7 @@ function renderRecs(){
  $('#chips').innerHTML=CH.map(([k,l])=>`<button data-f="${k}" aria-pressed="${filt===k}">${l}</button>`).join('')+`<button data-un="1" aria-pressed="${unseen}">안 본 것만</button>`;
  const list=ALL.map(o=>EV[o.id]).filter(r=>r.lv>=2&&(filt==='all'||GROUP[r.o.t]===filt)&&(!unseen||!logData[r.o.id])).sort((a,b)=>b.score-a.score).slice(0,25);
  {const w=$('#eq').selectedOptions[0].text,c=w.charCodeAt(w.length-1)-0xAC00,j=c>=0&&c<11172&&c%28&&c%28!==8?'으로':'로';$('#recsub').textContent=`${w}${j} 볼 때`}
- $('#recs').innerHTML=list.map((r,i)=>`<div class="r ind"><span class="rk">${i+1}</span>${glyph(r.o.t)}<button class="grow" data-open="${esc(r.o.id)}" style="text-align:left"><span class="t">${esc(nameOf(r.o))}</span><span class="d">${esc(when(r))}</span></button><button type="button" class="pa ${inPlan(r.o.id)?'on':''}" data-plan="${esc(r.o.id)}" aria-label="오늘 계획에 담기">${inPlan(r.o.id)?BMK:PLUS}</button></div>`).join('')||'<div class="r"><span class="mute">조건에 맞는 천체가 없어요</span></div>';
+ $('#recs').innerHTML=list.map((r,i)=>`<div class="r ind"><span class="rk">${i+1}</span>${glyph(r.o.t)}<button class="grow" data-open="${esc(r.o.id)}" style="text-align:left"><span class="t">${esc(nameOf(r.o))}</span><span class="d">${esc(when(r))}</span></button><button type="button" class="pa ${inPlan(r.o.id)?'on':''}" data-plan="${esc(r.o.id)}" aria-label="관측 계획에 담기">${inPlan(r.o.id)?BMK:PLUS}</button></div>`).join('')||'<div class="r"><span class="mute">조건에 맞는 천체가 없어요</span></div>';
  renderRseg();renderPlan();renderEvents();renderPick();
 }
 function renderPick(){const b=$('#pick');if(!b)return;const r=ALL.map(o=>EV[o.id]).filter(r=>r&&r.lv>=2&&r.o.id!=='MOON').sort((a,b)=>b.score-a.score)[0];
