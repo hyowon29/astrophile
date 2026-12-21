@@ -284,12 +284,12 @@ h1{font-size:34px}
 
 /* 떠 있는 탭 막대 */
 .tabs{left:max(16px,env(safe-area-inset-left,0px));right:max(16px,env(safe-area-inset-right,0px));bottom:calc(10px + env(safe-area-inset-bottom,0px));padding:0;max-width:440px;margin:0 auto;border-radius:34px;border:1px solid rgba(255,255,255,.16);background:linear-gradient(180deg,rgba(255,255,255,.1),rgba(255,255,255,.03)),rgba(20,24,42,.5);box-shadow:inset 0 1px 0 rgba(255,255,255,.28),0 16px 40px rgba(0,0,0,.45)}
-.tabs>div{position:relative;padding:6px}
+.tabs>div{position:relative;padding:6px 11px}
 .tabs a{height:56px;position:relative;z-index:1;transition:color .3s}
 .tabs a[aria-current=page]{color:var(--ink)}
 .tabs a[aria-current=page] svg{transform:none}
 .tabs svg{transition:transform .45s var(--spring)}
-.tabind{position:absolute;top:6px;bottom:6px;left:6px;width:calc((100% - 12px)/5 + 16px);margin-left:-8px;border-radius:28px;background:linear-gradient(180deg,rgba(255,255,255,.2),rgba(255,255,255,.07));box-shadow:inset 0 1px 0 rgba(255,255,255,.35),inset 0 -1px 0 rgba(255,255,255,.06),0 4px 14px rgba(0,0,0,.25);transition:transform .55s var(--spring)}
+.tabind{position:absolute;top:6px;bottom:6px;left:6px;width:calc((100% - 22px)/5 + 10px);margin-left:0;border-radius:28px;background:linear-gradient(180deg,rgba(255,255,255,.2),rgba(255,255,255,.07));box-shadow:inset 0 1px 0 rgba(255,255,255,.35),inset 0 -1px 0 rgba(255,255,255,.06),0 4px 14px rgba(0,0,0,.25);transition:transform .55s var(--spring)}
 
 /* 시트 */
 .scrim{transition:opacity .3s;opacity:1}
@@ -3721,12 +3721,12 @@ function showTab(){const t=TABS.includes(location.hash.slice(1))?location.hash.s
 function onScroll(){const sc=scrollY>48;$('#top').classList.toggle('sc',sc);const h=document.querySelector('.view:not([hidden]) h1');$('#mini').textContent=h?h.textContent:''}
 window.addEventListener('scroll',onScroll,{passive:true});
 /* ---------- 유리 렌즈: 탭 이동·끌기 ---------- */
-function lensX(x){const w=slotW();return Math.max(5,Math.min((TABS.length-1)*w-5,x))}
-function slotW(){const d=$('.tabs>div');return(d.clientWidth-12)/TABS.length}
+function lensX(x){return x}
+function slotW(){const d=$('.tabs>div');return(d.clientWidth-22)/TABS.length}
 /* 렌즈가 지나갈 때 아이콘·글자가 번지고 커 보이게 */
 const tabFx={raf:0,lx:null,still:0,hold:false};
 function lensClone(){const L=$('#ind');let v=L.querySelector('.lensv');if(!v){v=document.createElement('div');v.className='lensv';v.innerHTML=[...document.querySelectorAll('.tabs a')].map(a=>`<span>${a.innerHTML}</span>`).join('');L.appendChild(v)}return v}
-function tabFxRun(){if(tabFx.raf)return;tabFx.still=0;tabFx.k=tabFx.k||0;
+function tabFxRun(){return;if(tabFx.raf)return;tabFx.still=0;tabFx.k=tabFx.k||0;
  const step=()=>{const L=$('#ind'),bar=$('.tabs>div'),as=[...document.querySelectorAll('.tabs a')],lb=L.getBoundingClientRect(),br=bar.getBoundingClientRect(),w=slotW(),h=L.offsetHeight||56,cx=lb.left+lb.width/2;
   const v=tabFx.lx==null?0:cx-tabFx.lx;tabFx.lx=cx;
   if(Math.abs(v)<0.25&&!tabFx.hold)tabFx.still++;else tabFx.still=0;
@@ -3744,10 +3744,10 @@ function tabFxRun(){if(tabFx.raf)return;tabFx.still=0;tabFx.k=tabFx.k||0;
 function moveLens(i,stretch){if(i<0)return;const L=$('#ind');tabFxRun();L.classList.remove('drag');L.style.setProperty('--tx',lensX(i*slotW())+'px');
  if(stretch&&L._i!=null&&L._i!==i){L.style.setProperty('--sx','1.28');L.style.setProperty('--sy','.86');clearTimeout(L._st);L._st=setTimeout(()=>{L.style.setProperty('--sx','1');L.style.setProperty('--sy','1')},170)}L._i=i}
 {const bar=$('.tabs>div');let down=null,moved=false;
- bar.addEventListener('pointerdown',e=>{down={x:e.clientX,left:bar.getBoundingClientRect().left};moved=false;tabFx.hold=true;tabFxRun();const L=$('#ind');L.style.setProperty('--sx','1.12');L.style.setProperty('--sy','1.2')});
- bar.addEventListener('pointermove',e=>{if(!down)return;if(!moved&&Math.abs(e.clientX-down.x)>8){moved=true;try{bar.setPointerCapture(e.pointerId)}catch(_){}}if(!moved)return;const L=$('#ind'),w=slotW(),x=lensX(Math.max(0,Math.min((TABS.length-1)*w,e.clientX-down.left-6-w/2)));L.classList.add('drag');L.style.setProperty('--tx',x+'px')});
+ bar.addEventListener('pointerdown',e=>{down={x:e.clientX,left:bar.getBoundingClientRect().left};moved=false;tabFx.hold=true;tabFxRun();const L=$('#ind');L.style.setProperty('--sx','1.08');L.style.setProperty('--sy','1.08')});
+ bar.addEventListener('pointermove',e=>{if(!down)return;if(!moved&&Math.abs(e.clientX-down.x)>8){moved=true;try{bar.setPointerCapture(e.pointerId)}catch(_){}}if(!moved)return;const L=$('#ind'),w=slotW(),x=lensX(Math.max(0,Math.min((TABS.length-1)*w,e.clientX-down.left-11-w/2)));L.classList.add('drag');L.style.setProperty('--tx',x+'px')});
  const up=e=>{tabFx.hold=false;if(!down)return;if(e.type!=='pointerup'){moveLens(TABS.indexOf(curTab),false);const L=$('#ind');L.style.setProperty('--sx','1');L.style.setProperty('--sy','1');down=null;return}const L=$('#ind');L.style.setProperty('--sx','1');L.style.setProperty('--sy','1');
-  if(moved){const w=slotW(),i=Math.max(0,Math.min(TABS.length-1,Math.round((e.clientX-down.left-6-w/2)/w)));if(TABS[i]==='sky')gyroAsk();moveLens(i,false);if(location.hash.slice(1)!==TABS[i])location.hash=TABS[i];else moveLens(i,false)}
+  if(moved){const w=slotW(),i=Math.max(0,Math.min(TABS.length-1,Math.round((e.clientX-down.left-11-w/2)/w)));if(TABS[i]==='sky')gyroAsk();moveLens(i,false);if(location.hash.slice(1)!==TABS[i])location.hash=TABS[i];else moveLens(i,false)}
   down=null};
  bar.addEventListener('pointerup',up);bar.addEventListener('pointercancel',up);bar.addEventListener('pointerleave',e=>{if(moved)return;up(e)});
  bar.addEventListener('click',e=>{if(moved){e.preventDefault();moved=false;return}if(e.target.closest('[data-tab=sky]'))gyroAsk()},true);
