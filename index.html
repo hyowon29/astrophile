@@ -3158,11 +3158,15 @@ function skyDraw(cv,c){const ctx=cv.getContext('2d'),dpr=Math.min(3,window.devic
    o.globalAlpha=Math.min(1,SK.mi[i]*0.17*Math.min(1,(v2+0.03)/0.3));o.fillStyle=SK.mcol[i];o.beginPath();o.arc(X,Y,rad,0,6.283);o.fill()}
   ctx.save();ctx.globalCompositeOperation='lighter';ctx.globalAlpha=Math.min(1,mwa*0.5);ctx.imageSmoothingEnabled=true;ctx.imageSmoothingQuality='high';ctx.drawImage(oc,0,0,W,H);ctx.restore()}
  /* 별자리: 화면 가운데 가까이 온 것만 서서히 나타남 */
- const inr=c.fov*0.1,out=c.fov*0.26,cva=SK.cst.map(st=>{let m=-1;for(const i of st){const d=SK.v[3*i]*f[0]+SK.v[3*i+1]*f[1]+SK.v[3*i+2]*f[2];if(d>m)m=d}const a=Math.acos(Math.min(1,m))*DG;return a<=inr?1:a>=out?0:(out-a)/(out-inr)});
+ const inr=c.fov*0.08,out=c.fov*0.22,cang=SK.cst.map(st=>{let m=-1;for(const i of st){const d=SK.v[3*i]*f[0]+SK.v[3*i+1]*f[1]+SK.v[3*i+2]*f[2];if(d>m)m=d}return Math.acos(Math.min(1,m))*DG}),cva=cang.map(a=>a<=inr?1:a>=out?0:(out-a)/(out-inr));
+ /* 그림은 가장 가까운 별자리 하나만, 바뀔 때 서서히 */
+ let best=-1;cang.forEach((a,j)=>{if(cva[j]>0&&SK.art&&SK.art[SKY_CN[j][0]]&&(best<0||a<cang[best]))best=j});
+ const aa=c.artA||(c.artA={});let fading=false;SKY_CN.forEach(([cn],j)=>{const t=j===best?cva[j]:0,o=aa[cn]||0,n=Math.abs(t-o)<0.02?t:o+(t-o)*0.2;if(n!==t)fading=true;if(n>0)aa[cn]=n;else delete aa[cn]});
+ if(fading&&c===bigCam&&!c.fadeRaf)c.fadeRaf=requestAnimationFrame(()=>{c.fadeRaf=0;fsDraw()});
  c.cva=cva;
  /* 별자리 그림 (흐리게) */
  if(SK.imgOk){ctx.save();ctx.globalCompositeOperation='lighter';
-  SKY_CN.forEach(([cn],j)=>{const A=SK.art[cn],al=cva[j];if(!A||al<0.02)return;const P=[0,1,2].map(n=>pj([A.v[3*n],A.v[3*n+1],A.v[3*n+2]]));if(P.some(x=>!x))return;
+  SKY_CN.forEach(([cn],j)=>{const A=SK.art[cn],al=aa[cn]||0;if(!A||al<0.02)return;const P=[0,1,2].map(n=>pj([A.v[3*n],A.v[3*n+1],A.v[3*n+2]]));if(P.some(x=>!x))return;
    const [[u0,v0],[u1,v1],[u2,v2]]=A.uv,du1=u1-u0,dv1=v1-v0,du2=u2-u0,dv2=v2-v0,det=du1*dv2-du2*dv1;if(Math.abs(det)<1e-6)return;
    const x1=P[1][0]-P[0][0],y1=P[1][1]-P[0][1],x2=P[2][0]-P[0][0],y2=P[2][1]-P[0][1],a=(x1*dv2-x2*dv1)/det,cc=(x2*du1-x1*du2)/det,b=(y1*dv2-y2*dv1)/det,d=(y2*du1-y1*du2)/det,e=P[0][0]-a*u0-cc*v0,g=P[0][1]-b*u0-d*v0;
    if(Math.abs(a*d-b*cc)>W*H*0.02)return;

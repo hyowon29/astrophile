@@ -1,5 +1,5 @@
 // Astrophile 서비스 워커: 앱 화면은 오프라인에서도 열리고, 예보는 네트워크 우선.
-const CACHE = 'starplanner-v69';
+const CACHE = 'starplanner-v70';
 const CORE = ['./', './index.html', './manifest.webmanifest', './icon-192.png', './icon-512.png', './apple-touch-icon.png', './astronomy.min.js', './skydata.js', './constart.jpg'];
 
 self.addEventListener('install', e => {
