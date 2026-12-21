@@ -3172,12 +3172,12 @@ function skyDraw(cv,c){const ctx=cv.getContext('2d'),dpr=Math.min(3,window.devic
  ctx.lineWidth=1;
  SKY_CN.forEach(([cn,ls],j)=>{const al=cva[j];if(al<0.02)return;ctx.strokeStyle=`rgba(140,170,255,${((0.42*vis+0.1)*al).toFixed(3)})`;ctx.beginPath();ls.forEach(s=>{let prev=null;for(const i of s){const q=pj([SK.v[3*i],SK.v[3*i+1],SK.v[3*i+2]]);if(q&&prev){if(Math.abs(q[0]-prev[0])<W&&Math.abs(q[1]-prev[1])<H){ctx.moveTo(prev[0],prev[1]);ctx.lineTo(q[0],q[1])}}prev=q}});ctx.stroke()});
  /* 별 */
- const lim=Math.min(6.5,2.2+3.8*dark+(c.fov<50?0.5:0)),N0=typeof SKY_N0==='number'?SKY_N0:SK.n;
+ const lim=Math.min(6.5,2.2+3.2*dark+(c.fov<60?(60-c.fov)/40:0)),N0=typeof SKY_N0==='number'?SKY_N0:SK.n;
  for(let i=0;i<SK.n;i++){const m0=SK.mg[i];if(m0>lim){if(i>=N0)break;continue}const vz=SK.v[3*i+2];if(vz<-0.01)continue;
   /* 지평선 가까이는 공기가 두꺼워 어두워짐 */
   const m=m0+0.25*Math.max(0,1/(Math.max(vz,0)+0.03)-1.03);if(m>lim)continue;
   const q=pj([SK.v[3*i],SK.v[3*i+1],vz]);if(!q||q[0]<-4||q[1]<-4||q[0]>W+4||q[1]>H+4)continue;
-  const rr=Math.max(0.42,(3.1-0.52*m)*zm*0.62),al=Math.min(1,0.35+0.65*vis)*Math.min(1,(lim-m+0.6)),col=BV(SK.ci[i]);
+  const rr=Math.max(0.42,(3.1-0.52*m)*zm*0.62),al=Math.min(1,0.35+0.65*vis)*Math.min(1,(lim-m+0.3)*0.8),col=BV(SK.ci[i]);
   if(m<1.8){const gr=ctx.createRadialGradient(q[0],q[1],0,q[0],q[1],rr*4.2);gr.addColorStop(0,col);gr.addColorStop(1,'rgba(0,0,0,0)');ctx.globalAlpha=al*0.22*(1.8-m)/2.5+0.05;ctx.fillStyle=gr;ctx.beginPath();ctx.arc(q[0],q[1],rr*4.2,0,6.283);ctx.fill()}
   ctx.globalAlpha=al;ctx.fillStyle=col;if(rr<1){ctx.fillRect(q[0]-rr,q[1]-rr,rr*2,rr*2)}else{ctx.beginPath();ctx.arc(q[0],q[1],rr,0,6.283);ctx.fill()}}
  ctx.globalAlpha=1;
