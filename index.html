@@ -3664,11 +3664,11 @@ function renderPlan(){
  const row=r=>{const o=r.o,id=esc(o.id),L=logData[o.id],tm=NT.T[r.im],az=dirOf(azOf(r.pos.ra,r.pos.dec,NT.L[r.im],NT.lat));
   const win=r.f30!=null?`${fmt(NT.T[r.f30])}–${fmt(NT.T[r.l30])}`:`낮게 떠요 · 최고 ${Math.round(r.max)}°`;
   const past=isT&&NT.T[r.l30??r.im]<now-15*6e4;
-  return`<div class="r pi ${past?'past':''} ${L?'done':''}"><span class="pt num"><b>${fmt(tm)}</b><span>${az}쪽 ${Math.round(r.max)}°</span></span><button type="button" class="grow pn" data-open="${id}">${glyph(o.t)}<span class="grow"><span class="t">${esc(nameOf(o))}</span><span class="d">${win}</span></span></button><label class="ckw"><input type="checkbox" class="ck" data-seen="${id}" ${L?'checked':''} aria-label="${esc(nameOf(o))} 봤어요"></label></div>`};
+  return`<div class="r pi ${past?'past':''} ${L?'done':''}"><span class="pt num"><b>${fmt(tm)}</b><span>${az}쪽 ${Math.round(r.max)}°</span></span><button type="button" class="grow pn" data-open="${id}">${glyph(o.t)}<span class="grow"><span class="t">${esc(nameOf(o))}</span><span class="d">${win}</span></span></button></div>`};
  const nrow=r=>`<div class="r pi off"><button type="button" class="grow pn" data-open="${esc(r.o.id)}">${glyph(r.o.t)}<span class="grow"><span class="t">${esc(nameOf(r.o))}</span><span class="d">${r.max<0?'이날 밤엔 지평선 아래예요':'이날 밤엔 보기 어려워요'}</span></span></button><button type="button" class="px" data-plan="${esc(r.o.id)}" aria-label="계획에서 빼기">✕</button></div>`;
  const seenN=ok.filter(r=>logData[r.o.id]).length;
- box.innerHTML=`<div class="psum"><div><b>${M}월 ${D}일 밤</b><span>${ok.length?`${fmt(NT.T[ok[0].im])}부터 ${fmt(NT.T[ok[ok.length-1].im])}까지 · ${ok.length}개`:'볼 수 있는 천체가 없어요'}</span></div>${ok.length?`<em class="num">${seenN}/${ok.length}</em>`:''}</div>
- ${ok.length?`<div class="grp plist">${ok.map(row).join('')}</div><p class="foot" style="text-align:left;margin-top:8px">가장 높이 뜨는 시각 순서예요. 아래 시간대는 30° 이상 높이 떠 있는 때예요. 체크하면 기록에도 남고, 빼려면 천체를 눌러 ‘담겼어요’를 다시 누르세요.</p>`:''}
+ box.innerHTML=`<div class="psum"><div><b>${M}월 ${D}일 밤</b><span>${ok.length?`${fmt(NT.T[ok[0].im])}부터 ${fmt(NT.T[ok[ok.length-1].im])}까지 · ${ok.length}개`:'볼 수 있는 천체가 없어요'}</span></div></div>
+ ${ok.length?`<div class="grp plist">${ok.map(row).join('')}</div><p class="foot" style="text-align:left;margin-top:8px">가장 높이 뜨는 시각 순서예요. 아래 시간대는 30° 이상 높이 떠 있는 때예요. 빼려면 천체를 눌러 ‘담겼어요’를 다시 누르세요.</p>`:''}
  ${no.length?`<h2>이날 밤엔 어려워요</h2><div class="grp plist">${no.map(nrow).join('')}</div>`:''}
  <div class="pbtns">${seenN?'<button type="button" data-pclr="seen">본 것 빼기</button>':''}<button type="button" data-pclr="all">모두 비우기</button></div>`}
 function fpGap(){fpShape('#fwrap','#fglass','#rseg .on','#rpanel')}
@@ -3699,7 +3699,7 @@ function renderRecs(){
  $('#chips').innerHTML=CH.map(([k,l])=>`<button data-f="${k}" aria-pressed="${filt===k}">${l}</button>`).join('')+`<button data-un="1" aria-pressed="${unseen}">안 본 것만</button>`;
  const list=ALL.map(o=>EV[o.id]).filter(r=>r.lv>=2&&(filt==='all'||GROUP[r.o.t]===filt)&&(!unseen||!logData[r.o.id])).sort((a,b)=>b.score-a.score).slice(0,25);
  {const w=$('#eq').selectedOptions[0].text,c=w.charCodeAt(w.length-1)-0xAC00,j=c>=0&&c<11172&&c%28&&c%28!==8?'으로':'로';$('#recsub').textContent=`${w}${j} 볼 때`}
- $('#recs').innerHTML=list.map((r,i)=>`<div class="r ind"><span class="rk">${i+1}</span>${glyph(r.o.t)}<button class="grow" data-open="${esc(r.o.id)}" style="text-align:left"><span class="t">${esc(nameOf(r.o))}</span><span class="d">${esc(when(r))}</span></button><button type="button" class="pa ${inPlan(r.o.id)?'on':''}" data-plan="${esc(r.o.id)}" aria-label="오늘 계획에 담기">${inPlan(r.o.id)?BMK:PLUS}</button><label class="ckw"><input type="checkbox" class="ck" data-seen="${esc(r.o.id)}" ${logData[r.o.id]?'checked':''} aria-label="${esc(nameOf(r.o))} 봤어요"></label></div>`).join('')||'<div class="r"><span class="mute">조건에 맞는 천체가 없어요</span></div>';
+ $('#recs').innerHTML=list.map((r,i)=>`<div class="r ind"><span class="rk">${i+1}</span>${glyph(r.o.t)}<button class="grow" data-open="${esc(r.o.id)}" style="text-align:left"><span class="t">${esc(nameOf(r.o))}</span><span class="d">${esc(when(r))}</span></button><button type="button" class="pa ${inPlan(r.o.id)?'on':''}" data-plan="${esc(r.o.id)}" aria-label="오늘 계획에 담기">${inPlan(r.o.id)?BMK:PLUS}</button></div>`).join('')||'<div class="r"><span class="mute">조건에 맞는 천체가 없어요</span></div>';
  renderRseg();renderPlan();renderEvents();renderPick();
 }
 function renderPick(){const b=$('#pick');if(!b)return;const r=ALL.map(o=>EV[o.id]).filter(r=>r&&r.lv>=2&&r.o.id!=='MOON').sort((a,b)=>b.score-a.score)[0];
