@@ -367,6 +367,36 @@ button.r:active{background:rgba(255,255,255,.06)}
 /* 하늘 밝기 띠: 상자 없이 배경에 스며들게 */
 .bandbar{border-radius:0!important;box-shadow:none!important;height:40px;-webkit-mask-image:linear-gradient(180deg,transparent,#000 70%),linear-gradient(90deg,transparent,#000 4%,#000 96%,transparent);-webkit-mask-composite:source-in;mask-image:linear-gradient(180deg,transparent,#000 70%),linear-gradient(90deg,transparent,#000 4%,#000 96%,transparent);mask-composite:intersect}
 .wxtop .tmp{font-size:15px;color:var(--ink2)}.wxtop .tmp b{font-size:22px;color:var(--ink);font-weight:600;margin-right:6px}
+
+.hrs.alt{margin:0;padding:6px 8px;gap:2px}
+.hrs.alt>div{width:48px;gap:4px;padding:8px 0}
+.hrs.alt>div>b{font-size:16px;font-weight:600;color:var(--ink)}
+.hrs.alt>div>em{font-style:normal;font-size:12px;color:var(--ink2);min-height:16px}
+.hrs.alt>div.dn>b{color:var(--ink3);font-weight:400}
+
+/* 하늘 지도 */
+.skycard{position:relative;border-radius:16px;overflow:hidden;height:clamp(260px,78vw,380px);background:#05070f}
+#skyc{display:block;width:100%;height:100%;touch-action:pan-y;cursor:grab}
+.skyt{position:absolute;left:12px;bottom:10px;font-size:13px;color:rgba(242,243,247,.7);pointer-events:none}
+.skyexp{position:absolute;right:10px;bottom:8px;width:36px;height:36px;border-radius:50%;display:grid;place-items:center;color:#fff;background:rgba(255,255,255,.12);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px)}
+.skypop{position:absolute;left:50%;top:12px;transform:translateX(-50%);display:flex;align-items:center;gap:10px;padding:8px 8px 8px 14px;border-radius:14px;background:rgba(20,23,36,.86);-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px);white-space:nowrap;font-size:14px;box-shadow:0 0 0 .5px rgba(255,255,255,.15)}
+.skypop[hidden]{display:none}.skypop b{font-weight:600}.skypop span{color:var(--ink2)}
+.skypop button{color:var(--blue);font-weight:500;padding:4px 6px}
+#skyfull{position:fixed;inset:0;z-index:150;background:#05070f}
+#skyf{display:block;width:100%;height:100%;touch-action:none}
+.fstop{position:absolute;left:0;right:0;top:0;padding:calc(env(safe-area-inset-top,0px) + 8px) 12px 0;display:flex;align-items:center;justify-content:space-between;pointer-events:none}
+.fstop>*{pointer-events:auto}.fstop span{font-size:15px;font-weight:600;color:rgba(242,243,247,.85)}
+#fsg.on{color:#ff8a7a;background:rgba(255,138,122,.18)}
+.fsbot{position:absolute;left:16px;right:16px;bottom:calc(env(safe-area-inset-bottom,0px) + 16px);display:flex;align-items:center;gap:12px;padding:8px 8px 8px 16px;border-radius:22px;background:rgba(20,23,36,.7);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px)}
+.fsbot input{flex:1;accent-color:#ff8a7a}
+.fsbot button{font-size:14px;font-weight:600;padding:6px 12px;border-radius:14px;background:rgba(255,255,255,.12)}
+#fspop{top:calc(env(safe-area-inset-top,0px) + 64px)}
+
+/* 천체 사진 */
+.ph{margin:14px 0 0;border-radius:16px;overflow:hidden;background:#05070f;position:relative}
+.ph img{display:block;width:100%;aspect-ratio:3/2;object-fit:cover}
+.ph figcaption{position:absolute;left:0;right:0;bottom:0;padding:16px 10px 6px;font-size:11px;background:linear-gradient(transparent,rgba(0,0,0,.6));text-align:right;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ph figcaption a{color:rgba(255,255,255,.75)}
 </style>
 </head>
 <body>
@@ -412,8 +442,8 @@ button.r:active{background:rgba(255,255,255,.06)}
   <div id="wxbody"></div>
  </div>
 
- <h2>오늘 볼만한 것 <a href="#recs">모두 보기</a></h2>
- <div class="grp" id="top5"></div>
+ <h2>하늘 <button type="button" id="skyfs">크게 보기</button></h2>
+ <div class="skycard"><canvas id="skyc" aria-label="하늘 지도"></canvas><span class="skyt num" id="skyt"></span><button type="button" class="skyexp" id="skyexp" aria-label="크게 보기"><svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path d="M14 4h6v6M10 20H4v-6M20 4l-7 7M4 20l7-7" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></button><div class="skypop" id="skypop" hidden></div></div>
 </section>
 
 <section class="view" id="v-search" hidden>
@@ -441,7 +471,7 @@ button.r:active{background:rgba(255,255,255,.06)}
  <div class="seg" id="lseg" role="group" aria-label="기록 필터"></div>
  <div id="rows"></div>
  <div class="more"><button id="exp">백업 저장</button><button id="impb">백업 불러오기</button><input type="file" id="imp" accept=".json,application/json" class="hide"></div>
- <p class="foot">기록은 이 기기에만 저장돼요.<br>위치 계산은 근사값이에요 (시각 1–2분 오차). 예보 <a href="https://open-meteo.com/">Open-Meteo</a> · 천체 목록 일부 <a href="https://github.com/mattiaverga/OpenNGC">OpenNGC</a>, 별 <a href="https://github.com/astronexus/HYG-Database">HYG</a> (CC BY-SA 4.0)</p>
+ <p class="foot">기록은 이 기기에만 저장돼요.<br>예보 <a href="https://open-meteo.com/">Open-Meteo</a> · 천체 목록 일부 <a href="https://github.com/mattiaverga/OpenNGC">OpenNGC</a>, 별 <a href="https://github.com/astronexus/HYG-Database">HYG</a>, 별자리 선 <a href="https://github.com/Stellarium/stellarium/tree/master/skycultures/modern">Stellarium</a> (CC BY-SA 4.0) · 위치 계산 <a href="https://github.com/cosinekitty/astronomy">Astronomy Engine</a> · 천체 사진 <a href="https://commons.wikimedia.org/">위키미디어 공용</a>(사진마다 저작자·라이선스 표시), <a href="https://archive.stsci.edu/dss/">DSS2</a> via <a href="https://alasky.cds.unistra.fr/hips-image-services/hips2fits">CDS hips2fits</a></p>
 </section>
 </main>
 
@@ -453,6 +483,7 @@ button.r:active{background:rgba(255,255,255,.06)}
  <a href="#log" data-tab="log"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="3.5" width="16" height="17" rx="3" fill="none" stroke="currentColor" stroke-width="2"/><path d="M8.5 12l2.5 2.5 4.5-5" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>기록</a>
 </div></nav>
 
+<div id="skyfull" hidden><canvas id="skyf" aria-label="하늘 지도"></canvas><div class="fstop"><button type="button" class="icon" id="fsx" aria-label="닫기"><svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg></button><span class="num" id="fst"></span><button type="button" class="icon" id="fsg" aria-pressed="false" aria-label="휴대폰 방향 따라가기"><svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="2"/><path d="M12 5l2.6 7H9.4z" fill="#ff8a7a"/><path d="M12 19l-2.6-7h5.2z" fill="currentColor" opacity=".55"/></svg></button></div><div class="fsbot"><input type="range" id="fsr" aria-label="시각"><button type="button" id="fsnow">지금</button></div><div class="skypop" id="fspop" hidden></div></div>
 <div class="scrim" id="scrim" hidden></div>
 <div class="dexov" id="dexov" hidden><div class="dexcard" id="dexcard" role="dialog" aria-modal="true"></div></div>
 <div class="sheet" id="sheet" tabindex="-1" role="dialog" aria-modal="true" aria-label="관측 조건" hidden>
@@ -480,6 +511,8 @@ button.r:active{background:rgba(255,255,255,.06)}
 </div>
 <svg id="lgdefs" width="0" height="0" style="position:absolute" aria-hidden="true"><defs></defs></svg>
 
+<script src="astronomy.min.js"></script>
+<script src="skydata.js"></script>
 <script>
 {
 const $=s=>document.querySelector(s);
@@ -1624,6 +1657,1131 @@ const CAT=CAT_TXT.trim().split('\n').map(l=>{
  const sg=de[0]==='-'?-1:1;const [dd,dm]=de.slice(1).split(' ').map(Number);
  return{id,ko:ko||'',en,t,c,ra:(rh+rm/60)*15,dec:sg*(dd+dm/60),mag:+mag,sp:sp==='1',kind:'fixed',lab:lb||id.replace(/^(NGC|IC|Cr|Mel)(\d)/,'$1 $2')};
 });
+/* 크기(′, OpenNGC)·바이어 명칭·거리(광년, HYG) */
+const EXT_TXT=`M1|8x4||
+M2|8.4||
+M3|16.2||
+M4|28.2||
+M5|15||
+M6|15.6||
+M7|22.2||
+M8|45x30||
+M9|6.9||
+M10|9.3||
+M11|9||
+M12|11.1||
+M13|16.5||
+M14|9.9||
+M15|11.1||
+M16|120x25||
+M17|12.6||
+M18|6||
+M19|7.5||
+M20|28||
+M21|6||
+M22|12.6||
+M23|16.8||
+M24|120x60||
+M25|14.1||
+M26|6||
+M27|6.7||
+M28|5.1||
+M29|3.6||
+M30|9||
+M31|177.8x69.7||
+M32|7.7x4.9||
+M33|62.1x36.7||
+M34|22.5||
+M35|24||
+M36|7.2||
+M37|11.4||
+M38|9.6||
+M39|19.5||
+M41|12||
+M42|90x60||
+M43|20x15||
+M44|108.6||
+M46|21||
+M47|19.8||
+M48|28.2||
+M49|10.2x8.4||
+M50|14.1||
+M51|13.7x11.7||
+M52|9.9||
+M53|9||
+M54|5.1||
+M55|12||
+M56|5.8||
+M57|1.3||
+M58|5x3.8||
+M59|4.5x3.2||
+M60|6.8x5.5||
+M61|6.9x6.6||
+M62|7.8||
+M63|11.8x7.2||
+M64|10.5x5.3||
+M65|7.6x2||
+M66|10.3x4.6||
+M67|33||
+M68|6.6||
+M69|5.7||
+M70|6.6||
+M71|6.9||
+M72|4.5||
+M74|9.9x9.3||
+M75|3.6||
+M76|1.1||
+M77|6.1x5.6||
+M78|4.5||
+M79|7.2||
+M80|5.7||
+M81|21.6x11.2||
+M82|11x5.1||
+M83|13.6x13.2||
+M84|7.4x6.4||
+M85|7x5.3||
+M86|11.5x8.4||
+M87|7.1x6.7||
+M88|8.7x4.4||
+M89|8.1x8||
+M90|9.1x3.8||
+M91|5.5x4.5||
+M92|14.4||
+M93|15||
+M94|7.7x6.7||
+M95|7.2x4.5||
+M96|8.3x5.5||
+M97|3.6||
+M98|11x2.7||
+M99|5x4.7||
+M100|6.1x5.6||
+M101|24x23.1||
+M103|4.5||
+M104|8.4x4.9||
+M105|4.9x4.2||
+M106|17x7.2||
+M107|7.8||
+M108|4x1.7||
+M109|8.1x5.6||
+M110|16.2x9.6||
+NGC869|14.4||
+NGC7000|120x30||
+NGC6960|210x160||
+NGC7293|16.3||
+NGC253|26.8x4.6||
+NGC891|13x3||
+NGC4565|16.8x2.9||
+NGC4631|14.4x2.2||
+NGC2403|19.9x10.1||
+NGC6543|0.9||
+NGC3242|0.4||
+NGC2392|0.9||
+NGC7662|0.3||
+NGC7009|0.7x0.5||
+NGC6826|0.4||
+NGC457|7.8||
+NGC5139|27||
+NGC5128|25.9x19.8||
+Albireo||β¹ Cyg|434
+Mizar||ζ UMa|86
+Almach||γ¹ And|393
+Polaris||α UMi|433
+Sirius||α CMa|9
+Betelgeuse||α Ori|498
+Vega||α Lyr|25
+Altair||α Aql|17
+Arcturus||α Boo|37
+NGC1980|9.3||
+NGC6231|13.8||
+NGC884|10.5||
+IC4592|60x40||
+NGC2232|9.9||
+NGC2264|11.4||
+IC4665|24.6||
+NGC1981|9||
+IC4756|24||
+NGC6530|6||
+NGC6633|12||
+IC4605|30x15||
+NGC2239|9.3||
+NGC1499|160x40||
+IC4604|60x25||
+NGC6871|9.3||
+NGC2281|10.8||
+NGC6281|10.2||
+NGC6374|6.9||
+NGC7686|3.6||
+NGC752|39||
+NGC1788|2||
+NGC2477|18.6||
+NGC6124|13.5||
+NGC2169|7.2||
+NGC2238|80x60||
+NGC2301|10.2||
+NGC6322|6.3||
+NGC6605|6.3||
+IC1287|20x10||
+NGC1746|18||
+NGC7160|4.2||
+NGC1545|4.2||
+NGC2546|16.5||
+NGC6940|10.8||
+NGC1528|9.6||
+NGC1647|27||
+NGC1662|13.8||
+NGC6242|6.6||
+NGC7243|15||
+IC1805|60||
+IC1848|40x10||
+NGC129|5.4||
+NGC654|6.3||
+NGC2354|4.8||
+NGC2520|9.3||
+NGC2539|12.3||
+NGC1444|3.6||
+NGC6169|4.2||
+NGC1027|7.8||
+NGC1342|6.3||
+NGC2129|3.9||
+NGC2343|7.5||
+NGC2423|11.7||
+NGC6709|8.7||
+NGC7789|14.4||
+NGC2175|5.4||
+NGC6811|7.2||
+NGC1502|10.2||
+NGC2439|8.7||
+NGC5986|5.4||
+IC444|8x4||
+NGC225|4.2||
+NGC1582|7.8||
+NGC1807|5.4||
+NGC1857|4.5||
+NGC1973|5||
+NGC1975|10x5||
+NGC2571|7.2||
+NGC6992|60x8||
+NGC6995|12||
+NGC7063|6.3||
+NGC663|6||
+NGC2353|6.6||
+NGC6823|6||
+IC5146|10||
+NGC2335|8.7||
+NGC2360|9||
+NGC6235|4.2||
+NGC6425|4.8||
+NGC7023|10x8||
+NGC7082|9||
+NGC7380|25x20||
+IC4996|6||
+NGC2251|5.7||
+NGC2409|0.1||
+NGC2482|6.6||
+NGC6819|6.9||
+NGC2384|4.8||
+NGC2396|6.6||
+NGC2567|6||
+NGC6284|6.6||
+NGC6356|5.4||
+NGC6888|20x10||
+NGC6910|6.3||
+NGC1893|6||
+NGC2286|5.4||
+NGC6716|7.2||
+NGC6755|6||
+NGC957|10.2||
+NGC1664|11.4||
+NGC2483|3.3||
+NGC2506|10.8||
+NGC2533|5||
+NGC3680|5.7||
+NGC6520|5.4||
+NGC6866|5.1||
+NGC7039|7.8||
+IC447|25x20||
+IC1284|17x15.1||
+NGC1778|4.5||
+NGC1817|9.3||
+NGC2252|6.6||
+NGC2345|6.9||
+NGC7209|6||
+NGC7234|2.4||
+NGC6664|6||
+NGC6834|4.5||
+NGC6939|12||
+NGC659|4.2||
+NGC744|11.7||
+NGC2367|5.4||
+NGC2414|5.4||
+NGC2489|4.2||
+NGC6830|4.2||
+NGC7510|3.9||
+IC5070|60x50||
+NGC2071|7x5||
+NGC2374|9||
+NGC2395|4.6||
+NGC6259|6||
+NGC6546|6.9||
+NGC6647|3.6||
+NGC6883|4.5||
+NGC188|17.7||
+NGC288|9.6||
+NGC6572|0.2||
+NGC637|4.5||
+NGC1907|5.4||
+NGC6249|7.6||
+NGC6451|7.2||
+NGC6469|9||
+NGC6743|6.9||
+NGC2420|7.5||
+NGC2421|5.1||
+NGC2453|3||
+NGC7062|3.6||
+IC2157|2.7||
+NGC1245|11.4||
+NGC1513|5.1||
+NGC2215|8.4||
+NGC2324|8.7||
+NGC2383|4.2||
+NGC2627|5.4||
+NGC7086|4.8||
+NGC7261|6.9||
+NGC55|29.9x3||
+NGC1316|13.5x7.7||
+NGC2194|8.7||
+NGC2236|5.4||
+NGC2247|2||
+NGC2331|4.8||
+NGC5897|9.9||
+NGC6192|7.5||
+NGC6396|3.3||
+NGC6645|5.4||
+NGC7027|0.2||
+NGC7790|3.6||
+NGC2158|8.4||
+NGC2204|6.3||
+NGC2659|5.1||
+NGC6568|7.8||
+NGC300|19.4x13.1||
+NGC1269|11.2x9.9||
+NGC2186|4.2||
+IC1369|5.1||
+NGC189|2.7||
+NGC436|5.7||
+NGC6400|6||
+NGC6802|4.5||
+NGC956|4.5||
+NGC2250|5.1||
+NGC2298|4.8||
+NGC2299|4.8||
+NGC2903|11.9x5.3||
+NGC6649|5.6||
+IC1434|4.8||
+NGC2180|4.2||
+NGC2182|3x2||
+NGC6316|4.8||
+NGC6625|6||
+IC1442|4.2||
+NGC146|3.6||
+NGC2112|21||
+NGC2254|4.2||
+NGC3115|7.1x3||
+NGC3521|8.3x4.5||
+NGC6553|5.4||
+NGC6946|11.4x10.8||
+NGC7031|3.9||
+IC127|1.7x0.5||
+NGC185|12.9x10.8||
+NGC247|19.7x5.5||
+NGC2587|6||
+NGC2658|7.2||
+NGC3132|0.5||
+NGC6704|3.3||
+NGC7245|3.9||
+NGC381|6||
+NGC2509|4.8||
+NGC6818|0.8||
+NGC7142|9.6||
+NGC7793|10.4x6||
+IC418|0.2||
+NGC133|2.1||
+NGC1360|6.4||
+NGC1399|8.5x7.7||
+NGC2141|5.4||
+NGC2243|5.1||
+NGC2440|0.3||
+NGC2997|10.3x6.2||
+NGC3628|11x3.4||
+NGC4365|5.1x3.7||
+NGC4697|7.1x4.2||
+NGC4725|9.7x7.1||
+NGC6683|3||
+NGC7331|9.3x3.8||
+NGC7788|2.4||
+IC1613|18.3x17.1||
+NGC559|9||
+NGC1023|7.4x3.1||
+NGC1999|2||
+NGC2266|4.2||
+NGC2451|37.5||
+NGC4699|4x3||
+NGC6268|6||
+NGC6569|4.5||
+NGC6791|6.3||
+NGC1398|7x4.9||
+NGC1496|2.1||
+NGC1535|0.8||
+NGC2311|6||
+NGC2479|6.3||
+NGC3621|9.8x4||
+NGC3923|6.9x4.5||
+NGC4449|4.7x2.7||
+NGC4526|9.6x3.3||
+NGC5195|5.5x4.4||
+NGC5824|5.1||
+NGC6302|0.7||
+NGC6507|4.8||
+NGC7226|3||
+IC342|19.8x18.8||
+NGC147|9.4x5.4||
+NGC1395|4.7x4||
+NGC1407|5.7x5.3||
+NGC2355|6||
+NGC2580|3||
+NGC2683|9.5x2.7||
+NGC3585|6.6x3.3||
+NGC4125|5.9x4.6||
+NGC4490|6.7x1.6||
+NGC4753|6.5x3.1||
+NGC5466|6.6||
+NGC6139|4.5||
+NGC6210|0.5||
+NGC6638|4.2||
+NGC7067|2.4||
+NGC7128|3||
+NGC7295|2.7||
+NGC103|2.7||
+NGC1097|10.6x6.4||
+NGC3184|7.4x7.2||
+NGC4214|6.8x5.3||
+NGC4236|23.5x6.8||
+NGC4494|4.3x4.1||
+NGC6535|3.6||
+NGC6590|4x3||
+NGC6760|5.4||
+NGC1380|4.6x2.2||
+NGC1404|5x4.4||
+NGC2768|5.6x2.2||
+NGC3077|5.2x4.3||
+NGC4216|7.8x1.8||
+NGC4535|8.2x7.5||
+NGC4559|10.6x4.8||
+NGC5102|9.7x3.7||
+NGC5866|6.3x2.7||
+NGC6229|4.8||
+NGC6544|6||
+IC405|50x30||
+IC5332|6.1x5.8||
+NGC1555|1.8x1.4||
+NGC2269|4.8||
+NGC2282|3||
+NGC2304|4.8||
+NGC3344|6.7x6.4||
+NGC3384|5.2x2.4||
+NGC3607|4.6x4||
+NGC4636|6.3x4.7||
+NGC5053|4.8||
+NGC5248|4.1x2.4||
+NGC6342|6.6||
+NGC6496|4.6||
+NGC6583|3.6||
+NGC6997|6.9||
+NGC7507|3.3x3.2||
+NGC720|4.5x2.4||
+NGC925|10.7x5.8||
+NGC1232|6.8x5.8||
+NGC1365|12x6.1||
+NGC1532|11.3x3.1||
+NGC1931|4.8||
+NGC2419|4.5||
+NGC2784|4.8x1.9||
+NGC3675|5.9x3.3||
+NGC3953|6.1x3.1||
+NGC4429|5.3x2.4||
+NGC4473|4.3x2.5||
+NGC5068|7.5x6.7||
+NGC5322|5.6x3.5||
+NGC5634|4.5||
+NGC6216|4.2||
+NGC6503|5.9x2||
+NGC6822|17.4x16.8||
+IC356|4x3.7||
+IC4406|0.6||
+NGC936|4.4x3.2||
+NGC1514|2.2||
+NGC1792|5.5x2.8||
+NGC1808|5.4x1.8||
+NGC2432|5.4||
+NGC2455|4.5||
+NGC2775|4.2x3.4||
+NGC2841|6.9x3.3||
+NGC2976|5.8x3||
+NGC3489|3.4x2||
+NGC4038|5.4x3.8||
+NGC4244|16.2x7.2||
+NGC4278|2.9x2.8||
+NGC4293|6.2x3.7||
+NGC4414|1.9x1.1||
+NGC4459|4.2x3.2||
+NGC4762|8.3x3.5||
+NGC5363|4.2x2.8||
+NGC5846|4.3x4||
+NGC6642|3.9||
+NGC7424|5x2.7||
+IC10|6.8x6||
+NGC134|8.4x1.8||
+NGC488|5x3.7||
+NGC524|3.4x3.4||
+NGC584|3.8x2.5||
+NGC613|5.5x4.5||
+NGC772|4.6x2.5||
+NGC908|6.1x2.8||
+NGC1350|5.2x2.6||
+NGC3377|3.9x1.9||
+NGC4395|4.2x1.4||
+NGC4477|3.7x3.2||
+NGC4605|5.9x2.3||
+NGC4696|3.9x2.6||
+NGC5061|3.8x3||
+NGC5253|5x2.1||
+NGC6287|5.4||
+IC5267|5.6x4.1||
+NGC45|6.2x4.4||
+NGC1326|4.3x2.9||
+NGC1332|5.3x3.8||
+NGC1340|5.1x3.1||
+NGC1512|8.4x4||
+NGC2613|7.6x1.8||
+NGC2655|3.9x2.1||
+NGC3198|6.5x1.8||
+NGC3557|4.4x3.4||
+NGC3631|3.7x3.1||
+NGC3640|4.3x3.8||
+NGC3938|3.5x3.4||
+NGC3941|3.5x2.3||
+NGC4274|3.6x1.7||
+NGC5247|5.3x4.3||
+NGC5907|11.3x1.8||
+IC1459|4.6x3.2||
+IC2165|0.1||
+IC2574|12.9x5.6||
+IC4296|4.6x2.4||
+IC4997|0||
+NGC1300|6x3.1||
+NGC2309|5.4||
+NGC2985|3.6x2.9||
+NGC3109|16x2.7||
+NGC3412|4x2.2||
+NGC3726|5.3x3.5||
+NGC4030|3.8x2.6||
+NGC4517|9x1.4||
+NGC4527|6.3x1.7||
+NGC4536|7.1x2.5||
+NGC4596|3.9x3.3||
+NGC4654|4.7x2.5||
+NGC4664|4.5||
+NGC4754|4.2x1.9||
+NGC5084|9.9x2.5||
+NGC5101|5.9x5.5||
+NGC5364|3.8x1.7||
+NGC5566|5.4x2.1||
+NGC5813|4.1x2.7||
+NGC6453|5.4||
+NGC6589|4x3||
+NGC6790|0.1||
+NGC6891|0.2||
+NGC7006|4.2||
+NGC7217|4.5x3.8||
+NGC7492|3||
+IC3568|0.4||
+NGC404|3.4x3.4||
+NGC1055|6.9x3.5||
+NGC1084|3.4x2.2||
+NGC1302|4.3x3.9||
+NGC2217|4.6x4.1||
+NGC2663|3.9x2.8||
+NGC2835|6.4x3.7||
+NGC2986|4.8x3.9||
+NGC3166|4.5x2.8||
+NGC3359|4.1x2.8||
+NGC3486|5.8x4.1||
+NGC3608|3.2x2.7||
+NGC3893|2.7x1.4||
+NGC4088|7x2.6||
+NGC4096|5.7x1.4||
+NGC4105|4.3x3.4||
+NGC4314|3.7x3.6||
+NGC4442|4.3x1.6||
+NGC4457|2.8x2.4||
+NGC4546|3.2x1.8||
+NGC4856|4.2x1.6||
+NGC4958|4.8x1.2||
+NGC5078|2.6x0.6||
+NGC5746|7.2x1.1||
+NGC6384|2.5x1.1||
+NGC6404|4.2||
+NGC6756|3.6||
+NGC7727|3.6x2.8||
+NGC7814|4.4x1.9||
+IC1297|0.1||
+IC4593|0.7||
+NGC1367|4.9x3.3||
+NGC1425|4.9x2.1||
+NGC1537|4.3x2.8||
+NGC1605|3.3||
+NGC2146|5.3x4.3||
+NGC2336|5x2.8||
+NGC3079|8.2x1.3||
+NGC3718|4.7x2.3||
+NGC3898|3.5x2.1||
+NGC3962|4.2x3||
+NGC4147|2.4||
+NGC4589|2.9x2.3||
+NGC4643|2.2x1.8||
+NGC4698|3.8x1.6||
+NGC4710|4.4x1.1||
+NGC4936|2.9x2.4||
+NGC5005|4.8x1.5||
+NGC5033|9.8x4.6||
+NGC6401|4.5||
+NGC6528|3.6||
+NGC6644|0||
+NGC7008|1.4||
+IC2149|0.1||
+IC4776|0.1||
+NGC278|2.4x2.3||
+NGC821|2.5x2.1||
+NGC1201|3.4x2||
+NGC1387|3x2.9||
+NGC1637|3.2x2.7||
+NGC2259|6||
+NGC2438|1.1||
+NGC2566|4x2.8||
+NGC3245|3.6x2.3||
+NGC3610|2.4x2.4||
+NGC3613|3.5x1.8||
+NGC3665|4.1x3||
+NGC3810|3.4x2.3||
+NGC3904|3.5x2.5||
+NGC3945|5.5x3.3||
+NGC4026|4.4x0.9||
+NGC4036|4.8x2.1||
+NGC4111|1.8x0.6||
+NGC4251|2.3x1.2||
+NGC4371|3.9x1.8||
+NGC4568|4.3x1.9||
+NGC4618|3.6x2.3||
+NGC4651|3.9x2.6||
+NGC4666|5x2||
+NGC5018|3.5x2.2||
+NGC5044|3.7x3.2||
+NGC5054|5x2.9||
+NGC5419|4x3||
+NGC5838|3.9x1.3||
+IC113|0.3x0.3||
+IC4634|0.1||
+NGC246|4.1||
+NGC596|2.1x1.6||
+NGC672|7x2.7||
+NGC986|3.8x3||
+NGC1187|4.1x3||
+NGC1317|3.1x2.6||
+NGC1333|19.5||
+NGC1427|4.3x2.9||
+NGC1448|8x1.5||
+NGC1964|5.2x2.3||
+NGC2090|4.5x1.7||
+NGC2192|5.4||
+NGC2681|4||
+NGC2859|3.2x2.8||
+NGC2974|3.5x2.1||
+NGC3169|4.3x2.6||
+NGC3338|1.2x0.7||
+NGC3348|2.1||
+NGC3593|4.7x1.9||
+NGC3887|3.3x2.6||
+NGC3949|2.3x1.3||
+NGC4179|4.5x1.2||
+NGC4267|2.5x1.8||
+NGC4350|2.8x1.3||
+NGC4361|1.1||
+NGC4373|4x2.1||
+NGC4438|9.2x4||
+NGC4450|5.5x3.8||
+NGC4689|3.8x2.9||
+NGC5576|2.8x1.9||
+NGC6153|0.4||
+NGC6884|0.1||
+NGC7026|0.3||
+IC434|90x30||
+IC4329|4.7x2.6||
+IC5148|2.3||
+NGC609|4.8||
+NGC1600|3.3x2||
+NGC2245|2||
+NGC3091|3.7x2.2||
+NGC3223|4.3x2.8||
+NGC3626|2.9x1.9||
+NGC3705|4.3x1.7||
+NGC3877|5.4x1.2||
+NGC4435|3x2.1||
+NGC4503|3.5x1.6||
+NGC4691|3x2.5||
+NGC4845|5.5x1.2||
+NGC5850|3.4x2.4||
+NGC5873|0.1||
+NGC6563|0.8||
+NGC6567|0.1||
+NGC7184|6x1.3||
+NGC7457|4x2.2||
+NGC7606|5.3x4.5||
+NGC7635|15x8||
+S24608||α Aur|43
+S24436||β Ori|863
+S37279||α CMi|11
+S21421||α Tau|67
+S65474||α Vir|250
+S80763||α Sco|554
+S37826||β Gem|34
+S102098||α Cyg|1412
+S113368||α PsA|25
+S49669||α Leo|79
+S33579||ε CMa|405
+S25336||γ Ori|252
+S25428||β Tau|134
+S36850||α Gem|51
+S85927||λ Sco|571
+S26311||ε Ori|1977
+S26727||ζ Ori|736
+S109268||α Gru|101
+S15863||α Per|506
+S34444||δ CMa|1607
+S39953||γ² Vel|1117
+S54061||α UMa|123
+S62956||ε UMa|83
+S90185||ε Sgr|143
+S28360||β Aur|81
+S31681||γ Gem|109
+S67301||η UMa|104
+S86228||θ Sco|300
+S3419||β Cet|96
+S9884||α Ari|66
+S30324||β CMa|493
+S46390||α Hya|180
+S50583||γ¹ Leo|130
+S92855||σ Sgr|228
+S677||α And|97
+S4427||γ Cas|549
+S5447||β And|197
+S14576||β Per|90
+S27366||κ Ori|647
+S57632||β Leo|36
+S68933||θ Cen|59
+S72607||β UMi|131
+S86032||α Oph|49
+S112122||β Gru|177
+S3179||α Cas|228
+S25930||δ Ori|692
+S39429||ζ Pup|1084
+S44816||λ Vel|545
+S61932||γ Cen|130
+S76267||α CrB|75
+S87833||γ Dra|154
+S100453||γ Cyg|1832
+S746||β Cas|55
+S53910||β UMa|80
+S71352||η Cen|306
+S71860||α Lup|465
+S78401||δ Sco|491
+S82396||ε Sco|64
+S2081||α Phe|85
+S58001||γ UMa|83
+S72105||ε Boo|203
+S84012||η Oph|88
+S86670||κ Sco|483
+S107315||ε Peg|690
+S113881||β Peg|196
+S14135||α Cet|249
+S35904||η CMa|1989
+S68002||ζ Cen|382
+S81377||ζ Oph|366
+S102488||ε Cyg|73
+S105199||α Cep|49
+S113963||α Peg|133
+S8903||β Ari|59
+S25985||α Lep|2219
+S26634||α Col|261
+S28380||θ Aur|166
+S54872||δ Leo|58
+S59803||γ Crv|154
+S61359||β Crv|146
+S74785||β Lib|185
+S77070||α Ser|74
+S78820||β¹ Sco|404
+S93506||ζ Sgr|88
+S6686||δ Cas|99
+S23015||ι Aur|493
+S35264||π Pup|807
+S52727||μ Vel|117
+S61941||γ Vir|38
+S67927||η Boo|37
+S73273||β Lup|383
+S79593||δ Oph|171
+S80331||η Dra|92
+S85696||υ Sco|576
+S89931||δ Sgr|348
+S97278||γ Aql|395
+S1067||γ Peg|392
+S18246||ζ Per|752
+S23875||β Eri|89
+S25606||β Lep|160
+S26241||ι Ori|2330
+S39757||ρ Pup|64
+S65109||ι Cen|59
+S72622||α² Lib|76
+S76297||γ Lup|421
+S80816||β Her|139
+S81266||τ Sco|474
+S81693||ζ Her|35
+S84345||α¹ Her|360
+S85670||β Dra|380
+S85792||α Ara|267
+S86742||β Oph|82
+S90496||λ Sgr|78
+S13847||θ¹ Eri|161
+S14328||γ Per|243
+S17702||η Tau|403
+S18532||ε Per|638
+S30343||μ Gem|232
+S36188||β CMi|162
+S60965||δ Crv|87
+S63125||α² CVn|115
+S63608||ε Vir|110
+S78265||π Sco|586
+S80112||σ Sco|697
+S94141||π Sgr|510
+S97165||δ Cyg|165
+S106278||β Aqr|537
+S107556||δ Cap|39
+S112158||η Peg|214
+S10064||β Tri|127
+S17358||δ Per|516
+S18543||γ Eri|203
+S23416||ε Aur|2132
+S26451||ζ Tau|445
+S30122||ζ CMa|362
+S33977||ο² CMa|2764
+S47908||ε Leo|247
+S54539||ψ UMa|145
+S59316||ε Crv|318
+S64962||γ Hya|134
+S71075||γ Boo|87
+S75097||γ UMi|487
+S82514||μ¹ Sco|501
+S87073||ι¹ Sco|1930
+S88635||γ² Sgr|97
+S93747||ζ Aql|83
+S100345||β Cap|327
+S108085||γ Gru|211
+S109074||α Aqr|524
+S27628||β Col|87
+S32246||ε Gem|845
+S43813||ζ Hya|167
+S44127||ι UMa|47
+S45860||α Lyn|203
+S50801||μ UMa|230
+S52943||ν Hya|144
+S73334||κ Cen|383
+S84379||δ Her|75
+S89642||η Sgr|146
+S94376||δ Dra|97
+S101772||α Ind|98
+S22449||π³ Ori|26
+S23685||ε Lep|213
+S23767||η Aur|243
+S31685||ν Pup|371
+S36377||σ Pup|194
+S46853||θ UMa|44
+S68895||π Hya|101
+S73714||σ Lib|288
+S75141||δ Lup|884
+S79882||ε Oph|106
+S83000||κ Oph|91
+S83895||ζ Dra|328
+S84380||π Her|377
+S87261|||126
+S89962||η Ser|60
+S92041||φ Sgr|239
+S93194||γ Lyr|620
+S99473||θ Aql|286
+S104732||ζ Cyg|143
+S106032||β Cep|685
+S116727||γ Cep|46
+S3092||δ And|106
+S5165||β Phe|
+S14354||ρ Per|308
+S24305||μ Lep|186
+S29655||η Gem|385
+S38170||ξ Pup|1199
+S54879||θ Leo|165
+S59774||δ UMa|81
+S75458||ι Dra|101
+S84143||η Sco|73
+S84970||θ Oph|436
+S88048||ν Oph|151
+S93864||τ Sgr|122
+S113136||δ Aqr|161
+S6867||γ Phe|234
+S8796||α Tri|63
+S8886||ε Cas|412
+S18724||λ Tau|484
+S20894||θ² Tau|150
+S25281||η Ori|977
+S26207||λ Ori|1098
+S32362||ξ Gem|59
+S41704||ο UMa|179
+S43109||ε Hya|129
+S50335||ζ Leo|274
+S63090||δ Vir|198
+S66249||ζ Vir|74
+S67464||ν Cen|437
+S75264||ε Lup|512
+S78384||η Lup|442
+S86974||μ Her|27
+S93805||λ Aql|124
+S95501||δ Aql|51
+S102422||η Cep|47
+S109492||ζ Cep|836
+S112029||ζ Peg|204
+S3821||η Cas|19
+S5364||η Cet|124
+S8102||τ Cet|12
+S12706||γ Cet|80
+S17378||δ Eri|29
+S20042||υ⁴ Eri|178
+S20889||ε Tau|147
+S27288||ζ Lep|70
+S32759||κ CMa|659
+S33856||σ CMa|1121
+S35550||δ Gem|60
+S40526||β Cnc|303
+S47508||ο Leo|130
+S49583||η Leo|1269
+S50372||λ UMa|138
+S55219||ν UMa|399
+S56343||ξ Hya|130
+S67472||μ Cen|506
+S69996||ι Lup|338
+S73555||β Boo|225
+S74666||δ Boo|122
+S77516||μ Ser|170
+S81833||η Her|109
+S86263||ξ Ser|105
+S89937||χ Dra|26
+S90422||α Tel|278
+S92420||β Lyr|962
+S93085||ξ² Sgr|365
+S98337||γ Sge|258
+S109427||θ Peg|92
+S112724||ι Cep|115
+S112748||μ Peg|106
+S1562||ι Cet|275
+S6537||θ Cet|114
+S7097||η Psc|350
+S7607||51 And|177
+S13209||41 Ari|166
+S15900||ο Tau|291
+S17847||27 Tau|382
+S20205||γ Tau|162
+S24674||τ Ori|494
+S27072||γ Lep|29
+S33018||θ Gem|189
+S35350||λ Gem|101
+S37740||κ Gem|141
+S37819|||1132
+S44471||κ UMa|358
+S46651||ψ Vel|61
+S46733||23 UMa|78
+S49841||λ Hya|113
+S55282||δ Crt|186
+S57757||β Vir|36
+S71053||ρ Boo|160
+S75177||φ¹ Lup|275
+S76470||υ Lib|224
+S77233||β Ser|155
+S82545||μ² Sco|474
+S82729||ζ² Sco|132
+S100064||α² Cap|106
+S101769||β Del|101
+S110960||ζ¹ Aqr|92
+S113726||ο And|687
+S2920||ζ Cas|593
+S8645||ζ Cet|235
+S15474||τ⁴ Eri|305
+S16083||ξ Tau|209
+S16537||ε Eri|10
+S17499||17 Tau|405
+S22549||π⁴ Ori|1052
+S23453||ζ Aur|786
+S28103||η Lep|49
+S28358||δ Aur|126
+S38414|||353
+S42828||α Pyx|879
+S57399||χ UMa|184
+S68756||α Dra|303
+S72220||109 Vir|134
+S75695||β CrB|112
+S76600||τ Lib|367
+S77622||ε Ser|70
+S80170||γ Her|193
+S87585||ξ Dra|113
+S87933||ξ Her|137
+S88771||72 Oph|87
+S97365||δ Sge|594
+S98036||β Aql|45
+S104060||ξ Cyg|843
+S104887||τ Cyg|66
+S106985||γ Cap|157
+S112961||λ Aqr|385
+S114341||88 Aqr|271
+S114971||γ Psc|138
+S9487||α Psc|151
+S13268||η Per|879
+S14668||κ Per|113
+S14879||α For|46
+S17448||ο Per|1121
+S17529||ν Per|557
+S20455||δ¹ Tau|156
+S20885||θ¹ Tau|154
+S21393||υ² Eri|214
+S26549||σ Ori|1073
+S27654||δ Lep|114
+S30867||β Mon|677
+S36046||ι Gem|120
+S37229|||347
+S42570|||
+S44511|||300
+S45688||38 Lyn|125
+S48319||υ UMa|116
+S51069||μ Hya|234
+S51624||ρ Leo|
+S51986|||88
+S53229||46 LMi|95
+S56211||λ Dra|333
+S68245||φ Cen|525
+S71795||ζ Boo|176
+S76276||δ Ser|228
+S76952||γ CrB|146
+S80883||λ Oph|173
+S86414||ι Her|455
+S87108||γ Oph|103
+S88794||ο Her|338
+S89341||μ Sgr|
+S93683||ο Sgr|142
+S94779||κ Cyg|124
+S95853||ι² Cyg|121
+S97433||ε Dra|148
+S99675||31 Cyg|884
+S101958||α Del|254
+S102618||ε Aqr|208
+S105881||ζ Cap|386
+S109176||ι Peg|38
+S111169||α Lac|103
+S116584||λ And|86
+S765||ε Phe|144
+S2072||κ Phe|78
+S4436||μ And|130
+S7083||δ Phe|142
+S8832||γ² Ari|164
+S13531||τ Per|254
+S13701||η Eri|137
+S17573||20 Tau|383
+S18907||ν Tau|117
+S19747||α Hor|115
+S21444||ν Eri|675
+S21594||53 Eri|110
+S25859||ε Col|263
+S30277||δ Col|234
+S33152||ο¹ CMa|
+S37447||α Mon|148
+S37677||3 Pup|
+S41307|||122
+S42911||δ Cnc|131
+S43023|||1853
+S45336||θ Hya|113
+S47431||ι Hya|263
+S48455||μ Leo|124
+S50191|||101
+S60129||η Vir|265
+S61281||κ Dra|490
+S61622||τ Cen|131
+S65936|||906
+S68282||υ¹ Cen|427
+S71957||μ Vir|60
+S73807||π Lup|443
+S74376||κ¹ Lup|180
+S76333||γ Lib|163
+S78072||γ Ser|37
+S78104||ρ Sco|472
+S78933||ω¹ Sco|471
+S79992||τ Her|307
+S83207||ε Her|155
+S87808||θ Her|753
+S88192||67 Oph|1231
+S90139||109 Her|119
+S91117||α Sct|199
+S95168||ρ¹ Sgr|127
+S97804||η Aql|1382
+S98110||η Cyg|135
+S103413||ν Cyg|374
+S104987||α Equ|190
+S110395||γ Aqr|164
+S114421||ι Gru|183
+S9347||υ Cet|293
+S9598||50 Cas|157
+S18614||ξ Per|1245
+S19343||48 Per|477
+S20535||43 Eri|296
+S27673||ν Aur|230
+S28328||η Col|472
+S29651||γ Mon|498
+S31592||ν² CMa|64
+S42515||β Pyx|416
+S44248|||52
+S55642||ι Leo|77
+S77634||χ Lup|195
+S79374||ν Sco|474
+S95241||β¹ Sgr|314
+S95347||α Sgr|182
+S99848||32 Cyg|1059
+S106481||ρ Cyg|124
+S110997||δ¹ Gru|309
+S112440||λ Peg|365
+S115438||98 Aqr|163
+M45|110||
+NGC2244|24||
+Cr399|60||
+Mel111|275||
+Mel25|330||
+M40|0.8||
+M73|2.8||
+M102|5.2x2.3||`;
+const EXT={};EXT_TXT.split('\n').forEach(l=>{const [id,sz,by,ly]=l.split('|');EXT[id]={sz,by,ly:ly?+ly:null}});
+/* 정밀 계산: Astronomy Engine(MIT)이 있으면 사용. 별 좌표(J2000)는 오늘 날짜 기준으로 세차 보정 */
+const AE=window.Astronomy||null;
+if(AE){try{const rot=AE.Rotation_EQJ_EQD(AE.MakeTime(new Date()));CAT.forEach(o=>{o.ra0=o.ra;o.dec0=o.dec;const v=AE.VectorFromSphere(new AE.Spherical(o.dec,o.ra,1),AE.MakeTime(new Date()));const e=AE.EquatorFromVector(AE.RotateVector(rot,v));o.ra=e.ra*15;o.dec=e.dec})}catch(e){}}
+CAT.forEach(o=>{if(o.ra0==null){o.ra0=o.ra;o.dec0=o.dec}});
 const PE={
 mercury:[0.38709927,0.00000037,0.20563593,0.00001906,7.00497902,-0.00594749,252.25032350,149472.67411175,77.45779628,0.16047689,48.33076593,-0.12534081],
 venus:[0.72333566,0.00000390,0.00677672,-0.00004107,3.39467605,-0.00078890,181.97909950,58517.81538729,131.60246718,0.00268329,76.67984255,-0.27769418],
@@ -1643,7 +2801,8 @@ const nameOf=o=>o.kind!=="fixed"||(o.t==="ST"&&o.ko)||(o.ko&&!/\d/.test(o.id))?o
 /* ---------- 천문 계산 ---------- */
 function sunPos(ms){const n=jd(ms)-2451545,L=norm(280.460+0.9856474*n),g=norm(357.528+0.9856003*n),lam=L+1.915*sn(g)+0.020*sn(2*g),e=23.439-4e-7*n;
  return{ra:norm(at2(cs(e)*sn(lam),cs(lam))),dec:asn(sn(e)*sn(lam)),lam}}
-function moonPos(ms){const T=(jd(ms)-2451545)/36525;
+function moonPos(ms){if(AE){const t=AE.MakeTime(new Date(ms)),v=AE.GeoMoon(t),e=AE.EquatorFromVector(AE.RotateVector(AE.Rotation_EQJ_EQD(t),v)),c=AE.EclipticGeoMoon(t);return{ra:e.ra*15,dec:e.dec,lam:norm(c.lon),beta:c.lat,dist:v.Length()*AE.KM_PER_AU}}return moonPos0(ms)}
+function moonPos0(ms){const T=(jd(ms)-2451545)/36525;
  const Lp=218.3164477+481267.88123421*T,Dm=297.8501921+445267.1114034*T,M=357.5291092+35999.0502909*T,Mp=134.9633964+477198.8675055*T,F=93.2720950+483202.0175233*T;
  const lon=Lp+6.288774*sn(Mp)+1.274027*sn(2*Dm-Mp)+0.658314*sn(2*Dm)+0.213618*sn(2*Mp)-0.185116*sn(M)-0.114332*sn(2*F)+0.058793*sn(2*Dm-2*Mp)+0.057066*sn(2*Dm-M-Mp)+0.053322*sn(2*Dm+Mp)+0.045758*sn(2*Dm-M);
  const lat=5.128122*sn(F)+0.280602*sn(Mp+F)+0.277693*sn(Mp-F)+0.173237*sn(2*Dm-F)+0.055413*sn(2*Dm-Mp+F)+0.046271*sn(2*Dm-Mp-F);
@@ -1656,7 +2815,10 @@ function helio(k,T){const p=PE[k];const a=p[0]+p[1]*T,e=p[2]+p[3]*T,I=p[4]+p[5]*
  return[(cs(om)*cs(O)-sn(om)*sn(O)*cs(I))*xp+(-sn(om)*cs(O)-cs(om)*sn(O)*cs(I))*yp,
  (cs(om)*sn(O)+sn(om)*cs(O)*cs(I))*xp+(-sn(om)*sn(O)+cs(om)*cs(O)*cs(I))*yp,
  sn(om)*sn(I)*xp+cs(om)*sn(I)*yp]}
-function planetPos(o,ms){const T=(jd(ms)-2451545)/36525,P=helio(o.key,T),E=helio('earth',T);
+const BODY={mercury:'Mercury',venus:'Venus',mars:'Mars',jupiter:'Jupiter',saturn:'Saturn',uranus:'Uranus',neptune:'Neptune'};
+function planetPos(o,ms){if(AE){const t=AE.MakeTime(new Date(ms)),b=BODY[o.key],v=AE.GeoVector(b,t,true),e=AE.EquatorFromVector(AE.RotateVector(AE.Rotation_EQJ_EQD(t),v)),il=AE.Illumination(b,t);
+  return{ra:e.ra*15,dec:e.dec,mag:il.mag,elong:AE.AngleFromSun(b,t),dist:v.Length(),phase:il.phase_fraction,ring:b==='Saturn'?il.ring_tilt:null}}return planetPos0(o,ms)}
+function planetPos0(o,ms){const T=(jd(ms)-2451545)/36525,P=helio(o.key,T),E=helio('earth',T);
  const g=[P[0]-E[0],P[1]-E[1],P[2]-E[2]],e=23.43928;
  const X=g[0],Y=g[1]*cs(e)-g[2]*sn(e),Z=g[1]*sn(e)+g[2]*cs(e);
  const r=Math.hypot(...P),D=Math.hypot(...g),Re=Math.hypot(...E);
@@ -1669,6 +2831,8 @@ const sep=(a1,d1,a2,d2)=>Math.acos(Math.max(-1,Math.min(1,sn(d1)*sn(d2)+cs(d1)*c
 const DIR=['북','북동','동','남동','남','남서','서','북서'];
 const dirOf=az=>DIR[Math.round(az/45)%8];
 
+/* 최고점 시각: 포물선 보간 */
+function trT(A,i){if(i<=0||i>=A.length-1)return NT.T[i];const a=A[i-1],b=A[i],c=A[i+1],d=a-2*b+c,x=d?0.5*(a-c)/d:0;return NT.T[i]+Math.max(-1,Math.min(1,x))*NT.dt}
 function cross(A,h,dir,from=0){for(let i=Math.floor(from);i<A.length-1;i++){const a=A[i]-h,b=A[i+1]-h;
  if(dir<0&&a>=0&&b<0||dir>0&&a<0&&b>=0)return i+a/(a-b)}return null}
 
@@ -1784,6 +2948,161 @@ function span(){const tw=NT.tw,pd=Math.round(45/NT.step);return[Math.max(0,Math.
 const PHASE=a=>{const E=a/29.53*360;if(Math.abs(NT.qh)<=12)return['그믐·삭','상현달','보름달','하현달'][NT.qn];
  return E<90?'초승달':E<180?'차오르는 달':E<270?'기우는 달':'그믐달'};
 
+/* ---------- 하늘 보기 (천구) ---------- */
+const SK={ready:false};
+function skyInit(){if(SK.ready||typeof SKY_ST==='undefined')return SK.ready;
+ const n=SKY_ST.length/4;SK.n=n;SK.ra=new Float64Array(n);SK.de=new Float64Array(n);SK.mg=new Float32Array(n);SK.ci=new Float32Array(n);
+ let rot=null;try{if(AE)rot=AE.Rotation_EQJ_EQD(AE.MakeTime(new Date())).rot}catch(e){}
+ for(let i=0;i<n;i++){let ra=SKY_ST[4*i],de=SKY_ST[4*i+1];
+  if(rot){const x=cs(de)*cs(ra),y=cs(de)*sn(ra),z=sn(de),X=rot[0][0]*x+rot[1][0]*y+rot[2][0]*z,Y=rot[0][1]*x+rot[1][1]*y+rot[2][1]*z,Z=rot[0][2]*x+rot[1][2]*y+rot[2][2]*z;ra=norm(at2(Y,X));de=asn(Z)}
+  SK.ra[i]=ra;SK.de[i]=de;SK.mg[i]=SKY_ST[4*i+2];SK.ci[i]=SKY_ST[4*i+3]}
+ SK.v=new Float32Array(n*3);SK.ready=true;return true}
+/* 방위·고도 → 지평 좌표 단위벡터 (동, 북, 위) */
+const hv=(alt,az)=>[cs(alt)*sn(az),cs(alt)*cs(az),sn(alt)];
+const BV=c=>c<0?'#b5c7ff':c<0.3?'#dce4ff':c<0.6?'#fff8ee':c<1?'#ffe3b8':c<1.4?'#ffc98f':'#ffae7a';
+let skyMs=0;
+/* 주어진 시각의 모든 위치 계산 */
+function skyAt(ms){if(!skyInit())return;skyMs=ms;const p=P(),lat=p.lat,l=norm(gmst(ms)+p.lon);
+ for(let i=0;i<SK.n;i++){const a=altOf(SK.ra[i],SK.de[i],l,lat),z=azOf(SK.ra[i],SK.de[i],l,lat),v=hv(a,z);SK.v[3*i]=v[0];SK.v[3*i+1]=v[1];SK.v[3*i+2]=v[2]}
+ const s=sunPos(ms);SK.sun=altOf(s.ra,s.dec,l,lat);SK.sunv=hv(SK.sun,azOf(s.ra,s.dec,l,lat));
+ /* 이름이 붙는 천체들: 달, 행성, 밝은 별, 메시에 */
+ const ob=[];
+ const add=(o,ra,dec,kind,mag,par)=>{let a=altOf(ra,dec,l,lat);if(par)a-=asn(par*cs(a));const z=azOf(ra,dec,l,lat);ob.push({o,kind,mag,alt:a,az:z,v:hv(a,z)})};
+ {const m=moonPos(ms);add(MOONO,m.ra,m.dec,'moon',-12,6378.14/m.dist);const el=Math.acos(cs(m.beta)*cs(m.lam-s.lam))*DG;SK.mil=(1-Math.cos(el*R))/2;SK.mwax=norm(m.lam-s.lam)<180}
+ PL.forEach(o=>{const q=planetPos(o,ms);add(o,q.ra,q.dec,'planet',q.mag)});
+ CAT.forEach(o=>{if(o.t==='ST'&&o.ko&&!/자리/.test(o.ko)&&o.mag<=2.6)add(o,o.ra,o.dec,'star',o.mag);else if(/^M\d/.test(o.id)&&o.mag<=9)add(o,o.ra,o.dec,'dso',o.mag)});
+ SK.ob=ob;
+ /* 별자리 이름 자리: 선 위 별들의 평균 방향 */
+ SK.cl=SKY_CN.map(([c,ls])=>{let x=0,y=0,z=0,k=0;ls.forEach(s=>s.forEach(i=>{x+=SK.v[3*i];y+=SK.v[3*i+1];z+=SK.v[3*i+2];k++}));const d=Math.hypot(x,y,z)||1;return{c,v:[x/d,y/d,z/d]}});
+}
+/* 카메라 */
+function camFromYP(c){const y=c.yaw*R,p=c.pitch*R;c.f=[Math.cos(p)*Math.sin(y),Math.cos(p)*Math.cos(y),Math.sin(p)];c.r=[Math.cos(y),-Math.sin(y),0];c.u=[-Math.sin(y)*Math.sin(p),-Math.cos(y)*Math.sin(p),Math.cos(p)]}
+function skyDraw(cv,c){const ctx=cv.getContext('2d'),dpr=Math.min(3,window.devicePixelRatio||1),W=cv.clientWidth,H=cv.clientHeight;if(!W||!H||!SK.ready)return;
+ if(cv.width!==Math.round(W*dpr)||cv.height!==Math.round(H*dpr)){cv.width=Math.round(W*dpr);cv.height=Math.round(H*dpr)}
+ ctx.setTransform(dpr,0,0,dpr,0,0);
+ const cx=W/2,cy=H/2,k=(W/2)/(2*Math.tan(c.fov*R/4)),f=c.f,r=c.r,u=c.u;
+ const pj=v=>{const z=v[0]*f[0]+v[1]*f[1]+v[2]*f[2];if(z<-0.55)return null;const x=v[0]*r[0]+v[1]*r[1]+v[2]*r[2],y=v[0]*u[0]+v[1]*u[1]+v[2]*u[2],s=2*k/(1+z);return[cx+x*s,cy-y*s]};
+ c.pj=pj;
+ /* 하늘색: 해 고도에 따라 */
+ const sa=SK.sun,dark=sa<-18?1:sa>-4?0:(-4-sa)/14;
+ const g=ctx.createLinearGradient(0,0,0,H);g.addColorStop(0,sa>-4?'#3b5aa8':skyCol(Math.min(sa,-12)));g.addColorStop(1,skyCol(Math.min(sa+6,0)));ctx.fillStyle=g;ctx.fillRect(0,0,W,H);
+ const vis=dark*0.9+0.1,zm=Math.max(0.8,Math.min(2.2,60/c.fov));
+ /* 별자리 선 */
+ ctx.lineWidth=1;ctx.strokeStyle=`rgba(140,170,255,${0.28*vis+0.05})`;ctx.beginPath();
+ SKY_CN.forEach(([cn,ls])=>ls.forEach(s=>{let prev=null;for(const i of s){const q=pj([SK.v[3*i],SK.v[3*i+1],SK.v[3*i+2]]);if(q&&prev){if(Math.abs(q[0]-prev[0])<W&&Math.abs(q[1]-prev[1])<H){ctx.moveTo(prev[0],prev[1]);ctx.lineTo(q[0],q[1])}}prev=q}}));ctx.stroke();
+ /* 별 */
+ const lim=Math.min(5,2+3*dark+(c.fov<50?0.6:0));
+ for(let i=0;i<SK.n;i++){const m=SK.mg[i];if(m>lim)break;const q=pj([SK.v[3*i],SK.v[3*i+1],SK.v[3*i+2]]);if(!q||q[0]<-4||q[1]<-4||q[0]>W+4||q[1]>H+4)continue;
+  const rr=Math.max(0.55,(3.1-0.52*m)*zm*0.62);ctx.globalAlpha=Math.min(1,0.35+0.65*vis)*Math.min(1,(lim-m+0.6));ctx.fillStyle=BV(SK.ci[i]);ctx.beginPath();ctx.arc(q[0],q[1],rr,0,6.283);ctx.fill()}
+ ctx.globalAlpha=1;
+ /* 별자리 이름 */
+ const labs=[];/* [우선순위, 글자, x, y, 색, 글꼴] */
+ if(c.fov<=130)SK.cl.forEach(({c:cn,v})=>{const q=pj(v);if(q&&CON[cn]&&q[0]>0&&q[0]<W&&q[1]>0&&q[1]<H)labs.push([5,CON[cn],q[0],q[1],`rgba(160,185,255,${0.5*vis+0.1})`,'500 11px'])});
+ /* 이름 있는 천체 */
+ ctx.font='600 12px -apple-system,BlinkMacSystemFont,"Pretendard Variable",sans-serif';
+ const hits=[];
+ SK.ob.forEach(b=>{const q=pj(b.v);if(!q||q[0]<-20||q[1]<-20||q[0]>W+20||q[1]>H+20)return;
+  if(b.kind==='dso'){if(c.fov>95&&b.mag>5||c.fov>60&&b.mag>7.5)return;ctx.strokeStyle=`rgba(255,190,150,${0.35+0.4*vis})`;ctx.lineWidth=1;ctx.beginPath();ctx.arc(q[0],q[1],3.5,0,6.283);ctx.stroke();labs.push([4,b.o.id,q[0],q[1]-7,'rgba(255,200,170,.8)','500 10px'])}
+  else if(b.kind==='moon'){const rr=Math.max(7,0.26*k*R*2);ctx.fillStyle='#efe7cf';ctx.shadowColor='rgba(239,231,207,.6)';ctx.shadowBlur=14;ctx.beginPath();ctx.arc(q[0],q[1],rr,0,6.283);ctx.fill();ctx.shadowBlur=0;
+   /* 어두운 부분: 해 반대쪽 */
+   /* 해 쪽이 밝은 쪽 */
+   const sx=SK.sunv[0]*r[0]+SK.sunv[1]*r[1]+SK.sunv[2]*r[2],sy=SK.sunv[0]*u[0]+SK.sunv[1]*u[1]+SK.sunv[2]*u[2],an=Math.atan2(-sy,sx),kk=SK.mil,wax=SK.mwax,tx=rr*(1-2*kk);
+   ctx.save();ctx.translate(q[0],q[1]);ctx.rotate(an-(wax?0:Math.PI));ctx.fillStyle='#262a3d';ctx.beginPath();ctx.arc(0,0,rr,0,6.283);ctx.fill();
+   ctx.fillStyle='#efe7cf';ctx.fill(new Path2D(`M0,${-rr} A${rr},${rr} 0 0 ${wax?1:0} 0,${rr} A${Math.abs(tx)},${rr} 0 0 ${(tx>0)===wax?0:1} 0,${-rr}`));ctx.restore();
+   labs.push([0,'달',q[0],q[1]-rr-6,'#f2f3f7','600 12px'])}
+  else if(b.kind==='planet'){const rr=Math.max(2.4,(3.4-0.5*b.mag)*zm*0.6);ctx.fillStyle={'P-mars':'#ff9a7a','P-jupiter':'#ffe2b8','P-saturn':'#f3dca0','P-venus':'#fffbe8','P-mercury':'#e8dccb','P-uranus':'#b9f0ff','P-neptune':'#9fb8ff'}[b.o.id]||'#fff';ctx.beginPath();ctx.arc(q[0],q[1],rr,0,6.283);ctx.fill();labs.push([1,b.o.ko,q[0],q[1]-rr-6,'#ffe7c2','600 12px'])}
+  else labs.push([2+b.mag/10,nameOf(b.o).replace(/ \(.*\)$/,''),q[0],q[1]-8,`rgba(242,243,247,${0.55*vis+0.25})`,'500 12px']);
+  hits.push({b,x:q[0],y:q[1]})});
+ c.hits=hits;
+ /* 해 */
+ {const q=pj(SK.sunv);if(q&&SK.sun>-1){ctx.fillStyle='#fff6d8';ctx.shadowColor='rgba(255,240,200,.9)';ctx.shadowBlur=24;ctx.beginPath();ctx.arc(q[0],q[1],Math.max(8,0.27*k*R*2),0,6.283);ctx.fill();ctx.shadowBlur=0;labs.push([0,'해',q[0],q[1]-16,'#fff6d8','600 12px'])}}
+ /* 이름: 겹치면 덜 중요한 것을 뺌 (땅이 아래 것을 덮음) */
+ ctx.textAlign='center';const placed=[];labs.sort((a,b)=>a[0]-b[0]).forEach(([pr,t,x,y,col,fnt])=>{ctx.font=fnt+' -apple-system,BlinkMacSystemFont,"Pretendard Variable",sans-serif';const w=ctx.measureText(t).width/2+3,h=8;if(placed.some(b=>Math.abs(b[0]-x)<b[2]+w&&Math.abs(b[1]-y)<h*2))return;placed.push([x,y,w]);ctx.fillStyle=col;ctx.fillText(t,x,y)});
+ /* 땅: 지평선 아래를 칸으로 채움 */
+ ctx.fillStyle='#0b0e0d';ctx.strokeStyle='#0b0e0d';ctx.lineWidth=1.5;
+ for(let az=0;az<360;az+=8)for(let al=0;al>-90;al-=10){const pts=[[al,az],[al,az+8],[al-10,az+8],[al-10,az]].map(([a,z])=>pj(hv(a,z)));if(pts.some(x=>!x))continue;ctx.beginPath();pts.forEach((q,j)=>j?ctx.lineTo(q[0],q[1]):ctx.moveTo(q[0],q[1]));ctx.closePath();ctx.fill();ctx.stroke()}
+ /* 지평선과 방위 */
+ ctx.strokeStyle='rgba(255,255,255,.28)';ctx.lineWidth=1;ctx.beginPath();let pv=null;for(let az=0;az<=360;az+=3){const q=pj(hv(0,az));if(q&&pv&&Math.abs(q[0]-pv[0])<W)ctx.lineTo(q[0],q[1]);else if(q)ctx.moveTo(q[0],q[1]);pv=q}ctx.stroke();
+ ctx.textAlign='center';[['북',0],['북동',45],['동',90],['남동',135],['남',180],['남서',225],['서',270],['북서',315]].forEach(([t,az])=>{const q=pj(hv(-2.5,az));if(!q||q[0]<0||q[0]>W)return;ctx.fillStyle=az%90?'rgba(242,243,247,.45)':'#ff8a7a';ctx.font=az%90?'500 11px -apple-system,sans-serif':'700 14px -apple-system,sans-serif';ctx.fillText(t,q[0],q[1]+12)});
+}
+/* 누른 곳에서 가장 가까운 천체 */
+function skyHit(c,x,y){let best=null,bd=26;(c.hits||[]).forEach(h=>{const d=Math.hypot(h.x-x,h.y-y)-(h.b.kind==='moon'?10:h.b.kind==='planet'?4:0);if(d<bd){bd=d;best=h.b}});return best}
+function skyPop(el,b){if(!b){el.hidden=true;return}el.hidden=false;
+ el.innerHTML=`<b>${esc(nameOf(b.o))}</b><span>${b.alt<0?'지평선 아래':`${Math.round(b.alt)}° · ${dirOf(b.az)}`}</span><button type="button" data-open="${esc(b.o.id)}">자세히 ›</button>`}
+/* 기본 시각: 오늘이면 지금, 아니면 천문박명 끝 1시간 뒤 */
+function skyDefault(){const p=P(),now=Date.now(),tw=NT&&NT.tw;if(!NT)return now;
+ const a=tAt(tw.cE??tw.setE??0),b=tAt(tw.cM??tw.setM??NT.n);if(p.date===today()&&now>=a&&now<=b)return now;
+ const e=tw.aE!=null?tAt(tw.aE):tw.nE!=null?tAt(tw.nE):a;return Math.min(b,e+36e5)}
+const skyIsNow=()=>P().date===today()&&Math.abs(skyMs-Date.now())<9e4;
+const skyCam={yaw:180,pitch:28,fov:120},bigCam={yaw:180,pitch:35,fov:80};camFromYP(skyCam);camFromYP(bigCam);
+let skyLive=true;
+function skyTL(ms){const d=new Date(ms+P().tz*36e5);return`${skyIsNow()?'지금 ':''}${pad(d.getUTCHours())}:${pad(d.getUTCMinutes())}`}
+function renderSky(){const cv=$('#skyc');if(!cv)return;if(!skyInit()){cv.parentNode.hidden=true;return}
+ skyAt(skyDefault());skyLive=skyIsNow();camFromYP(skyCam);skyDraw(cv,skyCam);$('#skyt').textContent=skyTL(skyMs)}
+/* 카드: 좌우로 끌어 방향 돌리기, 누르면 이름 */
+{const cv=$('#skyc');let sx=null,sy=0,y0=0,moved=false;
+ cv.addEventListener('pointerdown',e=>{sx=e.clientX;sy=e.clientY;y0=skyCam.yaw;moved=false});
+ cv.addEventListener('pointermove',e=>{if(sx==null)return;const dx=e.clientX-sx;if(!moved&&Math.abs(dx)>8&&Math.abs(dx)>Math.abs(e.clientY-sy)){moved=true;try{cv.setPointerCapture(e.pointerId)}catch(_){}}
+  if(moved){skyCam.yaw=norm(y0-dx*skyCam.fov/cv.clientWidth);camFromYP(skyCam);skyDraw(cv,skyCam)}});
+ const end=e=>{if(sx!=null&&!moved&&e.type==='pointerup'){const b=cv.getBoundingClientRect();skyPop($('#skypop'),skyHit(skyCam,e.clientX-b.left,e.clientY-b.top))}sx=null};
+ cv.addEventListener('pointerup',end);cv.addEventListener('pointercancel',end);
+ new ResizeObserver(()=>{if(SK.ready&&curTab==='tonight')skyDraw(cv,skyCam)}).observe(cv);
+ setInterval(()=>{if(!document.hidden&&curTab==='tonight'&&skyLive&&P().date===today()&&$('#skyfull').hidden)renderSky()},60000)}
+/* 전체 화면: 손가락 또는 휴대폰 방향 */
+const FS={gyro:false,on:false,off:null,f:null,u:null,last:0};
+function fsDraw(){if(!FS.on)return;skyDraw($('#skyf'),bigCam);$('#fst').textContent=skyTL(skyMs)}
+function fsSlider(){const s=$('#fsr'),tw=NT.tw,a=tAt(tw.setE??0)-18e5,b=tAt(tw.setM??NT.n)+18e5;s.min=a;s.max=b;s.step=6e4;s.value=Math.max(a,Math.min(b,skyMs));$('#fsnow').hidden=!(P().date===today())}
+function fsOpen(){const d=$('#skyfull');d.hidden=false;FS.on=true;document.body.style.overflow='hidden';
+ bigCam.yaw=skyCam.yaw;bigCam.pitch=35;bigCam.fov=80;camFromYP(bigCam);skyAt(skyDefault());skyLive=skyIsNow();fsSlider();skyPop($('#fspop'),null);fsDraw();
+ /* iOS는 누를 때 권한을 물어야 함 */
+ const O=window.DeviceOrientationEvent;if(O&&typeof O.requestPermission==='function'){O.requestPermission().then(st=>{if(st==='granted')gyroOn()}).catch(()=>{})}else if(O&&matchMedia('(pointer:coarse)').matches)gyroOn()}
+function fsClose(){$('#skyfull').hidden=true;FS.on=false;document.body.style.overflow='';gyroOff();skyCam.yaw=bigCam.yaw;renderSky()}
+function gyroBtn(){$('#fsg').setAttribute('aria-pressed',String(FS.gyro));$('#fsg').classList.toggle('on',FS.gyro)}
+function gyroOn(){if(FS.gyro)return;FS.gyro=true;FS.got=false;FS.off=null;gyroBtn();
+ const ev='ondeviceorientationabsolute' in window?'deviceorientationabsolute':'deviceorientation';FS.ev=ev;addEventListener(ev,onOri);
+ if(P().date===today()){skyLive=true;skyAt(Date.now());fsSlider()}
+ setTimeout(()=>{if(FS.gyro&&!FS.got){gyroOff();toast('방향 센서를 쓸 수 없어요. 손가락으로 돌려 보세요')}},1800)}
+function gyroOff(){if(!FS.gyro)return;FS.gyro=false;removeEventListener(FS.ev,onOri);gyroBtn()}
+/* 한국 부근 자기 편차(서쪽 약 8.5°) */
+const magDec=()=>{const p=P();return p.lat>30&&p.lat<45&&p.lon>120&&p.lon<135?-8.5:0};
+function onOri(e){if(e.alpha==null||e.beta==null)return;FS.got=true;
+ let al=e.alpha;const be=e.beta,ga=e.gamma||0;
+ if(e.webkitCompassHeading!=null&&e.webkitCompassAccuracy!==-1){const o=norm(360-e.webkitCompassHeading-al);FS.off=FS.off==null?o:norm(FS.off+((((o-FS.off)%360)+540)%360-180)*0.08)}
+ else if(!e.absolute&&FS.ev==='deviceorientation'&&FS.off==null)FS.off=0;
+ al=norm(al+(FS.off||0)-magDec());
+ const cA=cs(al),sA=sn(al),cB=cs(be),sB=sn(be),cG=cs(ga),sG=sn(ga);
+ /* 기기 좌표 → (동, 북, 위) */
+ const X=[cA*cG-sA*sB*sG,cG*sA+cA*sB*sG,-cB*sG],Y=[-cB*sA,cA*cB,sB],Z=[cA*sG+cG*sA*sB,sA*sG-cA*cG*sB,cB*cG];
+ let f=[-Z[0],-Z[1],-Z[2]],rr=X,uu=Y;
+ const ang=(screen.orientation&&screen.orientation.angle)||window.orientation||0;
+ if(ang){const t=ang*R,c=Math.cos(t),s=Math.sin(t);const r2=[0,1,2].map(i=>c*rr[i]-s*uu[i]),u2=[0,1,2].map(i=>s*rr[i]+c*uu[i]);rr=r2;uu=u2}
+ /* 부드럽게 */
+ const a=0.25,mix=(p,q)=>p?p.map((v,i)=>v+(q[i]-v)*a):q,nz=v=>{const d=Math.hypot(...v)||1;return v.map(x=>x/d)};
+ FS.f=nz(mix(FS.f,f));FS.u=nz(mix(FS.u,uu));
+ const F=FS.f,U0=FS.u,dt=F[0]*U0[0]+F[1]*U0[1]+F[2]*U0[2],U=nz(U0.map((v,i)=>v-dt*F[i])),Rg=[F[1]*U[2]-F[2]*U[1],F[2]*U[0]-F[0]*U[2],F[0]*U[1]-F[1]*U[0]];
+ bigCam.f=F;bigCam.u=U;bigCam.r=Rg;bigCam.yaw=norm(at2(F[0],F[1]));bigCam.pitch=asn(Math.max(-1,Math.min(1,F[2])));
+ const now=performance.now();if(now-FS.last>30){FS.last=now;requestAnimationFrame(fsDraw)}}
+{const cv=$('#skyf'),pts=new Map();let st=null,moved=false;
+ cv.addEventListener('pointerdown',e=>{pts.set(e.pointerId,[e.clientX,e.clientY]);try{cv.setPointerCapture(e.pointerId)}catch(_){}
+  st={yaw:bigCam.yaw,pitch:bigCam.pitch,fov:bigCam.fov,x:e.clientX,y:e.clientY,d:pts.size===2?Math.hypot(...[...pts.values()].reduce((a,b)=>[a[0]-b[0],a[1]-b[1]])):0};moved=false});
+ cv.addEventListener('pointermove',e=>{if(!pts.has(e.pointerId)||!st)return;pts.set(e.pointerId,[e.clientX,e.clientY]);
+  if(pts.size===2){const d=Math.hypot(...[...pts.values()].reduce((a,b)=>[a[0]-b[0],a[1]-b[1]]));if(st.d){bigCam.fov=Math.max(20,Math.min(140,st.fov*st.d/d));moved=true;if(!FS.gyro)camFromYP(bigCam);fsDraw()}return}
+  const dx=e.clientX-st.x,dy=e.clientY-st.y;if(!moved&&Math.hypot(dx,dy)<8)return;moved=true;if(FS.gyro)gyroOff();
+  const s=bigCam.fov/cv.clientWidth;bigCam.yaw=norm(st.yaw-dx*s);bigCam.pitch=Math.max(-10,Math.min(90,st.pitch+dy*s));camFromYP(bigCam);fsDraw()});
+ const end=e=>{const had=pts.has(e.pointerId);pts.delete(e.pointerId);if(had&&!moved&&e.type==='pointerup'&&pts.size===0){const b=cv.getBoundingClientRect();skyPop($('#fspop'),skyHit(bigCam,e.clientX-b.left,e.clientY-b.top))}if(pts.size===0)st=null;else st={yaw:bigCam.yaw,pitch:bigCam.pitch,fov:bigCam.fov,x:[...pts.values()][0][0],y:[...pts.values()][0][1],d:0}};
+ cv.addEventListener('pointerup',end);cv.addEventListener('pointercancel',end);
+ cv.addEventListener('wheel',e=>{e.preventDefault();bigCam.fov=Math.max(20,Math.min(140,bigCam.fov*(1+e.deltaY*0.001)));if(!FS.gyro)camFromYP(bigCam);fsDraw()},{passive:false});
+ addEventListener('resize',()=>FS.on&&fsDraw());
+ $('#skyfs').addEventListener('click',fsOpen);$('#skyexp').addEventListener('click',fsOpen);
+ $('#fsx').addEventListener('click',fsClose);
+ $('#fsg').addEventListener('click',()=>{if(FS.gyro){gyroOff();return}const O=window.DeviceOrientationEvent;if(O&&typeof O.requestPermission==='function')O.requestPermission().then(st=>{if(st==='granted')gyroOn();else toast('설정에서 동작 및 방향 접근을 허용해 주세요')}).catch(()=>toast('방향 센서를 쓸 수 없어요'));else gyroOn()});
+ $('#fsr').addEventListener('input',e=>{skyLive=false;skyAt(+e.target.value);fsDraw()});
+ $('#fsnow').addEventListener('click',()=>{skyLive=true;skyAt(Date.now());fsSlider();fsDraw()});
+ setInterval(()=>{if(FS.on&&skyLive&&!document.hidden&&P().date===today()){skyAt(Date.now());fsSlider();fsDraw()}},30000);
+ document.addEventListener('keydown',e=>{if(e.key==='Escape'&&FS.on)fsClose()});
+ /* 자세히를 누르면 닫고 검색 탭으로 */
+ $('#skyfull').addEventListener('click',e=>{if(e.target.closest('[data-open]'))fsClose()},true)}
+
 /* ---------- 오늘 밤 ---------- */
 function renderTonight(){
  const p=P(),[Y,M,D]=p.date.split('-').map(Number),w=NT.win,tw=NT.tw;
@@ -1802,8 +3121,7 @@ function renderTonight(){
  let tk='';for(let i=i0;i<=i1;i++){const d=new Date(NT.T[i]+NT.tz*36e5);if(d.getUTCMinutes()===0&&d.getUTCHours()%3===0){const x=+pc(i);if(x>3&&x<97)tk+=`<span style="left:${x}%">${d.getUTCHours()}시</span>`}}
  $('#ticks').innerHTML=tk;
  renderWx();
- const top=ALL.map(o=>EV[o.id]).filter(r=>r.lv>=2).sort((a,b)=>b.score-a.score).slice(0,5);
- $('#top5').innerHTML=top.map(r=>`<button class="r ind" data-open="${esc(r.o.id)}">${glyph(r.o.t)}<span class="grow"><span class="t">${esc(nameOf(r.o))}</span><span class="d">${esc(when(r))}</span></span>${CHEV}</button>`).join('')||'<div class="r"><span class="mute">오늘은 추천할 천체가 없어요</span></div>';
+ renderSky();
 }
 const when=r=>r.im==null?TYPE[r.o.t]:`${fmt(NT.T[r.im])} · ${dirOf(azOf(r.pos.ra,r.pos.dec,NT.L[r.im],NT.lat))}쪽 ${Math.round(r.max)}°`;
 
@@ -1920,10 +3238,50 @@ $('#q').addEventListener('input',showSug);
 $('#q').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();const l=find($('#q').value);if(l.length){pick(l[0].id);$('#q').blur()}}else if(e.key==='Escape'){$('#q').value='';showSug()}});
 
 const SLV=['볼 수 없음','어려움','볼 수 있음','좋음','최적'];
+const GRK={'α':'알파','β':'베타','γ':'감마','δ':'델타','ε':'엡실론','ζ':'제타','η':'에타','θ':'세타','ι':'이오타','κ':'카파','λ':'람다','μ':'뮤','ν':'뉴','ξ':'크시','ο':'오미크론','π':'파이','ρ':'로','σ':'시그마','τ':'타우','υ':'입실론','φ':'피','χ':'카이','ψ':'프사이','ω':'오메가'};
+const PRAD={mercury:2440,venus:6052,mars:3390,jupiter:71492,saturn:60268,uranus:25559,neptune:24764};
+const fRA=d=>{const h=norm(d)/15,H=Math.floor(h),m=(h-H)*60;return`${H}h ${m.toFixed(1).padStart(4,'0')}m`};
+const fDE=d=>{const a=Math.abs(d),D=Math.floor(a),m=Math.round((a-D)*60);return`${d<0?'−':'+'}${m===60?D+1:D}° ${String(m===60?0:m).padStart(2,'0')}′`};
+const fArc=a=>a>=60?`${(a/60).toFixed(a>=600?0:1)}′`:`${a.toFixed(a<10?1:0)}″`;
+/* 천체 하나의 지금(또는 주어진 시각) 고도·방위 */
+function posAt(o,ms,lat,lon){const l=norm(gmst(ms)+lon);let ra,dec,par=0;
+ if(o.kind==='moon'){const m=moonPos(ms);ra=m.ra;dec=m.dec;par=6378.14/m.dist}else if(o.kind==='planet'){const q=planetPos(o,ms);ra=q.ra;dec=q.dec}else{ra=o.ra;dec=o.dec}
+ let a=altOf(ra,dec,l,lat);if(par)a-=asn(par*cs(a));return{alt:a,az:azOf(ra,dec,l,lat)}}
+let liveT=0;
+function renderLive(){const el=$('#livev');if(!el)return;const o=BYID[cur],p=P(),q=posAt(o,Date.now(),p.lat,p.lon);
+ el.textContent=q.alt<-0.5?`지평선 아래 · ${dirOf(q.az)}`:`${Math.round(q.alt)}° · ${dirOf(q.az)} ${Math.round(q.az)}°`}
+/* ---------- 천체 사진: 위키백과 대표 사진, 없으면 DSS 서베이 사진 ---------- */
+const PHK='astro-ph1-';
+function wikiTitles(o){const L=o.lab||o.id;
+ if(o.kind==='moon')return['Moon'];if(o.kind==='planet')return[o.key==='mercury'?'Mercury (planet)':o.en];
+ if(/^M\d+$/.test(o.id))return['Messier '+o.id.slice(1)];
+ const m=o.id.match(/^(NGC|IC|Cr|Mel)(\d+)$/);if(m)return[{NGC:'NGC',IC:'IC',Cr:'Collinder',Mel:'Melotte'}[m[1]]+' '+m[2]];
+ const t=[];if(o.en&&!/[α-ω]/.test(o.en)){t.push(o.en+' (star)',o.en)}return t}
+const stripH=h=>{const d=document.createElement('div');d.innerHTML=h||'';return d.textContent.trim().replace(/\s+/g,' ').slice(0,60)};
+async function wikiPhoto(title){const r=await fetch('https://en.wikipedia.org/api/rest_v1/page/summary/'+encodeURIComponent(title.replace(/ /g,'_'))+'?redirect=true');if(!r.ok)return null;const j=await r.json();
+ if(j.type==='disambiguation'||!j.originalimage||!j.thumbnail)return null;const src0=j.originalimage.source;if(/\.svg$/i.test(src0)||/\.gif$/i.test(src0))return null;
+ let src=j.originalimage.width>900?j.thumbnail.source.replace(/\/\d+px-/,'/900px-'):src0;
+ let cap='위키백과';try{const f=decodeURIComponent(src0.split('/').pop());const q=await fetch('https://en.wikipedia.org/w/api.php?action=query&format=json&origin=*&prop=imageinfo&iiprop=extmetadata&titles='+encodeURIComponent('File:'+f));const k=await q.json(),pg=Object.values(k.query.pages)[0],md=pg.imageinfo&&pg.imageinfo[0].extmetadata;
+  if(md){const a=stripH(md.Artist&&md.Artist.value),l=md.LicenseShortName&&md.LicenseShortName.value;cap=[a,l].filter(Boolean).join(' · ')||cap}}catch(e){}
+ return{src,cap:`사진 ${cap}`,href:'https://commons.wikimedia.org/wiki/File:'+encodeURIComponent(decodeURIComponent(src0.split('/').pop()))}}
+function dssPhoto(o){const X=EXT[o.id]||{},sz=X.sz?Math.max(...X.sz.split('x').map(Number)):0,fov=o.t==='ST'||!sz?0.5:Math.max(0.1,Math.min(3,sz/60*1.8));
+ const src=`https://alasky.cds.unistra.fr/hips-image-services/hips2fits?hips=${encodeURIComponent('CDS/P/DSS2/color')}&width=900&height=600&fov=${fov.toFixed(3)}&projection=TAN&coordsys=icrs&ra=${o.ra0.toFixed(4)}&dec=${o.dec0.toFixed(4)}&format=jpg`;
+ return{src,cap:'사진 DSS2 컬러 서베이 (STScI · CDS)',href:'https://aladin.cds.unistra.fr/AladinLite/?target='+encodeURIComponent(o.ra0.toFixed(4)+' '+o.dec0.toFixed(4))+'&fov='+fov.toFixed(2)+'&survey=CDS%2FP%2FDSS2%2Fcolor'}}
+async function loadPhoto(o){const box=$('#ph');if(!box)return;const id=o.id;let ph=null;
+ try{const c=localStorage.getItem(PHK+id);if(c)ph=c==='-'?null:JSON.parse(c)}catch(e){}
+ let cached=false;try{cached=localStorage.getItem(PHK+id)!=null}catch(e){}
+ if(!cached){if(!navigator.onLine)return;let bad=false;for(const t of wikiTitles(o)){try{ph=await wikiPhoto(t)}catch(e){ph=null;bad=true}if(ph)break}
+  if(!ph&&o.kind==='fixed')ph=dssPhoto(o);
+  if(ph||!bad)try{localStorage.setItem(PHK+id,ph?JSON.stringify(ph):'-')}catch(e){}}
+ if(!ph||cur!==id||!$('#ph'))return;
+ const img=new Image();img.alt=nameOf(o);img.decoding='async';
+ img.onload=()=>{if(cur!==id||!$('#ph'))return;box.innerHTML='';box.appendChild(img);const f=document.createElement('figcaption');f.innerHTML=`<a href="${esc(ph.href)}" target="_blank" rel="noopener">${esc(ph.cap)}</a>`;box.appendChild(f);box.hidden=false};
+ img.onerror=()=>{if(ph.src.includes('wikipedia')||ph.src.includes('wikimedia')){try{localStorage.removeItem(PHK+id)}catch(e){}}};
+ img.src=ph.src}
 function renderDetail(){
  const o=BYID[cur],p=P(),r=EV[cur];
  const sub=o.kind==='fixed'?`${o.en} · ${TYPE[o.t]} · ${CON[o.c]||o.c}자리`:o.kind==='planet'?`${o.en} · 행성`:`Moon · ${PHASE(NT.age)}`;
- const h0=o.kind==='moon'?0:-0.57,rise=cross(r.A,h0,1),set=cross(r.A,h0,-1);let tr=0;r.A.forEach((a,i)=>{if(a>r.A[tr])tr=i});
+ const h0=o.kind==='moon'?-0.83:-0.57,rise=cross(r.A,h0,1),set=cross(r.A,h0,-1);let tr=0;r.A.forEach((a,i)=>{if(a>r.A[tr])tr=i});
  let note='';
  if(r.tooClose)note='태양에 가까워 보이지 않아요';
  else if(r.max<0)note=r.dayMax>0?'밤에는 지평선 아래에 있어요':'이 위도에서는 뜨지 않아요';
@@ -1935,17 +3293,38 @@ function renderDetail(){
  const lv=p.cloud===3?Math.min(r.lv,1):p.cloud===2?Math.min(r.lv,2):r.lv;
  const ok=r.im!=null&&r.max>0,L=logData[o.id];
  const mag=o.kind==='moon'?`${Math.round(NT.illum*100)}%`:`${r.mag.toFixed(1)}등급`;
- const rows=[['뜨는 시각',rise==null?(r.dayMax>0?'지지 않음':'—'):fmt(tAt(rise))],['남중',`${fmt(NT.T[tr])} · ${Math.round(r.A[tr])}°`],['지는 시각',set==null?'—':fmt(tAt(set))]];
+ const rows=[['뜨는 시각',rise==null?(r.dayMax>0?'지지 않음':'—'):fmt(tAt(rise))],['남중',`${fmt(trT(r.A,tr))} · ${Math.round(r.A[tr])}°`],['지는 시각',set==null?'—':fmt(tAt(set))]];
  if(r.moonSep!=null)rows.push(['달과의 거리',`${Math.round(r.moonSep)}°`]);
  rows.push([o.kind==='moon'?'밝기':'등급',mag]);
  if(o.kind==='planet')rows.push(['태양과의 각도',`${Math.round(r.elong)}°`]);
- $('#detail').innerHTML=`<div class="obj">${glyph(o.t)}<div><h3>${esc(nameOf(o))}</h3><p>${esc(sub)}</p></div></div>
+ const X=EXT[o.id]||{};
+ if(o.kind==='fixed'){const by=X.by||(/^[α-ω]/.test(o.lab||'')?o.lab:''),g=by&&GRK[by[0]];
+  if(g&&CON[o.c])rows.unshift(['별자리',`${CON[o.c]}자리 ${g}별 · ${by}`]);else{if(CON[o.c])rows.unshift(['별자리',`${CON[o.c]}자리`]);if(by)rows.splice(1,0,['명칭',by])}
+  if(X.ly)rows.push(['거리',`약 ${X.ly.toLocaleString()}광년`]);
+  if(X.sz){const [a,b]=X.sz.split('x').map(Number);rows.push(['겉보기 크기',b?`${fArc(a*60)} × ${fArc(b*60)}`:fArc(a*60)])}}
+ if(o.kind==='planet'){const q=planetPos(o,NT.T[Math.round(NT.n/2)]);
+  rows.push(['거리',`${q.dist.toFixed(2)} AU · 빛으로 ${Math.round(q.dist*499/60)}분`]);
+  rows.push(['겉보기 크기',fArc(2*Math.atan(PRAD[o.key]/(q.dist*149597870.7))*DG*3600)]);
+  if(q.phase!=null&&['mercury','venus','mars'].includes(o.key))rows.push(['빛나는 부분',`${Math.round(q.phase*100)}%`]);
+  if(q.ring!=null)rows.push(['고리 기울기',`${Math.abs(q.ring).toFixed(1)}°`])}
+ if(o.kind==='moon'){const m=NT.MP[Math.round(NT.n/2)];rows.push(['거리',`${Math.round(m.dist).toLocaleString()} km`]);rows.push(['겉보기 크기',fArc(2*asn(1737.4/m.dist)*3600)])}
+ {const ps=o.kind==='fixed'?{ra:o.ra0,dec:o.dec0}:o.kind==='planet'?planetPos(o,NT.T[Math.round(NT.n/2)]):NT.MP[Math.round(NT.n/2)];rows.push(['적경 · 적위',`${fRA(ps.ra)} · ${fDE(ps.dec)}`])}
+ if(p.date===today())rows.unshift(['지금','<span id="livev"></span>']);
+ /* 시간별 고도·방위 */
+ const tw=NT.tw,a0=Math.floor(tw.setE??0),a1=Math.ceil(tw.setM??NT.n),pz=o.kind==='planet'?planetPos(o,NT.T[Math.round(NT.n/2)]):o;let hc='';
+ for(let i=a0;i<=a1;i++){const d=new Date(NT.T[i]+NT.tz*36e5);if(d.getUTCMinutes())continue;const al=r.A[i],ps=o.kind==='moon'?NT.MP[i]:pz,az=azOf(ps.ra,ps.dec,NT.L[i],NT.lat);
+  hc+=`<div class="${al<0?'dn':''}"><span class="num">${d.getUTCHours()}시</span><b class="num">${al<0?'—':Math.round(al)+'°'}</b><em>${al<0?'':dirOf(az)}</em></div>`}
+ $('#detail').innerHTML=`<figure class="ph" id="ph" hidden></figure><div class="obj">${glyph(o.t)}<div><h3>${esc(nameOf(o))}</h3><p>${esc(sub)}</p></div></div>
  <div class="status s${lv}"><i></i>${p.date===today()?'오늘 밤':'이날 밤'} ${SLV[lv]}</div>${note?`<p class="note">${note}</p>`:''}
  <div class="stats"><div><b>${ok?fmt(NT.T[r.im]):'—'}</b><span>${ok?dirOf(azOf(r.pos.ra,r.pos.dec,NT.L[r.im],NT.lat))+'쪽':'최적 시각'}</span></div><div><b>${ok?Math.round(r.max)+'°':'—'}</b><span>최고 고도</span></div><div><b>${hrs(r.m30)}</b><span>30° 이상</span></div></div>
  <div class="chartwrap"><div id="chart"></div></div>
+ <h2>시간별 높이와 방향</h2><div class="grp"><div class="hrs alt">${hc}</div></div>
  <h2>자세히</h2><div class="grp">${rows.map(([a,b])=>`<div class="r"><span class="grow">${a}</span><span class="v">${b}</span></div>`).join('')}</div>
  ${o.kind==='moon'?'':`<h2>보기 좋은 시기</h2><div class="grp" id="yearg"><div class="year" id="year"></div><div class="ylab" id="ylab"></div></div>`}`;
  drawChart();if(o.kind!=='moon')renderYear();
+ loadPhoto(o);
+ {const h=$('.hrs.alt'),f=h&&h.querySelector('div:not(.dn)');if(f)h.scrollLeft=Math.max(0,f.offsetLeft-h.offsetLeft-56)}
+ clearInterval(liveT);if($('#livev')){renderLive();liveT=setInterval(()=>{if(!$('#livev'))return clearInterval(liveT);if(!document.hidden)renderLive()},15000)}
 }
 function drawChart(){
  const box=$('#chart');if(!box||!EV[cur])return;const o=BYID[cur],r=EV[cur];
