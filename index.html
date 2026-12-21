@@ -399,6 +399,15 @@ main:has(#v-search:not([hidden]) #shome:not(.hide)) #v-search{flex:1;min-height:
 #v-search #shome{flex:1;min-height:0;display:flex;flex-direction:column}
 #v-search #shome .cats{flex:1;min-height:0;grid-auto-rows:minmax(84px,1fr)}
 #v-search #shome .cat{min-height:0}
+#lcats{margin-top:14px;gap:10px}
+#lcats .cat{min-height:0;gap:8px;padding:14px 14px 15px}
+#lcats .cat .gl{width:40px;height:40px}
+#lcats .cat .c{margin-top:-6px}
+#lcats .lb{display:block;width:100%;height:4px;border-radius:2px;background:rgba(255,255,255,.08);overflow:hidden;margin-top:auto}
+#lcats .lb u{display:block;height:100%;border-radius:2px;background:linear-gradient(90deg,#ff8a6b,#ffcf8a)}
+#lcatt{display:flex;justify-content:space-between;align-items:baseline}
+#lcatt i{font-style:normal;font-size:15px;font-weight:500;color:var(--ink3);font-variant-numeric:tabular-nums}
+#lhead+.seg{margin-bottom:4px}
 </style>
 </head>
 <body>
@@ -469,7 +478,9 @@ main:has(#v-search:not([hidden]) #shome:not(.hide)) #v-search{flex:1;min-height:
 <section class="view" id="v-log" hidden>
  <div class="ttl"><h1>기록</h1></div>
  <div class="dexsum" id="dexsum"></div>
- <div class="lt"><label class="sbox"><svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5" fill="none" stroke="currentColor" stroke-width="2.2"/><path d="M15.5 15.5L20 20" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg><input id="lq" type="search" placeholder="검색" aria-label="기록 검색"></label></div>
+ <div class="lt" id="lqw"><label class="sbox"><svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5" fill="none" stroke="currentColor" stroke-width="2.2"/><path d="M15.5 15.5L20 20" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg><input id="lq" type="search" placeholder="검색" aria-label="기록 검색"></label></div>
+ <div class="cats" id="lcats"></div>
+ <div id="lhead" class="hide"><button type="button" class="back" data-lback="1"></button><div class="ch" id="lcatt"></div></div>
  <div class="seg" id="lseg" role="group" aria-label="기록 필터"></div>
  <div id="rows"></div>
  <div class="more"><button id="exp">백업 저장</button><button id="impb">백업 불러오기</button><input type="file" id="imp" accept=".json,application/json" class="hide"></div>
@@ -3344,11 +3355,18 @@ function renderLog(){
  $('#lseg').innerHTML=[['all','전체'],['seen','본 것'],['unseen','안 본 것']].map(([k,l])=>`<button type="button" data-lf="${k}" aria-pressed="${lfilt===k}">${l}</button>`).join('');
  const q=$('#lq').value.trim().toLowerCase().replace(/\s/g,''),keep=o=>(lfilt!=='seen'||seen(o))&&(lfilt!=='unseen'||!seen(o))&&(!q||hay(o).includes(q));
  const card=o=>{const L=logData[o.id];return`<button type="button" class="dc ${L?'on':'off'}" style="--c:${TCOL[o.t]||'#fff'}" data-dex="${esc(o.id)}" aria-label="${esc(nameOf(o))}${L?' 봤어요':''}"><span class="no">${esc(dexNo(o))}</span>${art(o.t)}<span class="nm">${esc(dexName(o))}</span><span class="dt">${L?md(L.date):''}</span></button>`};
- const out=[['달·행성',Pl,''],['별',Sx,'st'],['메시에',Ms,''],['그 밖의 천체',Ot,'ot']].map(([t,a,k])=>{let l=a.filter(keep);const lim=k&&lfilt!=='seen'&&!q?dexMore[k]:1e9,cut=l.length>lim;if(cut)l=[...l.filter(seen),...l.filter(o=>!seen(o))].slice(0,lim);return l.length?`<div class="dexh">${t}<i>${a.filter(seen).length} / ${a.length}</i></div><div class="dex">${l.map(card).join('')}</div>${cut?`<button type="button" class="moreb" data-dexmore="${k}">더 보기</button>`:''}`:''}).join('');
+ const G=[['pl','달·행성',Pl,'PL'],['cl','성단',Ot.filter(o=>GROUP[o.t]==='cl'),'GC'],['nb','성운',Ot.filter(o=>GROUP[o.t]==='nb'),'EN'],['gx','은하',Ot.filter(o=>GROUP[o.t]==='gx'),'GX'],['st','별',Sx,'ST'],['m','메시에 목록',Ms,'OC'],['etc','기타',Ot.filter(o=>!['cl','nb','gx'].includes(GROUP[o.t])),'DS']].filter(g=>g[2].length);
+ if(lcat&&!G.some(g=>g[0]===lcat))lcat=null;
+ const home=!lcat,cg=G.find(g=>g[0]===lcat);
+ $('#dexsum').classList.toggle('hide',!home);$('#lqw').classList.toggle('hide',!home);$('#lhead').classList.toggle('hide',home);
+ $('#lcats').classList.toggle('hide',!home||!!q);$('#lseg').classList.toggle('hide',home&&!q);$('#rows').classList.toggle('hide',home&&!q);
+ $('#lcats').innerHTML=G.map(([k,t,a,g])=>{const m=a.filter(seen).length;return`<button type="button" class="cat lc" data-lc="${k}">${glyph(g)}<b>${t}</b><span class="c">${m} / ${a.length} 봤어요</span><i class="lb"><u style="width:${Math.max(m?3:0,m/a.length*100).toFixed(1)}%"></u></i></button>`}).join('');
+ if(cg){$('#lhead .back').innerHTML=BACK+'기록';$('#lcatt').innerHTML=`${cg[1]}<i>${cg[2].filter(seen).length} / ${cg[2].length}</i>`}
+ const out=G.filter(g=>q||g[0]===lcat).map(([id,t,a])=>[t,a,a.length>60?id:'']).map(([t,a,k])=>{let l=a.filter(keep);const lim=k&&lfilt!=='seen'&&!q?dexMore[k]:1e9,cut=l.length>lim;if(cut)l=[...l.filter(seen),...l.filter(o=>!seen(o))].slice(0,lim);return l.length?`${q?`<div class="dexh">${t}<i>${a.filter(seen).length} / ${a.length}</i></div>`:''}<div class="dex">${l.map(card).join('')}</div>${cut?`<button type="button" class="moreb" data-dexmore="${k}">더 보기</button>`:''}`:''}).join('');
  $('#rows').innerHTML=out||'<p class="foot">없어요</p>';
  if(!$('#dexov').hidden&&dexId)dexShow(dexId);
 }
-let dexId=null,dexMore={st:36,ot:36};
+let dexId=null,lcat=null,dexMore={m:60,st:60,cl:60,nb:60,gx:60,etc:60};
 function dexShow(id){const o=BYID[id];if(!o)return;dexId=id;const L=logData[id],c=$('#dexcard');
  const sub=o.kind==='fixed'?`${TYPE[o.t]}${CON[o.c]?' · '+CON[o.c]+'자리':''}`:o.kind==='moon'?'위성':'행성';
  c.className='dexcard'+(L?'':' off');c.style.setProperty('--c',TCOL[o.t]||'#fff');
@@ -3365,6 +3383,8 @@ document.addEventListener('click',e=>{
  if(e.target.closest('#dexcard [data-open]'))dexClose()});
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('#dexov').hidden)dexClose()});
 $('#lq').addEventListener('input',renderLog);
+$('#lcats').addEventListener('click',e=>{const b=e.target.closest('[data-lc]');if(b){lcat=b.dataset.lc;lfilt='all';renderLog();scrollTo(0,0)}});
+$('#lhead').addEventListener('click',e=>{if(e.target.closest('[data-lback]')){lcat=null;renderLog();scrollTo(0,0)}});
 $('#lseg').addEventListener('click',e=>{const b=e.target.closest('[data-lf]');if(b){lfilt=b.dataset.lf;renderLog()}});
 function persist(){try{localStorage.setItem(LOGK,JSON.stringify(logData))}catch(e){}}
 function setSeen(id,on){if(on)logData[id]={date:P().date,place:placeName(),note:'',at:Date.now()};else delete logData[id];persist();renderTonight();renderRecs();renderLog();if(id===cur&&sv==='obj')renderDetail()}
