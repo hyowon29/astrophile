@@ -310,7 +310,7 @@ button.r:active{background:rgba(255,255,255,.06)}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 
 /* ===== Liquid Glass v2: 조작 요소만 유리, 내용은 차분한 면 ===== */
-.grp,.stats,.chartwrap,.ring{background:rgba(26,28,38,.78);border:1px solid rgba(255,255,255,.06);box-shadow:0 1px 0 rgba(255,255,255,.03) inset;-webkit-backdrop-filter:none;backdrop-filter:none}
+.grp,.stats,.chartwrap,.ring{background:linear-gradient(160deg,rgba(255,255,255,.09),rgba(255,255,255,.035));border:0;box-shadow:inset 0 .6px 0 rgba(255,255,255,.3),inset 0 0 0 1px rgba(255,255,255,.06);-webkit-backdrop-filter:blur(18px) saturate(160%);backdrop-filter:blur(18px) saturate(160%)}
 .pill,.icon,.dn button,.sbox,.chips button,.seg button{position:relative}
 .pill,.icon,.dn button,.tabs,.tabind,.sbox,.chips button,.seg button[aria-pressed=true],.toast{border:0;
  background:linear-gradient(180deg,rgba(255,255,255,.06),rgba(255,255,255,0) 60%),rgba(46,48,60,.26);
@@ -344,7 +344,7 @@ button.r:active{background:rgba(255,255,255,.06)}
 
 /* 찾기 */
 .cats{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-top:18px}
-.cat{display:flex;flex-direction:column;align-items:flex-start;gap:10px;min-height:118px;padding:16px;border-radius:22px;text-align:left;background:rgba(26,28,38,.78);border:1px solid rgba(255,255,255,.06);transition:transform .2s var(--ease)}
+.cat{display:flex;flex-direction:column;align-items:flex-start;gap:10px;min-height:118px;padding:16px;border-radius:22px;text-align:left;background:linear-gradient(160deg,rgba(255,255,255,.09),rgba(255,255,255,.035));border:0;box-shadow:inset 0 .6px 0 rgba(255,255,255,.3),inset 0 0 0 1px rgba(255,255,255,.06);-webkit-backdrop-filter:blur(18px) saturate(160%);backdrop-filter:blur(18px) saturate(160%);transition:transform .2s var(--ease)}
 .cat:active{transform:scale(.97)}
 .cat .gl{width:44px;height:44px;border-radius:13px}
 .cat .gl svg{width:30px;height:30px}
@@ -411,7 +411,14 @@ body.skytab .top button{pointer-events:auto}
 .fstop>*{pointer-events:auto}.fstop span{font-size:15px;font-weight:600;color:rgba(242,243,247,.85)}
 #fsg.on{color:#ff8a7a;background:rgba(255,138,122,.18)}
 .fsbot{position:absolute;left:16px;right:16px;bottom:calc(env(safe-area-inset-bottom,0px) + 16px);display:flex;align-items:center;gap:12px;padding:8px 8px 8px 16px;border-radius:22px;background:transparent}
-.fsbot input{flex:1;accent-color:#ff8a7a}
+.fsrw{flex:1;position:relative;display:flex;align-items:center}
+#fsg{margin-left:auto}
+#fst{flex:none;width:94px;text-align:right;white-space:nowrap;font-size:14px;font-weight:600;color:#f2f3f7;text-shadow:0 1px 4px rgba(0,0,0,.9);font-variant-numeric:tabular-nums}
+.fsbot input{flex:1;width:100%;margin:0;height:30px;background:transparent;-webkit-appearance:none;appearance:none;--p:50%}
+.fsbot input::-webkit-slider-runnable-track{height:8px;border-radius:4px;background:linear-gradient(90deg,rgba(255,255,255,.42) var(--p),rgba(255,255,255,.1) var(--p));box-shadow:inset 0 0 0 1px rgba(255,255,255,.22)}
+.fsbot input::-moz-range-track{height:8px;border-radius:4px;background:linear-gradient(90deg,rgba(255,255,255,.42) var(--p),rgba(255,255,255,.1) var(--p))}
+.fsbot input::-webkit-slider-thumb{-webkit-appearance:none;width:24px;height:24px;margin-top:-8px;border-radius:50%;background:rgba(240,242,248,.85);border:0;box-shadow:inset 0 0 0 1px rgba(255,255,255,.5),0 2px 8px rgba(0,0,0,.35)}
+.fsbot input::-moz-range-thumb{width:24px;height:24px;border-radius:50%;background:rgba(240,242,248,.85);border:0}
 .fsbot button{font-size:14px;font-weight:600;padding:6px 12px;border-radius:14px;background:rgba(255,255,255,.1);box-shadow:inset 0 0 0 .5px rgba(255,255,255,.25)}
 #fspop{top:calc(env(safe-area-inset-top,0px) + 64px)}
 
@@ -587,8 +594,9 @@ button.r.ev{text-align:left}
  <div class="lcar" id="lcats" role="tablist" aria-label="기록 카테고리"></div>
  <div class="ldots" id="ldots" aria-hidden="true"></div>
  <div id="lhead" class="hide"><button type="button" class="back" data-lback="1"></button><div class="ch" id="lcatt"></div></div>
- <div class="seg" id="lseg" role="group" aria-label="기록 필터"></div>
- <div id="rows"></div>
+ <div class="fwrap" id="lfwrap"><div class="fglass" id="lfglass" aria-hidden="true"><svg><defs><linearGradient id="lfgrim" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".42"/><stop offset=".25" stop-color="#fff" stop-opacity=".14"/><stop offset="1" stop-color="#fff" stop-opacity=".05"/></linearGradient></defs><path style="stroke:url(#lfgrim)"/></svg></div>
+ <div class="ftabs" id="lseg" role="tablist" aria-label="기록 필터"></div>
+ <div class="fpanel" id="rows"></div></div>
 </section>
 </main>
 
@@ -601,7 +609,7 @@ button.r.ev{text-align:left}
  <a href="#log" data-tab="log"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="3.5" width="16" height="17" rx="3" fill="none" stroke="currentColor" stroke-width="2"/><path d="M8.5 12l2.5 2.5 4.5-5" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>기록</a>
 </div></nav>
 
-<div id="skyfull" hidden><canvas id="skyf" aria-label="하늘 지도"></canvas><div class="fstop"><button type="button" class="icon" id="fsx" aria-label="닫기"><svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg></button><span class="num" id="fst"></span><button type="button" class="icon" id="fsg" aria-pressed="false" aria-label="휴대폰 방향 따라가기"><svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="2"/><path d="M12 5l2.6 7H9.4z" fill="#ff8a7a"/><path d="M12 19l-2.6-7h5.2z" fill="currentColor" opacity=".55"/></svg></button></div><div class="fsbot"><input type="range" id="fsr" aria-label="시각"><button type="button" id="fsnow">지금</button></div><div class="skypop" id="fspop" hidden></div></div>
+<div id="skyfull" hidden><canvas id="skyf" aria-label="하늘 지도"></canvas><div class="fstop"><button type="button" class="icon" id="fsx" aria-label="닫기"><svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg></button><button type="button" class="icon" id="fsg" aria-pressed="false" aria-label="휴대폰 방향 따라가기"><svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="2"/><path d="M12 5l2.6 7H9.4z" fill="#ff8a7a"/><path d="M12 19l-2.6-7h5.2z" fill="currentColor" opacity=".55"/></svg></button></div><div class="fsbot"><div class="fsrw"><input type="range" id="fsr" aria-label="시각"></div><span class="num" id="fst"></span></div><div class="skypop" id="fspop" hidden></div></div>
 <div class="scrim" id="scrim" hidden></div>
 <div class="dexov" id="dexov" hidden><div class="dexcard" id="dexcard" role="dialog" aria-modal="true"></div></div>
 <div class="sheet" id="sheet" tabindex="-1" role="dialog" aria-modal="true" aria-label="관측 조건" hidden>
@@ -628,7 +636,7 @@ button.r.ev{text-align:left}
  <p class="foot hide" id="ioshint">Safari 공유 버튼 → 홈 화면에 추가</p>
  <h2 style="margin-top:22px">기록 백업</h2>
  <div class="grp"><button type="button" class="r act" id="exp">백업 저장</button><button type="button" class="r act" id="impb">백업 불러오기</button><input type="file" id="imp" accept=".json,application/json" class="hide"></div>
- <p class="foot">기록은 이 기기에만 저장돼요.<br>예보 <a href="https://open-meteo.com/">Open-Meteo</a> · 천체 목록 일부 <a href="https://github.com/mattiaverga/OpenNGC">OpenNGC</a>, 별 <a href="https://github.com/astronexus/HYG-Database">HYG</a>, 별자리 선 <a href="https://github.com/Stellarium/stellarium/tree/master/skycultures/modern">Stellarium</a> (CC BY-SA 4.0) · 위치 계산 <a href="https://github.com/cosinekitty/astronomy">Astronomy Engine</a></p>
+ <p class="foot">기록은 이 기기에만 저장돼요.<br>예보 <a href="https://open-meteo.com/">Open-Meteo</a> · 천체 목록 일부 <a href="https://github.com/mattiaverga/OpenNGC">OpenNGC</a>, 별 <a href="https://github.com/astronexus/HYG-Database">HYG</a>, 별자리 선 <a href="https://github.com/Stellarium/stellarium/tree/master/skycultures/modern">Stellarium</a> (CC BY-SA 4.0), 별자리 그림 Stellarium (<a href="https://artlibre.org/licence/lal/en/">Free Art License</a>) · 위치 계산 <a href="https://github.com/cosinekitty/astronomy">Astronomy Engine</a></p>
 </div>
 <svg id="lgdefs" width="0" height="0" style="position:absolute" aria-hidden="true"><defs></defs></svg>
 
@@ -3078,19 +3086,48 @@ function skyInit(){if(SK.ready||typeof SKY_ST==='undefined')return SK.ready;
  for(let i=0;i<n;i++){let ra=SKY_ST[4*i],de=SKY_ST[4*i+1];
   if(rot){const x=cs(de)*cs(ra),y=cs(de)*sn(ra),z=sn(de),X=rot[0][0]*x+rot[1][0]*y+rot[2][0]*z,Y=rot[0][1]*x+rot[1][1]*y+rot[2][1]*z,Z=rot[0][2]*x+rot[1][2]*y+rot[2][2]*z;ra=norm(at2(Y,X));de=asn(Z)}
   SK.ra[i]=ra;SK.de[i]=de;SK.mg[i]=SKY_ST[4*i+2];SK.ci[i]=SKY_ST[4*i+3]}
- SK.v=new Float32Array(n*3);SK.ready=true;return true}
+ /* 적도 단위벡터를 미리 구해 두고, 시각마다 회전만 함 */
+ const eqv=(R_,D_)=>{const e=new Float64Array(R_.length*3);for(let i=0;i<R_.length;i++){e[3*i]=cs(D_[i])*cs(R_[i]);e[3*i+1]=cs(D_[i])*sn(R_[i]);e[3*i+2]=sn(D_[i])}return e};SK.eqv=eqv;
+ SK.e=eqv(SK.ra,SK.de);
+ /* 별자리마다 선에 쓰인 별 목록 (화면 가운데와 가까운지 볼 때 씀) */
+ SK.cst=SKY_CN.map(([,ls])=>[...new Set(ls.flat())]);
+ /* 별자리 그림: 그림 속 세 점을 세 별에 맞춰 붙임 */
+ if(typeof SKY_ART!=='undefined'){const pr=(ra,de)=>{let x=cs(de)*cs(ra),y=cs(de)*sn(ra),z=sn(de);if(rot){const X=rot[0][0]*x+rot[1][0]*y+rot[2][0]*z,Y=rot[0][1]*x+rot[1][1]*y+rot[2][1]*z,Z=rot[0][2]*x+rot[1][2]*y+rot[2][2]*z;x=X;y=Y;z=Z}return[norm(at2(y,x)),asn(Math.max(-1,Math.min(1,z)))]};
+  SK.art={};SKY_ART.forEach(([cd,k,a])=>{const p=a.map(q=>pr(q[2],q[3]));SK.art[cd]={k,uv:a.map(q=>[q[0],q[1]]),e:eqv(p.map(q=>q[0]),p.map(q=>q[1])),v:new Float64Array(9)}});
+  SK.img=new Image();SK.img.onload=()=>{SK.imgOk=true;if(typeof FS!=='undefined'&&FS.on)fsDraw()};SK.img.src='constart.jpg'}
+ SK.v=new Float32Array(n*3);
+ /* 은하수: 은하 좌표의 밝기 모형(중심부·백조자리 쪽이 밝고, 가운데 어두운 틈)을 점으로 뿌림 */
+ {const M=[[-0.0548755604,-0.8734370902,-0.4838350155],[0.4941094279,-0.44482963,0.7469822445],[-0.867666149,-0.1980763734,0.4559837762]];
+  const hs=(a,b)=>{const t=Math.sin(a*127.1+b*311.7)*43758.5453;return t-Math.floor(t)};
+  const vn=(x,y)=>{const i=Math.floor(x),j=Math.floor(y),fx=x-i,fy=y-j,u=fx*fx*(3-2*fx),w=fy*fy*(3-2*fy);return(hs(i,j)*(1-u)+hs(i+1,j)*u)*(1-w)+(hs(i,j+1)*(1-u)+hs(i+1,j+1)*u)*w};
+  const fb=(x,y)=>vn(x,y)*0.5+vn(2*x+5.2,2*y+1.3)*0.3+vn(4*x+1.7,4*y+9.2)*0.2;
+  const I=(l,b)=>{const sg=3.2+5*Math.exp(-(((l/32))**2));
+   let v=(0.26+0.74*Math.exp(-(((l/50))**2))+0.38*Math.exp(-((((l-76)/16))**2))+0.32*Math.exp(-((((l+75)/20))**2))+0.2*Math.exp(-((((l-28)/9))**2)))*(Math.exp(-b*b/(2*sg*sg))+0.22*Math.exp(-b*b/(18*sg*sg)));
+   if(l>-10&&l<82){const w=Math.sin((l+10)/92*Math.PI);v*=1-0.8*w*Math.exp(-(((b-1-0.025*l)/(1.4+0.8*w))**2))}
+   v*=1-0.7*Math.exp(-((l+57)**2+(b+0.5)**2)/7);return v*(0.5+0.95*fb(l/7,b/4.5))};
+  const ra=[],de=[],it=[],wm=[],st=1.8;
+  for(let b=-34;b<=34;b+=st){const dl=st/Math.max(0.3,cs(b));for(let l=-180;l<180;l+=dl){const L=l+(hs(l,b)-0.5)*dl*0.7,B=b+(hs(b,l)-0.5)*st*0.7,v=I(L,B);if(v<0.06)continue;
+   const g=[cs(B)*cs(L),cs(B)*sn(L),sn(B)];let x=M[0][0]*g[0]+M[1][0]*g[1]+M[2][0]*g[2],y=M[0][1]*g[0]+M[1][1]*g[1]+M[2][1]*g[2],z=M[0][2]*g[0]+M[1][2]*g[1]+M[2][2]*g[2];
+   if(rot){const X=rot[0][0]*x+rot[1][0]*y+rot[2][0]*z,Y=rot[0][1]*x+rot[1][1]*y+rot[2][1]*z,Z=rot[0][2]*x+rot[1][2]*y+rot[2][2]*z;x=X;y=Y;z=Z}
+   ra.push(norm(at2(y,x)));de.push(asn(Math.max(-1,Math.min(1,z))));it.push(Math.min(1.4,v));wm.push(Math.exp(-(((l/45))**2)))}}
+  SK.mwn=ra.length;SK.me=eqv(ra,de);SK.mi=it;SK.mv=new Float32Array(ra.length*3);
+  SK.mcol=wm.map(w=>`rgb(${Math.round(196+59*w)},${Math.round(212+26*w)},${Math.round(255-45*w)})`);
+  /* 가까운 능선 위 나무 */
+  const tr=[];for(let a=0;a<360;){const c=vn(a/9,3.3);a+=0.35+(1-c)*3.2*hs(a,7.1);if(c>0.42)tr.push([a,0.7+1.5*hs(a,2.2)*c,0.15+0.1*hs(a,4.4)])}SK.trees=tr}
+ SK.ready=true;return true}
 /* 방위·고도 → 지평 좌표 단위벡터 (동, 북, 위) */
 const hv=(alt,az)=>[cs(alt)*sn(az),cs(alt)*cs(az),sn(alt)];
 const BV=c=>c<0?'#b5c7ff':c<0.3?'#dce4ff':c<0.6?'#fff8ee':c<1?'#ffe3b8':c<1.4?'#ffc98f':'#ffae7a';
 let skyMs=0;
 /* 주어진 시각의 모든 위치 계산 */
 function skyAt(ms){if(!skyInit())return;skyMs=ms;const p=P(),lat=p.lat,l=norm(gmst(ms)+p.lon);
- for(let i=0;i<SK.n;i++){const a=altOf(SK.ra[i],SK.de[i],l,lat),z=azOf(SK.ra[i],SK.de[i],l,lat),v=hv(a,z);SK.v[3*i]=v[0];SK.v[3*i+1]=v[1];SK.v[3*i+2]=v[2]}
+ /* 적도 → 지평 (동, 북, 위) */
+ {const cL=cs(l),sL=sn(l),cp=cs(lat),sp=sn(lat),rt=(e,o,n)=>{for(let i=0;i<n;i++){const x=e[3*i],y=e[3*i+1],z=e[3*i+2],h=cL*x+sL*y;o[3*i]=cL*y-sL*x;o[3*i+1]=cp*z-sp*h;o[3*i+2]=sp*z+cp*h}};rt(SK.e,SK.v,SK.n);if(SK.mwn)rt(SK.me,SK.mv,SK.mwn);if(SK.art)for(const cd in SK.art){const A=SK.art[cd];rt(A.e,A.v,3)}}
  const s=sunPos(ms);SK.sun=altOf(s.ra,s.dec,l,lat);SK.sunv=hv(SK.sun,azOf(s.ra,s.dec,l,lat));
  /* 이름이 붙는 천체들: 달, 행성, 밝은 별, 메시에 */
  const ob=[];
  const add=(o,ra,dec,kind,mag,par)=>{let a=altOf(ra,dec,l,lat);if(par)a-=asn(par*cs(a));const z=azOf(ra,dec,l,lat);ob.push({o,kind,mag,alt:a,az:z,v:hv(a,z)})};
- {const m=moonPos(ms);add(MOONO,m.ra,m.dec,'moon',-12,6378.14/m.dist);const el=Math.acos(cs(m.beta)*cs(m.lam-s.lam))*DG;SK.mil=(1-Math.cos(el*R))/2;SK.mwax=norm(m.lam-s.lam)<180}
+ {const m=moonPos(ms);add(MOONO,m.ra,m.dec,'moon',-12,6378.14/m.dist);const el=Math.acos(cs(m.beta)*cs(m.lam-s.lam))*DG;SK.mil=(1-Math.cos(el*R))/2;SK.mup=ob[0].alt>0;SK.mwax=norm(m.lam-s.lam)<180}
  PL.forEach(o=>{const q=planetPos(o,ms);add(o,q.ra,q.dec,'planet',q.mag)});
  CAT.forEach(o=>{if(o.t==='ST'&&o.ko&&!/자리/.test(o.ko)&&o.mag<=2.6)add(o,o.ra,o.dec,'star',o.mag);else if(/^M\d/.test(o.id)&&o.mag<=9)add(o,o.ra,o.dec,'dso',o.mag)});
  SK.ob=ob;
@@ -3112,24 +3149,46 @@ function skyDraw(cv,c){const ctx=cv.getContext('2d'),dpr=Math.min(3,window.devic
  /* 지평선 근처 대기 빛 */
  {const ga=0.05+0.16*(1-dark)+0.07*dark;for(let al=0;al<24;al+=3){ctx.fillStyle=`rgba(120,140,200,${(ga*(1-al/24)).toFixed(3)})`;ctx.beginPath();
   for(let az=0;az<360;az+=6){const q4=[[al,az],[al,az+6],[al+3,az+6],[al+3,az]].map(([a,z])=>pj(hv(a,z)));if(q4.some(x=>!x))continue;ctx.moveTo(q4[0][0],q4[0][1]);ctx.lineTo(q4[1][0],q4[1][1]);ctx.lineTo(q4[2][0],q4[2][1]);ctx.lineTo(q4[3][0],q4[3][1]);ctx.closePath()}ctx.fill()}}
+ /* 은하수: 작은 캔버스에 뿌린 뒤 늘려서 부드럽게 */
+ const mwa=dark*(SK.mup?1-0.75*SK.mil:1);
+ if(mwa>0.04&&SK.mwn){const oc=SK.mwc||(SK.mwc=document.createElement('canvas')),sc=0.16,ow=Math.ceil(W*sc),oh=Math.ceil(H*sc);if(oc.width!==ow||oc.height!==oh){oc.width=ow;oc.height=oh}
+  const o=oc.getContext('2d');o.globalCompositeOperation='source-over';o.clearRect(0,0,ow,oh);o.globalCompositeOperation='lighter';const th=1.8*R*1.5*sc;
+  for(let i=0;i<SK.mwn;i++){const v0=SK.mv[3*i],v1=SK.mv[3*i+1],v2=SK.mv[3*i+2];if(v2<-0.03)continue;const z=v0*f[0]+v1*f[1]+v2*f[2];if(z<-0.4)continue;
+   const sz=2*k/(1+z),x=(v0*r[0]+v1*r[1]+v2*r[2])*sz,y=(v0*u[0]+v1*u[1]+v2*u[2])*sz,X=(cx+x)*sc,Y=(cy-y)*sc,rad=sz*th;if(X<-rad||Y<-rad||X>ow+rad||Y>oh+rad)continue;
+   o.globalAlpha=Math.min(1,SK.mi[i]*0.17*Math.min(1,(v2+0.03)/0.3));o.fillStyle=SK.mcol[i];o.beginPath();o.arc(X,Y,rad,0,6.283);o.fill()}
+  ctx.save();ctx.globalCompositeOperation='lighter';ctx.globalAlpha=Math.min(1,mwa*0.5);ctx.imageSmoothingEnabled=true;ctx.imageSmoothingQuality='high';ctx.drawImage(oc,0,0,W,H);ctx.restore()}
+ /* 별자리: 화면 가운데 가까이 온 것만 서서히 나타남 */
+ const inr=c.fov*0.1,out=c.fov*0.26,cva=SK.cst.map(st=>{let m=-1;for(const i of st){const d=SK.v[3*i]*f[0]+SK.v[3*i+1]*f[1]+SK.v[3*i+2]*f[2];if(d>m)m=d}const a=Math.acos(Math.min(1,m))*DG;return a<=inr?1:a>=out?0:(out-a)/(out-inr)});
+ c.cva=cva;
+ /* 별자리 그림 (흐리게) */
+ if(SK.imgOk){ctx.save();ctx.globalCompositeOperation='lighter';
+  SKY_CN.forEach(([cn],j)=>{const A=SK.art[cn],al=cva[j];if(!A||al<0.02)return;const P=[0,1,2].map(n=>pj([A.v[3*n],A.v[3*n+1],A.v[3*n+2]]));if(P.some(x=>!x))return;
+   const [[u0,v0],[u1,v1],[u2,v2]]=A.uv,du1=u1-u0,dv1=v1-v0,du2=u2-u0,dv2=v2-v0,det=du1*dv2-du2*dv1;if(Math.abs(det)<1e-6)return;
+   const x1=P[1][0]-P[0][0],y1=P[1][1]-P[0][1],x2=P[2][0]-P[0][0],y2=P[2][1]-P[0][1],a=(x1*dv2-x2*dv1)/det,cc=(x2*du1-x1*du2)/det,b=(y1*dv2-y2*dv1)/det,d=(y2*du1-y1*du2)/det,e=P[0][0]-a*u0-cc*v0,g=P[0][1]-b*u0-d*v0;
+   if(Math.abs(a*d-b*cc)>W*H*0.02)return;
+   ctx.setTransform(dpr*a,dpr*b,dpr*cc,dpr*d,dpr*e,dpr*g);ctx.globalAlpha=al*(0.2+0.12*dark);ctx.drawImage(SK.img,(A.k%10)*256,Math.floor(A.k/10)*256,256,256,0,0,256,256)});
+  ctx.restore();ctx.setTransform(dpr,0,0,dpr,0,0)}
  /* 별자리 선 */
- ctx.lineWidth=1;ctx.strokeStyle=`rgba(140,170,255,${0.28*vis+0.05})`;ctx.beginPath();
- SKY_CN.forEach(([cn,ls])=>ls.forEach(s=>{let prev=null;for(const i of s){const q=pj([SK.v[3*i],SK.v[3*i+1],SK.v[3*i+2]]);if(q&&prev){if(Math.abs(q[0]-prev[0])<W&&Math.abs(q[1]-prev[1])<H){ctx.moveTo(prev[0],prev[1]);ctx.lineTo(q[0],q[1])}}prev=q}}));ctx.stroke();
+ ctx.lineWidth=1;
+ SKY_CN.forEach(([cn,ls],j)=>{const al=cva[j];if(al<0.02)return;ctx.strokeStyle=`rgba(140,170,255,${((0.42*vis+0.1)*al).toFixed(3)})`;ctx.beginPath();ls.forEach(s=>{let prev=null;for(const i of s){const q=pj([SK.v[3*i],SK.v[3*i+1],SK.v[3*i+2]]);if(q&&prev){if(Math.abs(q[0]-prev[0])<W&&Math.abs(q[1]-prev[1])<H){ctx.moveTo(prev[0],prev[1]);ctx.lineTo(q[0],q[1])}}prev=q}});ctx.stroke()});
  /* 별 */
- const lim=Math.min(5,2+3*dark+(c.fov<50?0.6:0));
- for(let i=0;i<SK.n;i++){const m=SK.mg[i];if(m>lim)break;const q=pj([SK.v[3*i],SK.v[3*i+1],SK.v[3*i+2]]);if(!q||q[0]<-4||q[1]<-4||q[0]>W+4||q[1]>H+4)continue;
-  const rr=Math.max(0.55,(3.1-0.52*m)*zm*0.62),al=Math.min(1,0.35+0.65*vis)*Math.min(1,(lim-m+0.6)),col=BV(SK.ci[i]);
+ const lim=Math.min(6.5,2.2+3.8*dark+(c.fov<50?0.5:0)),N0=typeof SKY_N0==='number'?SKY_N0:SK.n;
+ for(let i=0;i<SK.n;i++){const m0=SK.mg[i];if(m0>lim){if(i>=N0)break;continue}const vz=SK.v[3*i+2];if(vz<-0.01)continue;
+  /* 지평선 가까이는 공기가 두꺼워 어두워짐 */
+  const m=m0+0.25*Math.max(0,1/(Math.max(vz,0)+0.03)-1.03);if(m>lim)continue;
+  const q=pj([SK.v[3*i],SK.v[3*i+1],vz]);if(!q||q[0]<-4||q[1]<-4||q[0]>W+4||q[1]>H+4)continue;
+  const rr=Math.max(0.42,(3.1-0.52*m)*zm*0.62),al=Math.min(1,0.35+0.65*vis)*Math.min(1,(lim-m+0.6)),col=BV(SK.ci[i]);
   if(m<1.8){const gr=ctx.createRadialGradient(q[0],q[1],0,q[0],q[1],rr*4.2);gr.addColorStop(0,col);gr.addColorStop(1,'rgba(0,0,0,0)');ctx.globalAlpha=al*0.22*(1.8-m)/2.5+0.05;ctx.fillStyle=gr;ctx.beginPath();ctx.arc(q[0],q[1],rr*4.2,0,6.283);ctx.fill()}
-  ctx.globalAlpha=al;ctx.fillStyle=col;ctx.beginPath();ctx.arc(q[0],q[1],rr,0,6.283);ctx.fill()}
+  ctx.globalAlpha=al;ctx.fillStyle=col;if(rr<1){ctx.fillRect(q[0]-rr,q[1]-rr,rr*2,rr*2)}else{ctx.beginPath();ctx.arc(q[0],q[1],rr,0,6.283);ctx.fill()}}
  ctx.globalAlpha=1;
  /* 별자리 이름 */
  const labs=[];/* [우선순위, 글자, x, y, 색, 글꼴] */
- if(c.fov<=130)SK.cl.forEach(({c:cn,v})=>{const q=pj(v);if(q&&CON[cn]&&q[0]>0&&q[0]<W&&q[1]>0&&q[1]<H)labs.push([5,CON[cn],q[0],q[1],`rgba(160,185,255,${0.5*vis+0.1})`,'500 11px'])});
+ if(c.fov<=130)SK.cl.forEach(({c:cn,v},j)=>{const ca=cva[j];if(ca<0.25)return;const q=pj(v);if(q&&CON[cn]&&q[0]>0&&q[0]<W&&q[1]>0&&q[1]<H)labs.push([1.5,CON[cn],q[0],q[1],`rgba(175,198,255,${((0.6*vis+0.25)*ca).toFixed(2)})`,'600 12.5px'])});
  /* 이름 있는 천체 */
  ctx.font='600 12px -apple-system,BlinkMacSystemFont,"Pretendard Variable",sans-serif';
  const hits=[];
  SK.ob.forEach(b=>{const q=pj(b.v);if(!q||q[0]<-20||q[1]<-20||q[0]>W+20||q[1]>H+20)return;
-  if(b.kind==='dso'){if(c.fov>95&&b.mag>5||c.fov>60&&b.mag>7.5)return;ctx.strokeStyle=`rgba(255,190,150,${0.35+0.4*vis})`;ctx.lineWidth=1;ctx.beginPath();ctx.arc(q[0],q[1],3.5,0,6.283);ctx.stroke();labs.push([4,b.o.id,q[0],q[1]-7,'rgba(255,200,170,.8)','500 10px'])}
+  if(b.kind==='dso'){if(b.mag>(c.fov>70?5.2:c.fov>45?7:9))return;ctx.strokeStyle=`rgba(255,190,150,${0.3+0.35*vis})`;ctx.lineWidth=1;ctx.beginPath();ctx.arc(q[0],q[1],3.2,0,6.283);ctx.stroke();labs.push([4,b.o.id,q[0]+6,q[1]+3.5,'rgba(255,200,170,.75)','500 10px','left'])}
   else if(b.kind==='moon'){const rr=Math.max(7,0.26*k*R*2);ctx.fillStyle='#efe7cf';ctx.shadowColor='rgba(239,231,207,.6)';ctx.shadowBlur=14;ctx.beginPath();ctx.arc(q[0],q[1],rr,0,6.283);ctx.fill();ctx.shadowBlur=0;
    /* 어두운 부분: 해 반대쪽 */
    /* 해 쪽이 밝은 쪽 */
@@ -3138,19 +3197,32 @@ function skyDraw(cv,c){const ctx=cv.getContext('2d'),dpr=Math.min(3,window.devic
    ctx.fillStyle='#efe7cf';ctx.fill(new Path2D(`M0,${-rr} A${rr},${rr} 0 0 ${wax?1:0} 0,${rr} A${Math.abs(tx)},${rr} 0 0 ${(tx>0)===wax?0:1} 0,${-rr}`));ctx.restore();
    labs.push([0,'달',q[0],q[1]-rr-6,'#f2f3f7','600 12px'])}
   else if(b.kind==='planet'){const rr=Math.max(2.4,(3.4-0.5*b.mag)*zm*0.6);ctx.fillStyle={'P-mars':'#ff9a7a','P-jupiter':'#ffe2b8','P-saturn':'#f3dca0','P-venus':'#fffbe8','P-mercury':'#e8dccb','P-uranus':'#b9f0ff','P-neptune':'#9fb8ff'}[b.o.id]||'#fff';ctx.beginPath();ctx.arc(q[0],q[1],rr,0,6.283);ctx.fill();labs.push([1,b.o.ko,q[0],q[1]-rr-6,'#ffe7c2','600 12px'])}
-  else labs.push([2+b.mag/10,nameOf(b.o).replace(/ \(.*\)$/,''),q[0],q[1]-8,`rgba(242,243,247,${0.55*vis+0.25})`,'500 12px']);
+  else if(b.mag<=(c.fov>100?1:c.fov>60?1.7:2.6))labs.push([2+b.mag/10,nameOf(b.o).replace(/ \(.*\)$/,''),q[0]+6,q[1]+4,`rgba(242,243,247,${0.5*vis+0.25})`,'500 11.5px','left']);
   hits.push({b,x:q[0],y:q[1]});
   if(c.sel&&c.sel===b.o.id){ctx.strokeStyle='rgba(255,138,122,.95)';ctx.lineWidth=1.6;const rs=b.kind==='moon'?Math.max(13,0.26*k*R*2+7):11;for(let j=0;j<4;j++){ctx.beginPath();ctx.arc(q[0],q[1],rs,j*Math.PI/2+0.25,j*Math.PI/2+Math.PI/2-0.25);ctx.stroke()}}});
  c.hits=hits;
  /* 해 */
  {const q=pj(SK.sunv);if(q&&SK.sun>-1){ctx.fillStyle='#fff6d8';ctx.shadowColor='rgba(255,240,200,.9)';ctx.shadowBlur=24;ctx.beginPath();ctx.arc(q[0],q[1],Math.max(8,0.27*k*R*2),0,6.283);ctx.fill();ctx.shadowBlur=0;labs.push([0,'해',q[0],q[1]-16,'#fff6d8','600 12px'])}}
  /* 이름: 겹치면 덜 중요한 것을 뺌 (땅이 아래 것을 덮음) */
- ctx.textAlign='center';const placed=[];labs.sort((a,b)=>a[0]-b[0]).forEach(([pr,t,x,y,col,fnt])=>{ctx.font=fnt+' -apple-system,BlinkMacSystemFont,"Pretendard Variable",sans-serif';const w=ctx.measureText(t).width/2+3,h=8;if(placed.some(b=>Math.abs(b[0]-x)<b[2]+w&&Math.abs(b[1]-y)<h*2))return;placed.push([x,y,w]);ctx.fillStyle=col;ctx.fillText(t,x,y)});
- /* 땅: 지평선 아래를 칸으로 채움 */
- ctx.fillStyle='#0b0e0d';ctx.strokeStyle='#0b0e0d';ctx.lineWidth=1.5;
- for(let az=0;az<360;az+=8)for(let al=0;al>-90;al-=10){const pts=[[al,az],[al,az+8],[al-10,az+8],[al-10,az]].map(([a,z])=>pj(hv(a,z)));if(pts.some(x=>!x))continue;ctx.beginPath();pts.forEach((q,j)=>j?ctx.lineTo(q[0],q[1]):ctx.moveTo(q[0],q[1]));ctx.closePath();ctx.fill();ctx.stroke()}
- /* 지평선과 방위 */
- ctx.strokeStyle='rgba(255,255,255,.28)';ctx.lineWidth=1;ctx.beginPath();let pv=null;for(let az=0;az<=360;az+=3){const q=pj(hv(0,az));if(q&&pv&&Math.abs(q[0]-pv[0])<W)ctx.lineTo(q[0],q[1]);else if(q)ctx.moveTo(q[0],q[1]);pv=q}ctx.stroke();
+ const pT=c.padT||0,pB=c.padB||0,placed=[];ctx.shadowColor='rgba(0,0,0,.85)';ctx.shadowBlur=4;
+ labs.sort((a,b)=>a[0]-b[0]).forEach(([pr,t,x,y,col,fnt,al])=>{if(y<pT+12||y>H-pB)return;ctx.font=fnt+' -apple-system,BlinkMacSystemFont,"Pretendard Variable",sans-serif';const w=ctx.measureText(t).width,x0=al==='left'?x:x-w/2,bx=[x0-3,x0+w+3,y-12,y+3];
+  if(placed.some(p=>p[0]<bx[1]&&bx[0]<p[1]&&p[2]<bx[3]&&bx[2]<p[3]))return;placed.push(bx);ctx.textAlign=al||'center';ctx.fillStyle=col;ctx.fillText(t,x,y)});
+ ctx.shadowBlur=0;ctx.shadowColor='transparent';
+ /* 땅: 먼 산줄기, 가까운 능선과 나무 */
+ const quad=(pts,col)=>{if(pts.some(x=>!x))return;ctx.moveTo(pts[0][0],pts[0][1]);for(let j=1;j<pts.length;j++)ctx.lineTo(pts[j][0],pts[j][1]);ctx.closePath()};
+ const ridge=(hf,col,stp)=>{ctx.fillStyle=col;ctx.strokeStyle=col;ctx.lineWidth=1;ctx.beginPath();for(let az=0;az<360;az+=stp)quad([[hf(az),az],[hf(az+stp),az+stp],[-2.5,az+stp],[-2.5,az]].map(([a,z])=>pj(hv(a,z))));ctx.fill();ctx.stroke()};
+ const hF=a=>{a*=R;return Math.max(0.6,2.8+1.7*Math.sin(2*a+0.7)+1.1*Math.sin(5*a+2.1)+0.55*Math.sin(11*a+0.3)+0.25*Math.sin(23*a+1.7)+0.1*Math.sin(53*a))},
+  hN=a=>{a*=R;return Math.max(0.2,0.9+0.6*Math.sin(3*a+4)+0.4*Math.sin(7*a+1)+0.22*Math.sin(17*a+2.5)+0.1*Math.sin(41*a)+0.05*Math.sin(97*a))};
+ const tw=1-dark,mix=(a,b)=>`rgb(${a.map((v,j)=>Math.round(v+(b[j]-v)*tw)).join(',')})`;
+ ridge(hF,mix([24,30,44],[48,58,86]),1.5);
+ /* 먼 산 위로 옅은 안개 */
+ {ctx.beginPath();for(let az=0;az<360;az+=3)quad([[0.9,az],[0.9,az+3],[-0.5,az+3],[-0.5,az]].map(([a,z])=>pj(hv(a,z))));ctx.fillStyle=`rgba(110,125,165,${(0.05+0.08*tw).toFixed(3)})`;ctx.fill()}
+ const nc=mix([6,8,10],[14,17,22]);ridge(hN,nc,1.5);
+ ctx.fillStyle=nc;ctx.beginPath();(SK.trees||[]).forEach(([az,th,wd])=>{const b0=hN(az)-0.15,w=th*wd*2.2;
+  quad([[b0,az-w],[b0+th*0.62,az-w*0.25],[b0+th*0.55,az-w*0.6],[b0+th,az],[b0+th*0.55,az+w*0.6],[b0+th*0.62,az+w*0.25],[b0,az+w]].map(([a,z])=>pj(hv(a,z))))});ctx.fill();
+ ctx.fillStyle=nc;ctx.strokeStyle=nc;ctx.lineWidth=1.5;
+ for(let az=0;az<360;az+=8)for(let al=-2;al>-90;al-=10){const pts=[[al,az],[al,az+8],[al-10,az+8],[al-10,az]].map(([a,z])=>pj(hv(a,z)));if(pts.some(x=>!x))continue;ctx.beginPath();pts.forEach((q,j)=>j?ctx.lineTo(q[0],q[1]):ctx.moveTo(q[0],q[1]));ctx.closePath();ctx.fill();ctx.stroke()}
+ /* 방위 */
  ctx.textAlign='center';[['북',0],['북동',45],['동',90],['남동',135],['남',180],['남서',225],['서',270],['북서',315]].forEach(([t,az])=>{const q=pj(hv(-2.5,az));if(!q||q[0]<0||q[0]>W)return;ctx.fillStyle=az%90?'rgba(242,243,247,.45)':'#ff8a7a';ctx.font=az%90?'500 11px -apple-system,sans-serif':'700 14px -apple-system,sans-serif';ctx.fillText(t,q[0],q[1]+12)});
 }
 /* 누른 곳에서 가장 가까운 천체 */
@@ -3207,8 +3279,12 @@ function skyPan(cv,c,o){
  setInterval(()=>{if(!document.hidden&&curTab==='tonight'&&skyLive&&P().date===today()&&$('#skyfull').hidden)renderSky()},60000)}
 /* 전체 화면: 손가락 또는 휴대폰 방향 */
 const FS={gyro:false,on:false,off:null,f:null,u:null,last:0};
-function fsDraw(){if(!FS.on)return;skyDraw($('#skyf'),bigCam);$('#fst').textContent=skyTL(skyMs)}
-function fsSlider(){const s=$('#fsr'),tw=NT.tw,a=tAt(tw.setE??0)-18e5,b=tAt(tw.setM??NT.n)+18e5;s.min=a;s.max=b;s.step=6e4;s.value=Math.max(a,Math.min(b,skyMs));$('#fsnow').hidden=!(P().date===today())}
+function fsDraw(){if(!FS.on)return;{const cv=$('#skyf'),b=cv.getBoundingClientRect(),t=$('#skyfull .fstop').getBoundingClientRect(),bt=$('#skyfull .fsbot').getBoundingClientRect();bigCam.padT=Math.max(0,t.bottom-b.top);bigCam.padB=Math.max(0,b.bottom-bt.top)+6}skyDraw($('#skyf'),bigCam);$('#fst').textContent=skyTL(skyMs);fsTip()}
+/* 시각 글자를 슬라이더 원 위에 */
+function fsTip(){const s=$('#fsr'),w=s.clientWidth,p=Math.max(0,Math.min(1,(s.value-s.min)/((s.max-s.min)||1)));const h=12;s.style.setProperty('--p',(h+p*(w-2*h))+'px')}
+function fsSlider(){const s=$('#fsr'),tw=NT.tw,b=tAt(tw.setM??NT.n)+18e5,now=Math.floor(Date.now()/6e4)*6e4;let a=tAt(tw.setE??0)-18e5;
+ /* 오늘이면 맨 왼쪽이 지금 */
+ if(P().date===today()&&now<b)a=now;s.min=a;s.max=b;s.step=6e4;s.value=Math.max(a,Math.min(b,skyMs));fsTip()}
 function fsOpen(){const d=$('#skyfull');d.hidden=false;FS.on=true;document.body.style.overflow='hidden';
  bigCam.yaw=skyCam.yaw;bigCam.pitch=d.classList.contains('intab')?30:35;bigCam.fov=80;bigCam.sel=null;camFromYP(bigCam);skyAt(skyDefault());skyLive=skyIsNow();fsSlider();skyPop($('#fspop'),null);fsDraw();
  /* iOS는 누를 때 권한을 물어야 함 */
@@ -3252,8 +3328,7 @@ let fsPan=null;
  $('#fsx').addEventListener('click',fsClose);
  $('#fsg').addEventListener('click',()=>{if(FS.gyro){gyroOff();return}FS.perm=null;const O=window.DeviceOrientationEvent;if(O&&typeof O.requestPermission==='function')O.requestPermission().then(st=>{if(st==='granted')gyroOn();else toast('설정에서 동작 및 방향 접근을 허용해 주세요')}).catch(()=>toast('방향 센서를 쓸 수 없어요'));else gyroOn()});
  $('#skyf').addEventListener('pointerup',()=>{if(FS.on&&!FS.gyro&&!FS.perm)gyroAsk()});
- $('#fsr').addEventListener('input',e=>{skyLive=false;skyAt(+e.target.value);fsDraw()});
- $('#fsnow').addEventListener('click',()=>{skyLive=true;skyAt(Date.now());fsSlider();fsDraw()});
+ $('#fsr').addEventListener('input',e=>{const s=e.target,v=+s.value;if(P().date===today()&&v<=+s.min){skyLive=true;skyAt(Date.now())}else{skyLive=false;skyAt(v)}fsDraw()});
  setInterval(()=>{if(FS.on&&skyLive&&!document.hidden&&P().date===today()){skyAt(Date.now());fsSlider();fsDraw()}},30000);
  document.addEventListener('keydown',e=>{if(e.key==='Escape'&&FS.on&&!$('#skyfull').classList.contains('intab'))fsClose()});
  /* 자세히를 누르면 닫고 검색 탭으로 */
@@ -3588,15 +3663,18 @@ function renderPlan(){
  ${ok.length?`<div class="grp plist">${ok.map(row).join('')}</div><p class="foot" style="text-align:left;margin-top:8px">가장 높이 뜨는 시각 순서예요. 아래 시간대는 30° 이상 높이 떠 있는 때예요. 체크하면 기록에도 남고, 빼려면 천체를 눌러 ‘담겼어요’를 다시 누르세요.</p>`:''}
  ${no.length?`<h2>이날 밤엔 어려워요</h2><div class="grp plist">${no.map(nrow).join('')}</div>`:''}
  <div class="pbtns">${seenN?'<button type="button" data-pclr="seen">본 것 빼기</button>':''}<button type="button" data-pclr="all">모두 비우기</button></div>`}
-function fpGap(){const w=$('#fwrap'),g=$('#fglass'),b=$('#rseg .on'),pn=$('#rpanel');if(!w||!b||!pn||!w.offsetParent)return;
+function fpGap(){fpShape('#fwrap','#fglass','#rseg .on','#rpanel')}
+function lfGap(){fpShape('#lfwrap','#lfglass','#lseg .on','#rows')}
+function fpShape(wq,gq,bq,pq){const w=$(wq),g=$(gq),b=$(bq),pn=$(pq);if(!w||!b||!pn||!w.offsetParent)return;
  const W=w.getBoundingClientRect(),B=b.getBoundingClientRect(),Q=pn.getBoundingClientRect(),r=n=>Math.round(n*2)/2;
  const bx=r(B.left-W.left),by=r(B.top-W.top),bw=r(B.width),px=r(Q.left-W.left),py=r(Q.top-W.top),pw=r(Q.width),ph=r(Q.height),R=20,t=14,f=Math.min(10,py-by-t);
  const first=bx-px<1;let d=first?`M${px} ${by+t}A${t} ${t} 0 0 1 ${px+t} ${by}`:`M${px} ${py}L${bx-f} ${py}A${f} ${f} 0 0 0 ${bx} ${py-f}L${bx} ${by+t}A${t} ${t} 0 0 1 ${bx+t} ${by}`;
  d+=`L${bx+bw-t} ${by}A${t} ${t} 0 0 1 ${bx+bw} ${by+t}L${bx+bw} ${py-f}A${f} ${f} 0 0 0 ${bx+bw+f} ${py}L${px+pw-R} ${py}A${R} ${R} 0 0 1 ${px+pw} ${py+R}L${px+pw} ${py+ph-R}A${R} ${R} 0 0 1 ${px+pw-R} ${py+ph}L${px+R} ${py+ph}A${R} ${R} 0 0 1 ${px} ${py+ph-R}Z`;
  g.querySelector('path').setAttribute('d',d);g.style.clipPath=g.style.webkitClipPath=`path('${d}')`;g.classList.add('ok')}
-addEventListener('resize',()=>fpGap());document.fonts&&document.fonts.ready.then(()=>fpGap());
+addEventListener('resize',()=>{fpGap();lfGap()});document.fonts&&document.fonts.ready.then(()=>fpGap());
 document.getElementById('rseg').addEventListener('transitionend',()=>fpGap());
-if(window.ResizeObserver)new ResizeObserver(()=>fpGap()).observe(document.getElementById('rpanel'));
+if(window.ResizeObserver){new ResizeObserver(()=>fpGap()).observe(document.getElementById('rpanel'));new ResizeObserver(()=>lfGap()).observe(document.getElementById('rows'))}
+document.getElementById('lseg').addEventListener('transitionend',()=>lfGap());
 function renderRseg(){const s=$('#rseg');if(!s)return;s.innerHTML=[['rec','추천'],['plan',`오늘 계획${plan.length?`<i>${plan.length}</i>`:''}`],['ev','천문 현상']].map(([k,t])=>`<button type="button" role="tab" data-rt="${k}" aria-selected="${rtab===k}" class="${rtab===k?'on':''}">${t}</button>`).join('');fpGap();
  ['rec','plan','ev'].forEach(k=>$('#rv-'+k).classList.toggle('hide',k!==rtab))}
 function setRtab(k){rtab=k;renderRseg();if(k==='plan')renderPlan();if(k==='ev')renderEvents();if(k==='rec')renderRecs()}
@@ -3630,7 +3708,7 @@ const md=d=>{const m=/^\d{4}-(\d\d)-(\d\d)/.exec(d||'');return m?`${+m[1]}.${+m[
 function renderLog(){
  const Ms=CAT.filter(o=>/^M\d/.test(o.id)).sort((a,b)=>mnum(a)-mnum(b)),Cx=[...Ms,...CAT.filter(o=>!/^M\d/.test(o.id))],Sx=Cx.filter(o=>o.t==='ST'||o.t==='DS'),Ot=Cx.filter(o=>o.t!=='ST'&&o.t!=='DS'),Pl=[MOONO,...PL],seen=o=>!!logData[o.id],tot=ALL.length,n=ALL.filter(seen).length;
  
- $('#lseg').innerHTML=[['all','전체'],['seen','본 것'],['unseen','안 본 것']].map(([k,l])=>`<button type="button" data-lf="${k}" aria-pressed="${lfilt===k}">${l}</button>`).join('');
+ $('#lseg').innerHTML=[['all','전체'],['seen','본 것'],['unseen','안 본 것']].map(([k,l])=>`<button type="button" role="tab" data-lf="${k}" aria-selected="${lfilt===k}" class="${lfilt===k?'on':''}">${l}</button>`).join('');
  const q=$('#lq').value.trim().toLowerCase().replace(/\s/g,''),keep=o=>(lfilt!=='seen'||seen(o))&&(lfilt!=='unseen'||!seen(o))&&(!q||hay(o).includes(q));
  const card=o=>{const L=logData[o.id];return`<button type="button" class="dc ${L?'on':'off'}" style="--c:${TCOL[o.t]||'#fff'}" data-dex="${esc(o.id)}" aria-label="${esc(nameOf(o))}${L?' 봤어요':''}"><span class="no">${esc(dexNo(o))}</span>${art(o.t)}<span class="nm">${esc(dexName(o))}</span><span class="dt">${L?md(L.date):''}</span></button>`};
  const G=[['pl','달·행성',Pl,'PL'],['cl','성단',Ot.filter(o=>GROUP[o.t]==='cl'),'GC'],['nb','성운',Ot.filter(o=>GROUP[o.t]==='nb'),'EN'],['gx','은하',Ot.filter(o=>GROUP[o.t]==='gx'),'GX'],['st','별',Sx,'ST'],['etc','기타',Ot.filter(o=>!['cl','nb','gx'].includes(GROUP[o.t])),'DS']].filter(g=>g[2].length);
@@ -3638,7 +3716,7 @@ function renderLog(){
  const cg=lopen?G.find(g=>g[0]===lcat):null;if(!cg)lopen=false;
  $('#lqw').classList.toggle('hide',lopen);$('#v-log>.ttl').classList.toggle('hide',lopen);$('#lhead').classList.toggle('hide',!lopen);
  $('#lcats').classList.toggle('hide',!!q||lopen);$('#ldots').classList.toggle('hide',!!q||lopen);
- $('#lseg').classList.toggle('hide',!q&&!lopen);$('#rows').classList.toggle('hide',!q&&!lopen);
+ $('#lfwrap').classList.toggle('hide',!q&&!lopen);requestAnimationFrame(lfGap);
  if(cg){$('#lhead .back').innerHTML=BACK+'기록';$('#lcatt').innerHTML=`${cg[1]}<i>${cg[2].filter(seen).length} / ${cg[2].length}</i>`}
  const ch=G.map(([k,t,a,g])=>{const m=a.filter(seen).length,pc=m/a.length*100;return`<button type="button" class="lcd" role="tab" data-lc="${k}" aria-selected="${k===lcat}" style="--c:${TCOL[g]||'#fff'}">${glyph(g)}<span class="pc">${pc?pc<1?'<1':Math.round(pc):0}%</span><b>${t}</b><span class="c"><em>${m}</em> / ${a.length}</span><span class="go">도감 보기<svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></span><i class="lb"><u style="width:${Math.max(m?3:0,pc).toFixed(1)}%"></u></i></button>`}).join('');
  const lc=$('#lcats');if(lc._h!==ch){lc._h=ch;lc.innerHTML=ch;$('#ldots').innerHTML=G.map(()=>'<i></i>').join('')}
