@@ -49,7 +49,7 @@ a{color:var(--blue);text-decoration:none}
 .icon{width:44px;height:44px;display:grid;place-items:center;border-radius:22px;color:var(--ink2)}
 .icon[aria-pressed=true]{color:var(--red)}
 
-main{min-height:100vh;max-width:640px;margin:0 auto;padding:4px max(16px,env(safe-area-inset-left,0px)) 24px}
+main{min-height:calc(100vh - 52px - env(safe-area-inset-top,0px) - 104px - env(safe-area-inset-bottom,0px));min-height:calc(100dvh - 52px - env(safe-area-inset-top,0px) - 104px - env(safe-area-inset-bottom,0px));max-width:640px;margin:0 auto;padding:4px max(16px,env(safe-area-inset-left,0px)) 24px}
 .view[hidden]{display:none}
 .ttl{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:6px 0 18px}
 h1{font-size:32px;line-height:1.1;font-weight:700;letter-spacing:-.03em}
@@ -392,11 +392,13 @@ button.r:active{background:rgba(255,255,255,.06)}
 .fsbot button{font-size:14px;font-weight:600;padding:6px 12px;border-radius:14px;background:rgba(255,255,255,.12)}
 #fspop{top:calc(env(safe-area-inset-top,0px) + 64px)}
 
-/* 천체 사진 */
-.ph{margin:14px 0 0;border-radius:16px;overflow:hidden;background:#05070f;position:relative}
-.ph img{display:block;width:100%;aspect-ratio:3/2;object-fit:cover}
-.ph figcaption{position:absolute;left:0;right:0;bottom:0;padding:16px 10px 6px;font-size:11px;background:linear-gradient(transparent,rgba(0,0,0,.6));text-align:right;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.ph figcaption a{color:rgba(255,255,255,.75)}
+/* 검색 첫 화면: 한 화면에 꽉 차게 (스크롤 없음) */
+main:has(#v-search:not([hidden]) #shome:not(.hide)){height:calc(100vh - 52px - env(safe-area-inset-top,0px) - 104px - env(safe-area-inset-bottom,0px));height:calc(100dvh - 52px - env(safe-area-inset-top,0px) - 104px - env(safe-area-inset-bottom,0px));display:flex;flex-direction:column;padding-bottom:4px}
+main:has(#v-search:not([hidden]) #shome:not(.hide)) #v-search{flex:1;min-height:0;display:flex;flex-direction:column}
+#v-search #sbody{flex:1;min-height:0;display:flex;flex-direction:column}
+#v-search #shome{flex:1;min-height:0;display:flex;flex-direction:column}
+#v-search #shome .cats{flex:1;min-height:0;grid-auto-rows:minmax(84px,1fr)}
+#v-search #shome .cat{min-height:0}
 </style>
 </head>
 <body>
@@ -471,7 +473,7 @@ button.r:active{background:rgba(255,255,255,.06)}
  <div class="seg" id="lseg" role="group" aria-label="기록 필터"></div>
  <div id="rows"></div>
  <div class="more"><button id="exp">백업 저장</button><button id="impb">백업 불러오기</button><input type="file" id="imp" accept=".json,application/json" class="hide"></div>
- <p class="foot">기록은 이 기기에만 저장돼요.<br>예보 <a href="https://open-meteo.com/">Open-Meteo</a> · 천체 목록 일부 <a href="https://github.com/mattiaverga/OpenNGC">OpenNGC</a>, 별 <a href="https://github.com/astronexus/HYG-Database">HYG</a>, 별자리 선 <a href="https://github.com/Stellarium/stellarium/tree/master/skycultures/modern">Stellarium</a> (CC BY-SA 4.0) · 위치 계산 <a href="https://github.com/cosinekitty/astronomy">Astronomy Engine</a> · 천체 사진 <a href="https://commons.wikimedia.org/">위키미디어 공용</a>(사진마다 저작자·라이선스 표시), <a href="https://archive.stsci.edu/dss/">DSS2</a> via <a href="https://alasky.cds.unistra.fr/hips-image-services/hips2fits">CDS hips2fits</a></p>
+ <p class="foot">기록은 이 기기에만 저장돼요.<br>예보 <a href="https://open-meteo.com/">Open-Meteo</a> · 천체 목록 일부 <a href="https://github.com/mattiaverga/OpenNGC">OpenNGC</a>, 별 <a href="https://github.com/astronexus/HYG-Database">HYG</a>, 별자리 선 <a href="https://github.com/Stellarium/stellarium/tree/master/skycultures/modern">Stellarium</a> (CC BY-SA 4.0) · 위치 계산 <a href="https://github.com/cosinekitty/astronomy">Astronomy Engine</a></p>
 </section>
 </main>
 
@@ -2782,6 +2784,7 @@ const EXT={};EXT_TXT.split('\n').forEach(l=>{const [id,sz,by,ly]=l.split('|');EX
 const AE=window.Astronomy||null;
 if(AE){try{const rot=AE.Rotation_EQJ_EQD(AE.MakeTime(new Date()));CAT.forEach(o=>{o.ra0=o.ra;o.dec0=o.dec;const v=AE.VectorFromSphere(new AE.Spherical(o.dec,o.ra,1),AE.MakeTime(new Date()));const e=AE.EquatorFromVector(AE.RotateVector(rot,v));o.ra=e.ra*15;o.dec=e.dec})}catch(e){}}
 CAT.forEach(o=>{if(o.ra0==null){o.ra0=o.ra;o.dec0=o.dec}});
+try{Object.keys(localStorage).filter(k=>/^astro-ph\d-/.test(k)).forEach(k=>localStorage.removeItem(k))}catch(e){}
 const PE={
 mercury:[0.38709927,0.00000037,0.20563593,0.00001906,7.00497902,-0.00594749,252.25032350,149472.67411175,77.45779628,0.16047689,48.33076593,-0.12534081],
 venus:[0.72333566,0.00000390,0.00677672,-0.00004107,3.39467605,-0.00078890,181.97909950,58517.81538729,131.60246718,0.00268329,76.67984255,-0.27769418],
@@ -3250,34 +3253,6 @@ function posAt(o,ms,lat,lon){const l=norm(gmst(ms)+lon);let ra,dec,par=0;
 let liveT=0;
 function renderLive(){const el=$('#livev');if(!el)return;const o=BYID[cur],p=P(),q=posAt(o,Date.now(),p.lat,p.lon);
  el.textContent=q.alt<-0.5?`지평선 아래 · ${dirOf(q.az)}`:`${Math.round(q.alt)}° · ${dirOf(q.az)} ${Math.round(q.az)}°`}
-/* ---------- 천체 사진: 위키백과 대표 사진, 없으면 DSS 서베이 사진 ---------- */
-const PHK='astro-ph2-';
-function wikiTitles(o){const L=o.lab||o.id;
- if(o.kind==='moon')return['Moon'];if(o.kind==='planet')return[o.key==='mercury'?'Mercury (planet)':o.en];
- if(/^M\d+$/.test(o.id))return['Messier '+o.id.slice(1)];
- const m=o.id.match(/^(NGC|IC|Cr|Mel)(\d+)$/);if(m)return[{NGC:'NGC',IC:'IC',Cr:'Collinder',Mel:'Melotte'}[m[1]]+' '+m[2]];
- return[]}
-const stripH=h=>{const d=document.createElement('div');d.innerHTML=h||'';return d.textContent.trim().replace(/\s+/g,' ').slice(0,60)};
-async function wikiPhoto(title){const r=await fetch('https://en.wikipedia.org/api/rest_v1/page/summary/'+encodeURIComponent(title.replace(/ /g,'_'))+'?redirect=true');if(!r.ok)return null;const j=await r.json();
- if(j.type==='disambiguation'||!j.originalimage||!j.thumbnail)return null;const src0=j.originalimage.source;if(/\.svg$/i.test(src0)||/\.gif$/i.test(src0)||/map|chart|constellation|location|finder|_IAU|sky_?atlas|diagram|illustration|artist|comparison/i.test(decodeURIComponent(src0.split('/').pop())))return null;
- let src=j.originalimage.width>900?j.thumbnail.source.replace(/\/\d+px-/,'/900px-'):src0;
- let cap='위키백과';try{const f=decodeURIComponent(src0.split('/').pop());const q=await fetch('https://en.wikipedia.org/w/api.php?action=query&format=json&origin=*&prop=imageinfo&iiprop=extmetadata&titles='+encodeURIComponent('File:'+f));const k=await q.json(),pg=Object.values(k.query.pages)[0],md=pg.imageinfo&&pg.imageinfo[0].extmetadata;
-  if(md){const a=stripH(md.Artist&&md.Artist.value),l=md.LicenseShortName&&md.LicenseShortName.value;cap=[a,l].filter(Boolean).join(' · ')||cap}}catch(e){}
- return{src,cap:`사진 ${cap}`,href:'https://commons.wikimedia.org/wiki/File:'+encodeURIComponent(decodeURIComponent(src0.split('/').pop()))}}
-function dssPhoto(o){const X=EXT[o.id]||{},sz=X.sz?Math.max(...X.sz.split('x').map(Number)):0,fov=o.t==='ST'||o.t==='DS'||!sz?0.12:Math.max(0.06,Math.min(3,sz/60*1.25));
- const src=`https://alasky.cds.unistra.fr/hips-image-services/hips2fits?hips=${encodeURIComponent('CDS/P/DSS2/color')}&width=900&height=600&fov=${fov.toFixed(3)}&projection=TAN&coordsys=icrs&ra=${o.ra0.toFixed(4)}&dec=${o.dec0.toFixed(4)}&format=jpg`;
- return{src,cap:'사진 DSS2 컬러 서베이 (STScI · CDS)',href:'https://aladin.cds.unistra.fr/AladinLite/?target='+encodeURIComponent(o.ra0.toFixed(4)+' '+o.dec0.toFixed(4))+'&fov='+fov.toFixed(2)+'&survey=CDS%2FP%2FDSS2%2Fcolor'}}
-async function loadPhoto(o){const box=$('#ph');if(!box)return;const id=o.id;let ph=null;
- try{const c=localStorage.getItem(PHK+id);if(c)ph=c==='-'?null:JSON.parse(c)}catch(e){}
- let cached=false;try{cached=localStorage.getItem(PHK+id)!=null}catch(e){}
- if(!cached){if(!navigator.onLine)return;let bad=false;for(const t of wikiTitles(o)){try{ph=await wikiPhoto(t)}catch(e){ph=null;bad=true}if(ph)break}
-  if(!ph&&o.kind==='fixed')ph=dssPhoto(o);
-  if(ph||!bad)try{localStorage.setItem(PHK+id,ph?JSON.stringify(ph):'-')}catch(e){}}
- if(!ph||cur!==id||!$('#ph'))return;
- const img=new Image();img.alt=nameOf(o);img.decoding='async';
- img.onload=()=>{if(cur!==id||!$('#ph'))return;box.innerHTML='';box.appendChild(img);const f=document.createElement('figcaption');f.innerHTML=`<a href="${esc(ph.href)}" target="_blank" rel="noopener">${esc(ph.cap)}</a>`;box.appendChild(f);box.hidden=false};
- img.onerror=()=>{if(ph.src.includes('wikipedia')||ph.src.includes('wikimedia')){try{localStorage.removeItem(PHK+id)}catch(e){}}};
- img.src=ph.src}
 function renderDetail(){
  const o=BYID[cur],p=P(),r=EV[cur];
  const sub=o.kind==='fixed'?`${o.en} · ${TYPE[o.t]} · ${CON[o.c]||o.c}자리`:o.kind==='planet'?`${o.en} · 행성`:`Moon · ${PHASE(NT.age)}`;
@@ -3314,7 +3289,7 @@ function renderDetail(){
  const tw=NT.tw,a0=Math.floor(tw.setE??0),a1=Math.ceil(tw.setM??NT.n),pz=o.kind==='planet'?planetPos(o,NT.T[Math.round(NT.n/2)]):o;let hc='';
  for(let i=a0;i<=a1;i++){const d=new Date(NT.T[i]+NT.tz*36e5);if(d.getUTCMinutes())continue;const al=r.A[i],ps=o.kind==='moon'?NT.MP[i]:pz,az=azOf(ps.ra,ps.dec,NT.L[i],NT.lat);
   hc+=`<div class="${al<0?'dn':''}"><span class="num">${d.getUTCHours()}시</span><b class="num">${al<0?'—':Math.round(al)+'°'}</b><em>${al<0?'':dirOf(az)}</em></div>`}
- $('#detail').innerHTML=`<figure class="ph" id="ph" hidden></figure><div class="obj">${glyph(o.t)}<div><h3>${esc(nameOf(o))}</h3><p>${esc(sub)}</p></div></div>
+ $('#detail').innerHTML=`<div class="obj">${glyph(o.t)}<div><h3>${esc(nameOf(o))}</h3><p>${esc(sub)}</p></div></div>
  <div class="status s${lv}"><i></i>${p.date===today()?'오늘 밤':'이날 밤'} ${SLV[lv]}</div>${note?`<p class="note">${note}</p>`:''}
  <div class="stats"><div><b>${ok?fmt(NT.T[r.im]):'—'}</b><span>${ok?dirOf(azOf(r.pos.ra,r.pos.dec,NT.L[r.im],NT.lat))+'쪽':'최적 시각'}</span></div><div><b>${ok?Math.round(r.max)+'°':'—'}</b><span>최고 고도</span></div><div><b>${hrs(r.m30)}</b><span>30° 이상</span></div></div>
  <div class="chartwrap"><div id="chart"></div></div>
@@ -3322,7 +3297,6 @@ function renderDetail(){
  <h2>자세히</h2><div class="grp">${rows.map(([a,b])=>`<div class="r"><span class="grow">${a}</span><span class="v">${b}</span></div>`).join('')}</div>
  ${o.kind==='moon'?'':`<h2>보기 좋은 시기</h2><div class="grp" id="yearg"><div class="year" id="year"></div><div class="ylab" id="ylab"></div></div>`}`;
  drawChart();if(o.kind!=='moon')renderYear();
- loadPhoto(o);
  {const h=$('.hrs.alt'),f=h&&h.querySelector('div:not(.dn)');if(f)h.scrollLeft=Math.max(0,f.offsetLeft-h.offsetLeft-56)}
  clearInterval(liveT);if($('#livev')){renderLive();liveT=setInterval(()=>{if(!$('#livev'))return clearInterval(liveT);if(!document.hidden)renderLive()},15000)}
 }
